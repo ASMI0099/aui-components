@@ -101,6 +101,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-date-picker`: the "Next 3 months" / "Next 6 months" shortcuts ended a day early when the month 3 / 6 months on has
+  no such date (from Nov 29: Feb 27); they end on that month's last day (Feb 28).
 - `aui-select`, `aui-tree-select` (and the pagination's page-size field): a field at the bottom of a scroll box made the
   box scroll by 1px (the hidden input of the form's check hung below the field).
 

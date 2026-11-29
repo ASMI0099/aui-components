@@ -217,7 +217,7 @@ Built-in names - one value: `today`, `yesterday`, `tomorrow`, `weekAgo`, `startO
 (date-times); for the month, quarter, year and week types also `thisWeek`, `lastWeek`, `nextWeek`, `thisMonth`,
 `lastMonth`, `nextMonth`, `thisQuarter`, `lastQuarter`, `thisYear`, `lastYear`, `nextYear`. Ranges: `today`,
 `yesterday`, `last7Days`, `last30Days`, `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth`, `thisQuarter`, `thisYear`,
-`next7Days`, `next30Days`, `next3Months`, `next6Months` (to the day before the same date 3 / 6 months on), `untilEndOfMonth`, `last3Months`, `last6Months`, `last12Months`, `yearToDate`, `lastYear`,
+`next7Days`, `next30Days`, `next3Months`, `next6Months` (to the day before the same date 3 / 6 months on; a month without that date: its last day), `untilEndOfMonth`, `last3Months`, `last6Months`, `last12Months`, `yearToDate`, `lastYear`,
 `last4Quarters`, `last5Years`, `last10Years`, `last24Hours`, `next24Hours` (date-time ranges). Day shortcuts give the
 picked day's times (a date-time range: `00:00:00` to `23:59:59`); `now`, `last24Hours` and `next24Hours` are to the
 second; for the unit types the days are their units (`last6Months` in a month range: this month and the five before); in a range of days or date-times `last3Months` / `last6Months` / `last12Months` run from the day after the same date 3 / 6 / 12 months ago to today.

@@ -804,7 +804,12 @@
             document.body.appendChild(el);
             sc.$digest();
             const today = new Date();
-            const want = n => { const d = new Date(today.getFullYear(), today.getMonth() + n, today.getDate() - 1); return AD().format(d, 'YYYY-MM-DD') + ' 23:59:59'; };
+            // the day before the same date n months on; a month without that date: its last day
+            const want = n => {
+                const last = new Date(today.getFullYear(), today.getMonth() + n + 1, 0);
+                const d = today.getDate() > last.getDate() ? last : new Date(today.getFullYear(), today.getMonth() + n, today.getDate() - 1);
+                return AD().format(d, 'YYYY-MM-DD') + ' 23:59:59';
+            };
             const start = AD().format(today, 'YYYY-MM-DD') + ' 00:00:00';
             const shortcuts = [];
             for (let i = 0; i < 2; i += 1) {

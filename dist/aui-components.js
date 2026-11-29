@@ -21053,8 +21053,8 @@ angular.module('aui')
                     thisYear: n => [E.startOf(n, 'year'), E.make(n.y, 12, 31)],
                     next7Days: n => [n, E.addDays(n, 6)],
                     next30Days: n => [n, E.addDays(n, 29)],
-                    next3Months: n => [n, E.addDays(E.addMonths(n, 3), -1)],
-                    next6Months: n => [n, E.addDays(E.addMonths(n, 6), -1)],
+                    next3Months: n => monthsOn(n, 3),
+                    next6Months: n => monthsOn(n, 6),
                     untilEndOfMonth: n => [n, E.startOf(E.endOf(n, 'month'), 'day')],
                     last3Months: n => monthsBack(n, 3),
                     last6Months: n => monthsBack(n, 6),
@@ -21073,6 +21073,13 @@ angular.module('aui')
             // the same date k months ago (as last30Days)
             function monthsBack(n, k) {
                 return [$ctrl.hasUnits() ? E.addMonths(n, 1 - k) : E.addDays(E.addMonths(n, -k), 1), n];
+            }
+            // the next k months: to the day before the same date k months on - where that month has no such date (Nov 29,
+            // 3 months on: no Feb 29), to its last day, where the next k months would start the day after (it ended a day
+            // early: Feb 27)
+            function monthsOn(n, k) {
+                const same = E.addMonths(n, k);
+                return [n, same.d < n.d ? same : E.addDays(same, -1)];
             }
             const EXACT = {now: true, last24Hours: true, next24Hours: true};
             // one unit's names: for the month, quarter, year and week types only
