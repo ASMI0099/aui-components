@@ -43,6 +43,7 @@
     "components/message/message.css",
     "components/date-picker/date-picker.css",
     "components/checkbox/checkbox.css",
-    "components/pagination/pagination.css"
+    "components/pagination/pagination.css",
+    "styles/theme.css"
   ]
 }

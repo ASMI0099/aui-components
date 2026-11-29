@@ -69,7 +69,7 @@
     max-width: calc(100vw - 32px);
     /* a white card: its links and controls in the light scheme, also on a page that declares a dark one (a dark
        scheme's link colour was 2.4:1 on it) */
-    color-scheme: light;
+    color-scheme: var(--aui-color-scheme, light);
     display: flex;
     flex-direction: row;
     align-items: flex-start;

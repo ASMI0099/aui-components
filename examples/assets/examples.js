@@ -1,13 +1,31 @@
 /**
  * The shell of the example pages: the module 'auiExamples' (it requires 'aui'), the client of the mock catalog API
- * that the dev server answers under /api/v1/ (scripts/lib/mock-api.js), the request log, and the page layout with its
- * navigation.
+ * that the dev server answers under /api/v1/ (scripts/lib/mock-api.js), the request log, the page layout with its
+ * navigation, and the theme switch.
  */
 (function () {
     'use strict';
 
     // the project root as a URL path ("/" under scripts/dev-server.js): this file is <root>/examples/assets/
     const ROOT = new URL('../../', document.currentScript.src).pathname;
+
+    // The theme of the whole site (its frame and the components): data-aui-theme on <html>, remembered in this browser.
+    // Set here, while the page loads (this script is in the head), so a dark page is never drawn light first.
+    const THEMES = ['light', 'dark', 'black', 'auto'];
+    const THEME_KEY = 'aui-examples-theme';
+    function storedTheme() {
+        try {
+            const t = window.localStorage.getItem(THEME_KEY);
+            return THEMES.indexOf(t) >= 0 ? t : 'light';
+        } catch (e) {
+            return 'light';
+        }
+    }
+    function applyTheme(theme) {
+        if (theme === 'light') document.documentElement.removeAttribute('data-aui-theme');
+        else document.documentElement.setAttribute('data-aui-theme', theme);
+    }
+    applyTheme(storedTheme());
 
     // the navigation of every page; a new example page gets its entry here
     const NAV = [
@@ -26,11 +44,42 @@
             {href: 'examples/modal/', text: 'aui-modal and messages'}
         ]},
         {title: 'Use cases', links: [
-            {href: 'examples/search-form/', text: 'A search form'}
+            {href: 'examples/search-form/', text: 'A search form'},
+            {href: 'examples/themes/', text: 'Themes'}
         ]}
     ];
 
     angular.module('auiExamples', ['aui'])
+
+        /** The site's theme: get(), set(theme) (applied to the page and remembered), the themes. */
+        .factory('exTheme', [function () {
+            let current = storedTheme();
+            return {
+                themes: THEMES,
+                get: function () { return current; },
+                set: function (theme) {
+                    if (THEMES.indexOf(theme) < 0) return;
+                    current = theme;
+                    applyTheme(theme);
+                    try {
+                        window.localStorage.setItem(THEME_KEY, theme);
+                    } catch (e) { /* not remembered (a private window): this page keeps it */ }
+                }
+            };
+        }])
+
+        /** The theme switch of the top bar: Light, Dark, Black, Auto (the system's). */
+        .component('exThemeSwitch', {
+            controller: ['exTheme', function (exTheme) {
+                this.theme = exTheme;
+                this.names = {light: 'Light', dark: 'Dark', black: 'Black', auto: 'Auto'};
+            }],
+            template: `
+                <div class="ex-theme" role="group" aria-label="Theme">
+                    <button type="button" ng-repeat="t in $ctrl.theme.themes" aria-pressed="{{ $ctrl.theme.get() === t }}"
+                            title="{{ t === 'auto' ? 'Follow the system' : '' }}" ng-click="$ctrl.theme.set(t)">{{ $ctrl.names[t] }}</button>
+                </div>`
+        })
 
         /** The last requests, newest first: what was asked and how long it took. */
         .factory('requestLog', [function () {
@@ -153,6 +202,7 @@
                 <header class="ex-top">
                     <a class="ex-top__brand" ng-href="{{ $ctrl.root }}examples/">aui-components</a>
                     <span class="ex-top__spacer"></span>
+                    <ex-theme-switch></ex-theme-switch>
                     <ex-api-status></ex-api-status>
                 </header>
                 <div class="ex-shell">

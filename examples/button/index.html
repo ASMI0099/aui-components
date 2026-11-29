@@ -12,21 +12,21 @@
            the outer buttons in view */
         .bt-grid { display: grid; grid-template-columns: 90px repeat(5, max-content); gap: 10px 12px; align-items: center;
             max-width: 100%; overflow-x: auto; padding: 4px; box-sizing: border-box; }
-        .bt-grid > .bt-head { font: 12px/1.4 ui-monospace, Consolas, monospace; color: #64748b; }
+        .bt-grid > .bt-head { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--ex-label); }
         .bt-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
-        .bt-code { padding: 4px 8px; border-radius: 4px; background: #f1f5f9; color: #1f2328; font-size: 13px; }
+        .bt-code { padding: 4px 8px; border-radius: 4px; background: var(--ex-tint); color: var(--ex-text); font-size: 13px; }
         .bt-table { border-collapse: collapse; width: 100%; max-width: 560px; font-size: 13px; }
-        .bt-table td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; }
+        .bt-table td { border-bottom: 1px solid var(--ex-line); padding: 8px 10px; }
         .bt-table tr { cursor: pointer; }
         .bt-table tr.is-picked td { background-color: var(--aui-control-accent-a05); }
         .bt-products { border-collapse: collapse; width: 100%; max-width: 620px; font-size: 13px; }
-        .bt-products th { text-align: left; font-weight: 500; color: #64748b; padding: 6px 10px; border-bottom: 1px solid #e5e7eb; }
-        .bt-products td { border-bottom: 1px solid #e5e7eb; padding: 6px 10px; }
-        .bt-products .bt-variant td { background: #f8fafc; color: #475569; }
+        .bt-products th { text-align: left; font-weight: 500; color: var(--ex-label); padding: 6px 10px; border-bottom: 1px solid var(--ex-line); }
+        .bt-products td { border-bottom: 1px solid var(--ex-line); padding: 6px 10px; }
+        .bt-products .bt-variant td { background: var(--ex-code-bg); color: var(--ex-subtle); }
         .bt-products .bt-variant td:nth-child(2) { padding-left: 26px; }
         .bt-green { --aui-control-accent-color: #198754; display: inline-flex; gap: 10px; }
-        .bt-log { max-height: 140px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: #334155;
-                  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 10px; }
+        .bt-log { max-height: 140px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ex-code-text);
+                  background: var(--ex-code-bg); border: 1px solid var(--ex-line); border-radius: 6px; padding: 6px 10px; }
     </style>
     <script src="../../vendor/jquery.min.js"></script>
     <script src="../../vendor/angular.js"></script>

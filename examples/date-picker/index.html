@@ -11,9 +11,9 @@
         .dp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 18px; align-items: start; }
         .dp-wide { grid-column: span 2; }
         @media (max-width: 640px) { .dp-wide { grid-column: auto; } }
-        .dp-value { margin: 6px 0 0; font: 12px/1.5 ui-monospace, Consolas, monospace; color: #475569; word-break: break-all; }
-        .dp-log { max-height: 220px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: #334155;
-                  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 10px; }
+        .dp-value { margin: 6px 0 0; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ex-subtle); word-break: break-all; }
+        .dp-log { max-height: 220px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ex-code-text);
+                  background: var(--ex-code-bg); border: 1px solid var(--ex-line); border-radius: 6px; padding: 6px 10px; }
         .dp-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     </style>
     <script src="../../vendor/jquery.min.js"></script>

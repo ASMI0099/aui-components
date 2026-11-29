@@ -13,7 +13,7 @@
     color: var(--aui-modal-color, rgb(17 24 39));
     /* a white box: what it holds (links, controls, scrollbars) in the light scheme, also on a page that declares a dark
        one (a dark scheme's link colour was 2.4:1 on it) */
-    color-scheme: light;
+    color-scheme: var(--aui-color-scheme, light);
     box-shadow:
             0 24px 64px -18px var(--aui-modal-shade, rgb(15 23 42 / 38%)),
             0 8px 24px -12px var(--aui-modal-shade, rgb(15 23 42 / 24%));

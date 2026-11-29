@@ -15,7 +15,7 @@
 
     --aui-control-radius-default: 3px;
     --aui-control-radius: var(--aui-control-radius-default);
-    --aui-control-shadow-hover: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    --aui-control-shadow-hover: 0 1px 2px var(--aui-control-shade, rgba(15, 23, 42, 0.04)), inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
     --aui-control-label-size: calc(var(--aui-font-label-13) * 1px);
     --aui-control-value-size: calc(var(--aui-font-14) * 1px);
     --aui-field-item-min-width: 264px;
@@ -107,25 +107,25 @@
     .aui-input,
     .aui-select,
     .aui-button {
-        --aui-control-accent-hover: color-mix(in srgb, var(--aui-control-accent-color), #000 15%);
-        --aui-control-accent-text: color-mix(in srgb, var(--aui-control-accent-color), #000 20%);
-        --aui-control-accent-strong: color-mix(in srgb, var(--aui-control-accent-color), #000 50%);
-        --aui-control-accent-soft: color-mix(in srgb, var(--aui-control-accent-color), #fff 50%);
-        --aui-control-accent-a05: color-mix(in srgb, var(--aui-control-accent-color) 5%, transparent);
-        --aui-control-accent-a06: color-mix(in srgb, var(--aui-control-accent-color) 6%, transparent);
-        --aui-control-accent-a08: color-mix(in srgb, var(--aui-control-accent-color) 8%, transparent);
-        --aui-control-accent-a12: color-mix(in srgb, var(--aui-control-accent-color) 12%, transparent);
-        --aui-control-accent-a15: color-mix(in srgb, var(--aui-control-accent-color) 15%, transparent);
-        --aui-control-accent-a16: color-mix(in srgb, var(--aui-control-accent-color) 16%, transparent);
-        --aui-control-accent-a24: color-mix(in srgb, var(--aui-control-accent-color) 24%, transparent);
-        --aui-control-accent-a32: color-mix(in srgb, var(--aui-control-accent-color) 32%, transparent);
-        --aui-control-accent-a45: color-mix(in srgb, var(--aui-control-accent-color) 45%, transparent);
-        --aui-control-invalid-strong: color-mix(in srgb, var(--aui-control-invalid-color), #000 9%);
-        --aui-control-invalid-a048: color-mix(in srgb, var(--aui-control-invalid-color) 4.8%, transparent);
-        --aui-control-invalid-a091: color-mix(in srgb, var(--aui-control-invalid-color) 9.1%, transparent);
-        --aui-control-invalid-a12: color-mix(in srgb, var(--aui-control-invalid-color) 12%, transparent);
-        --aui-control-invalid-a16: color-mix(in srgb, var(--aui-control-invalid-color) 16%, transparent);
-        --aui-control-invalid-a20: color-mix(in srgb, var(--aui-control-invalid-color) 20%, transparent);
+        --aui-control-accent-hover: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-shade, #000) var(--aui-accent-hover-mix, 15%));
+        --aui-control-accent-text: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-shade, #000) var(--aui-accent-text-mix, 20%));
+        --aui-control-accent-strong: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-shade, #000) var(--aui-accent-strong-mix, 50%));
+        --aui-control-accent-soft: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-soft, #fff) var(--aui-accent-soft-mix, 50%));
+        --aui-control-accent-a05: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-05, 5%), transparent);
+        --aui-control-accent-a06: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-06, 6%), transparent);
+        --aui-control-accent-a08: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-08, 8%), transparent);
+        --aui-control-accent-a12: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-12, 12%), transparent);
+        --aui-control-accent-a15: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-15, 15%), transparent);
+        --aui-control-accent-a16: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-16, 16%), transparent);
+        --aui-control-accent-a24: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-24, 24%), transparent);
+        --aui-control-accent-a32: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-32, 32%), transparent);
+        --aui-control-accent-a45: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-45, 45%), transparent);
+        --aui-control-invalid-strong: color-mix(in srgb, var(--aui-control-invalid-color), var(--aui-theme-shade, #000) var(--aui-invalid-strong-mix, 9%));
+        --aui-control-invalid-a048: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-048, 4.8%), transparent);
+        --aui-control-invalid-a091: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-091, 9.1%), transparent);
+        --aui-control-invalid-a12: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-12, 12%), transparent);
+        --aui-control-invalid-a16: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-16, 16%), transparent);
+        --aui-control-invalid-a20: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-20, 20%), transparent);
     }
 }
 

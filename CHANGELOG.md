@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Themes: `data-aui-theme="dark"` (charcoal: `#252525` panels and dialogs, `#1f1f1f` fields, light text, the family
+  blue), `"black"` (the same on a pure black page, for OLED screens and night use), `"auto"` (dark while the system is)
+  and `"light"` (light again inside a dark part), on `<html>` or a container; Bootstrap's `data-bs-theme="dark"` counts
+  as dark. A theme only sets tokens on its element, so a light part inside a dark page, and the reverse, are each
+  right, and a page overrides any colour with the same tokens. Every component, its panels, dialogs, notices and message
+  boxes follow; WCAG AA contrast (values 13.3:1, labels 5.6:1). The light look is unchanged. See theming, and the
+  Themes example.
 - `AuiMessageBox`: `onConfirm`, a confirm that runs the work it asks about. The box stays while it runs (the confirm
   button loading, Cancel disabled, Escape asks to wait; `leaveGuard`: leaving the page asks first), answers `true` and closes when it
   succeeds (`doneText` for a moment), and stays with a failure line when it fails (`failText`; the confirm tries again).

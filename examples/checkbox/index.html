@@ -10,15 +10,15 @@
     <style>
         .cb-row { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
         .cb-table { border-collapse: collapse; width: 100%; max-width: 560px; font-size: 13px; }
-        .cb-table th, .cb-table td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+        .cb-table th, .cb-table td { border-bottom: 1px solid var(--ex-line); padding: 8px 10px; text-align: left; }
         .cb-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
         .cb-pick { cursor: pointer; }
         .cb-pick.is-picked td { background-color: var(--aui-control-accent-a05); }
         .cb-table .cb-select { width: 64px; padding-left: 14px; text-align: left; vertical-align: middle; }
         .cb-form { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 12px 16px; }
-        .cb-value { margin: 8px 0 0; font: 12px/1.5 ui-monospace, Consolas, monospace; color: #475569; }
-        .cb-log { max-height: 160px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: #334155;
-                  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 10px; }
+        .cb-value { margin: 8px 0 0; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ex-subtle); }
+        .cb-log { max-height: 160px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ex-code-text);
+                  background: var(--ex-code-bg); border: 1px solid var(--ex-line); border-radius: 6px; padding: 6px 10px; }
         /* a phone: the two tables one under the other (side by side they overlapped), the form in one column */
         @media (max-width: 720px) {
             .cb-tables { grid-template-columns: minmax(0, 1fr); }
@@ -83,7 +83,7 @@
                     <th>Product</th><th>Stock</th>
                 </tr>
                 <tr ng-repeat="row in vm.rows" ng-click="vm.toggleRow(row, $event)" class="cb-pick"
-                    ng-style="{'background-color': row.picked ? 'rgba(15, 227, 245, 0.1)' : 'unset'}">
+                    ng-style="{'background-color': row.picked ? 'var(--ex-picked)' : 'unset'}">
                     <td style="text-align: center; min-width: 60px; vertical-align: middle;">
                         <aui-checkbox ng-model="row.picked" on-change="vm.syncAll()" size="sm" label="{{ $index + 1 }}"
                                       style="display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;"

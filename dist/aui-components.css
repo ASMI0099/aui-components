@@ -22,7 +22,7 @@
 
     --aui-control-radius-default: 3px;
     --aui-control-radius: var(--aui-control-radius-default);
-    --aui-control-shadow-hover: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    --aui-control-shadow-hover: 0 1px 2px var(--aui-control-shade, rgba(15, 23, 42, 0.04)), inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
     --aui-control-label-size: calc(var(--aui-font-label-13) * 1px);
     --aui-control-value-size: calc(var(--aui-font-14) * 1px);
     --aui-field-item-min-width: 264px;
@@ -114,25 +114,25 @@
     .aui-input,
     .aui-select,
     .aui-button {
-        --aui-control-accent-hover: color-mix(in srgb, var(--aui-control-accent-color), #000 15%);
-        --aui-control-accent-text: color-mix(in srgb, var(--aui-control-accent-color), #000 20%);
-        --aui-control-accent-strong: color-mix(in srgb, var(--aui-control-accent-color), #000 50%);
-        --aui-control-accent-soft: color-mix(in srgb, var(--aui-control-accent-color), #fff 50%);
-        --aui-control-accent-a05: color-mix(in srgb, var(--aui-control-accent-color) 5%, transparent);
-        --aui-control-accent-a06: color-mix(in srgb, var(--aui-control-accent-color) 6%, transparent);
-        --aui-control-accent-a08: color-mix(in srgb, var(--aui-control-accent-color) 8%, transparent);
-        --aui-control-accent-a12: color-mix(in srgb, var(--aui-control-accent-color) 12%, transparent);
-        --aui-control-accent-a15: color-mix(in srgb, var(--aui-control-accent-color) 15%, transparent);
-        --aui-control-accent-a16: color-mix(in srgb, var(--aui-control-accent-color) 16%, transparent);
-        --aui-control-accent-a24: color-mix(in srgb, var(--aui-control-accent-color) 24%, transparent);
-        --aui-control-accent-a32: color-mix(in srgb, var(--aui-control-accent-color) 32%, transparent);
-        --aui-control-accent-a45: color-mix(in srgb, var(--aui-control-accent-color) 45%, transparent);
-        --aui-control-invalid-strong: color-mix(in srgb, var(--aui-control-invalid-color), #000 9%);
-        --aui-control-invalid-a048: color-mix(in srgb, var(--aui-control-invalid-color) 4.8%, transparent);
-        --aui-control-invalid-a091: color-mix(in srgb, var(--aui-control-invalid-color) 9.1%, transparent);
-        --aui-control-invalid-a12: color-mix(in srgb, var(--aui-control-invalid-color) 12%, transparent);
-        --aui-control-invalid-a16: color-mix(in srgb, var(--aui-control-invalid-color) 16%, transparent);
-        --aui-control-invalid-a20: color-mix(in srgb, var(--aui-control-invalid-color) 20%, transparent);
+        --aui-control-accent-hover: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-shade, #000) var(--aui-accent-hover-mix, 15%));
+        --aui-control-accent-text: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-shade, #000) var(--aui-accent-text-mix, 20%));
+        --aui-control-accent-strong: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-shade, #000) var(--aui-accent-strong-mix, 50%));
+        --aui-control-accent-soft: color-mix(in srgb, var(--aui-control-accent-color), var(--aui-theme-soft, #fff) var(--aui-accent-soft-mix, 50%));
+        --aui-control-accent-a05: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-05, 5%), transparent);
+        --aui-control-accent-a06: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-06, 6%), transparent);
+        --aui-control-accent-a08: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-08, 8%), transparent);
+        --aui-control-accent-a12: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-12, 12%), transparent);
+        --aui-control-accent-a15: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-15, 15%), transparent);
+        --aui-control-accent-a16: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-16, 16%), transparent);
+        --aui-control-accent-a24: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-24, 24%), transparent);
+        --aui-control-accent-a32: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-32, 32%), transparent);
+        --aui-control-accent-a45: color-mix(in srgb, var(--aui-control-accent-color) var(--aui-tint-45, 45%), transparent);
+        --aui-control-invalid-strong: color-mix(in srgb, var(--aui-control-invalid-color), var(--aui-theme-shade, #000) var(--aui-invalid-strong-mix, 9%));
+        --aui-control-invalid-a048: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-048, 4.8%), transparent);
+        --aui-control-invalid-a091: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-091, 9.1%), transparent);
+        --aui-control-invalid-a12: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-12, 12%), transparent);
+        --aui-control-invalid-a16: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-16, 16%), transparent);
+        --aui-control-invalid-a20: color-mix(in srgb, var(--aui-control-invalid-color) var(--aui-invalid-tint-20, 20%), transparent);
     }
 }
 
@@ -845,17 +845,17 @@ aui-button {
 }
 
 .aui-button {
-    --aui-button-gray-0: #ffffff;
-    --aui-button-gray-50: #f4f5f7;
-    --aui-button-gray-100: #eef0f3;
-    --aui-button-gray-150: #e7eaef;
-    --aui-button-gray-200: #dfe3e8;
-    --aui-button-gray-300: #c8ccd2;
-    --aui-button-gray-400: #b8c1cf;
-    --aui-button-gray-500: #7b8694;
-    --aui-button-gray-600: #5b6573;
-    --aui-button-gray-700: #4a5360;
-    --aui-button-gray-900: #11151a;
+    --aui-button-gray-0: var(--aui-gray-0, #ffffff);
+    --aui-button-gray-50: var(--aui-gray-50, #f4f5f7);
+    --aui-button-gray-100: var(--aui-gray-100, #eef0f3);
+    --aui-button-gray-150: var(--aui-gray-150, #e7eaef);
+    --aui-button-gray-200: var(--aui-gray-200, #dfe3e8);
+    --aui-button-gray-300: var(--aui-gray-300, #c8ccd2);
+    --aui-button-gray-400: var(--aui-gray-400, #b8c1cf);
+    --aui-button-gray-500: var(--aui-gray-500, #7b8694);
+    --aui-button-gray-600: var(--aui-gray-600, #5b6573);
+    --aui-button-gray-700: var(--aui-gray-700, #4a5360);
+    --aui-button-gray-900: var(--aui-gray-900, #11151a);
     --aui-button-radius-base: 4px;
     --aui-button-height: 34px;
     --aui-button-padding-x: 14px;
@@ -920,7 +920,7 @@ aui-button {
 .aui-button[data-intent="brand"] {
     --aui-button-color: var(--aui-control-accent-color);
     --aui-button-color-hover: var(--aui-control-accent-hover);
-    --aui-button-color-active: var(--aui-control-accent-text);
+    --aui-button-color-active: var(--aui-brand-solid-active, var(--aui-control-accent-text));
     --aui-button-fg: var(--aui-control-accent-text);
     --aui-button-soft: var(--aui-control-accent-a08);
     --aui-button-soft-hover: var(--aui-control-accent-a15);
@@ -928,9 +928,9 @@ aui-button {
 }
 
 .aui-button[data-intent="neutral"] {
-    --aui-button-color: var(--aui-button-gray-900);
-    --aui-button-color-hover: #20262e;
-    --aui-button-color-active: #2c333c;
+    --aui-button-color: var(--aui-neutral-solid, var(--aui-button-gray-900));
+    --aui-button-color-hover: var(--aui-neutral-solid-hover, #20262e);
+    --aui-button-color-active: var(--aui-neutral-solid-active, #2c333c);
     --aui-button-fg: var(--aui-button-gray-900);
     --aui-button-soft: var(--aui-button-gray-100);
     --aui-button-soft-hover: var(--aui-button-gray-150);
@@ -938,35 +938,35 @@ aui-button {
 }
 
 .aui-button[data-intent="success"] {
-    --aui-button-color: #198754;
-    --aui-button-color-hover: #157347;
-    --aui-button-color-active: #146c43;
-    --aui-button-fg: #146c43;
-    --aui-button-soft: #dcf3e5;
-    --aui-button-soft-hover: #c6ead4;
-    --aui-button-border: #a3cfbb;
+    --aui-button-color: var(--aui-success-solid, #198754);
+    --aui-button-color-hover: var(--aui-success-solid-hover, #157347);
+    --aui-button-color-active: var(--aui-success-solid-active, #146c43);
+    --aui-button-fg: var(--aui-success-text, #146c43);
+    --aui-button-soft: var(--aui-success-soft, #dcf3e5);
+    --aui-button-soft-hover: var(--aui-success-soft-hover, #c6ead4);
+    --aui-button-border: var(--aui-success-border, #a3cfbb);
 }
 
 /* amber, its text dark on the fill; on white and on its tints an amber dark enough to read (4.5:1 on the hover tint
    too: 4.76:1) */
 .aui-button[data-intent="warning"] {
-    --aui-button-color: #f59e0b;
-    --aui-button-color-hover: #fbbf24;
-    --aui-button-color-active: #e8920a;
-    --aui-button-fg: #a34a08;
-    --aui-button-soft: #fef3c7;
-    --aui-button-soft-hover: #fde68a;
-    --aui-button-border: #fcd34d;
+    --aui-button-color: var(--aui-warning-solid, #f59e0b);
+    --aui-button-color-hover: var(--aui-warning-solid-hover, #fbbf24);
+    --aui-button-color-active: var(--aui-warning-solid-active, #e8920a);
+    --aui-button-fg: var(--aui-warning-text, #a34a08);
+    --aui-button-soft: var(--aui-warning-soft, #fef3c7);
+    --aui-button-soft-hover: var(--aui-warning-soft-hover, #fde68a);
+    --aui-button-border: var(--aui-warning-border, #fcd34d);
 }
 
 .aui-button[data-intent="danger"] {
-    --aui-button-color: var(--aui-control-invalid-color);
-    --aui-button-color-hover: var(--aui-control-invalid-strong);
-    --aui-button-color-active: #b02a37;
-    --aui-button-fg: #b02a37;
-    --aui-button-soft: #fde7e9;
-    --aui-button-soft-hover: #f9d0d4;
-    --aui-button-border: #f1aeb5;
+    --aui-button-color: var(--aui-danger-solid, var(--aui-control-invalid-color));
+    --aui-button-color-hover: var(--aui-danger-solid-hover, var(--aui-control-invalid-strong));
+    --aui-button-color-active: var(--aui-danger-solid-active, #b02a37);
+    --aui-button-fg: var(--aui-danger-text, #b02a37);
+    --aui-button-soft: var(--aui-danger-soft, #fde7e9);
+    --aui-button-soft-hover: var(--aui-danger-soft-hover, #f9d0d4);
+    --aui-button-border: var(--aui-danger-border, #f1aeb5);
 }
 
 .aui-button[data-size="xs"] { --aui-button-height: 26px; --aui-button-padding-x: 9px; --aui-button-font-size: calc(var(--aui-font-12) * 1px); --aui-button-gap: 5px; --aui-button-radius: calc(var(--aui-button-radius-base) - 2px); }
@@ -977,12 +977,12 @@ aui-button {
 /* hover and press: only while it can be pressed (not disabled, not loading) */
 .aui-button[data-variant="solid"] {
     background: var(--aui-button-color);
-    color: #fff;
+    color: var(--aui-solid-text, #fff);
     border-color: transparent;
 }
 .aui-button[data-variant="solid"]:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--aui-button-color-hover); }
 .aui-button[data-variant="solid"]:active:not(:disabled):not([aria-disabled="true"]) { background: var(--aui-button-color-active); }
-.aui-button[data-intent="warning"][data-variant="solid"] { color: var(--aui-button-gray-900); }
+.aui-button[data-intent="warning"][data-variant="solid"] { color: var(--aui-warning-solid-text, var(--aui-button-gray-900)); }
 
 .aui-button[data-variant="soft"] {
     background: var(--aui-button-soft);
@@ -1647,7 +1647,7 @@ aui-button {
     color: var(--aui-modal-color, rgb(17 24 39));
     /* a white box: what it holds (links, controls, scrollbars) in the light scheme, also on a page that declares a dark
        one (a dark scheme's link colour was 2.4:1 on it) */
-    color-scheme: light;
+    color-scheme: var(--aui-color-scheme, light);
     box-shadow:
             0 24px 64px -18px var(--aui-modal-shade, rgb(15 23 42 / 38%)),
             0 8px 24px -12px var(--aui-modal-shade, rgb(15 23 42 / 24%));
@@ -4539,7 +4539,7 @@ aui-button {
     max-width: calc(100vw - 32px);
     /* a white card: its links and controls in the light scheme, also on a page that declares a dark one (a dark
        scheme's link colour was 2.4:1 on it) */
-    color-scheme: light;
+    color-scheme: var(--aui-color-scheme, light);
     display: flex;
     flex-direction: row;
     align-items: flex-start;
@@ -7094,4 +7094,570 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
     .aui-pagination .aui-pagination__button:disabled::before {
         background-color: GrayText;
     }
+}
+
+/* ---- src/styles/theme.css ---- */
+/*
+ * The themes. A page chooses one with data-aui-theme on <html> (the whole page: the notices and the message boxes are
+ * mounted in its body) or on a container (its part):
+ * - "dark": charcoal surfaces (#252525 panels and dialogs, #1f1f1f fields), light text, the family blue;
+ * - "black": dark on a pure black page (OLED screens, night use): darker surfaces, its own lines;
+ * - "auto": dark while the system is set to dark, light otherwise;
+ * - "light": the light theme again, inside a dark part.
+ * A Bootstrap page's data-bs-theme="dark" counts as dark (unless data-aui-theme says otherwise on the same element).
+ * Only tokens change, on the theme's own element: the light theme defines none of them (each rule keeps its own
+ * value), a dark one gives them their dark values, and every part inside inherits them - so a light part inside a dark
+ * page, and the reverse, are right. A page sets any token of its own the same way (on :root or a container).
+ * The "auto" block repeats the dark one (CSS cannot share a block between a selector and a media query).
+ */
+
+[data-aui-theme="dark"],
+[data-aui-theme="black"],
+[data-bs-theme="dark"]:not([data-aui-theme]) {
+    --aui-control-value-color: #efefef;
+    --aui-control-label-color: #9c9c9c;
+    --aui-control-placeholder-color: #737373;
+    --aui-control-muted-color: #9c9c9c;
+    --aui-control-disabled-color: #666666;
+    --aui-control-border-color: #525252;
+    --aui-control-border-hover-color: #6b6b6b;
+    --aui-control-divider-color: #3a3a3a;
+    --aui-control-invalid-color: #ea868f;
+    --aui-control-background-color: #1f1f1f;
+    --aui-control-readonly-background-color: #242424;
+    --aui-control-disabled-border-color: #333333;
+    --aui-control-shade: rgba(0, 0, 0, 0.3);
+    --aui-control-highlight: rgba(255, 255, 255, 0.03);
+    --aui-theme-shade: #ffffff;
+    --aui-theme-soft: #191919;
+    --aui-accent-hover-mix: 12%;
+    --aui-accent-text-mix: 40%;
+    --aui-accent-strong-mix: 60%;
+    --aui-accent-soft-mix: 55%;
+    --aui-tint-05: 10%;
+    --aui-tint-06: 12%;
+    --aui-tint-08: 15%;
+    --aui-tint-12: 22%;
+    --aui-tint-15: 26%;
+    --aui-tint-16: 28%;
+    --aui-tint-24: 36%;
+    --aui-tint-32: 45%;
+    --aui-tint-45: 60%;
+    --aui-invalid-strong-mix: 15%;
+    --aui-invalid-tint-048: 9%;
+    --aui-invalid-tint-091: 15%;
+    --aui-invalid-tint-12: 20%;
+    --aui-invalid-tint-16: 26%;
+    --aui-invalid-tint-20: 32%;
+    --aui-color-scheme: dark;
+    --aui-danger-text-color: #ff8a80;
+    --aui-panel-background: #252525;
+    --aui-panel-border-color: #363636;
+    --aui-panel-shade-1: rgba(0, 0, 0, 0.3);
+    --aui-panel-shade-2: rgba(0, 0, 0, 0.35);
+    --aui-panel-shade-3: rgba(0, 0, 0, 0.55);
+    --aui-panel-highlight: rgba(255, 255, 255, 0.05);
+    --aui-modal-background: #252525;
+    --aui-modal-border-color: #363636;
+    --aui-modal-color: #efefef;
+    --aui-modal-shade: rgba(0, 0, 0, 0.6);
+    --aui-modal-title-color: #efefef;
+    --aui-modal-close-color: #9c9c9c;
+    --aui-modal-close-hover-background: #333333;
+    --aui-modal-close-hover-color: #ffffff;
+    --aui-modal-backdrop-color: rgba(0, 0, 0, 0.6);
+    --aui-scroll-thumb: rgba(255, 255, 255, 0.16);
+    --aui-scroll-thumb-hover: rgba(255, 255, 255, 0.3);
+    --aui-message-background: #2a2a2a;
+    --aui-message-color: #efefef;
+    --aui-message-border-color: #3a3a3a;
+    --aui-message-shade: rgba(0, 0, 0, 0.5);
+    --aui-message-title-color: #efefef;
+    --aui-message-text-color: #d0d0d0;
+    --aui-message-text-secondary-color: #a8a8a8;
+    --aui-message-close-color: #9c9c9c;
+    --aui-message-close-hover-background: #3a3a3a;
+    --aui-message-close-hover-color: #efefef;
+    --aui-message-box-color: #efefef;
+    --aui-message-box-title-color: #efefef;
+    --aui-message-box-text-color: #d0d0d0;
+    --aui-message-box-text-secondary-color: #a8a8a8;
+    --aui-message-box-status-color: #a8a8a8;
+    --aui-select-chevron-color: #8a8a8a;
+    --aui-select-chevron-hover-color: #cfcfcf;
+    --aui-select-search-line: #333333;
+    --aui-select-search-icon-color: #a3a3a3;
+    --aui-select-search-border-color: #404040;
+    --aui-select-search-border-hover-color: #5a5a5a;
+    --aui-select-scroll-thumb: rgba(255, 255, 255, 0.18);
+    --aui-select-scroll-thumb-hover: rgba(255, 255, 255, 0.32);
+    --aui-select-picked-text-shadow: transparent;
+    --aui-select-notice-color: #a8a8a8;
+    --aui-select-notice-icon-color: #7d9cc7;
+    --aui-select-pinned-shade: rgba(0, 0, 0, 0.5);
+    --aui-option-check-border-color: #7a7a7a;
+    --aui-option-check-highlight: rgba(255, 255, 255, 0.12);
+    --aui-option-check-disabled-background: #2a2a2a;
+    --aui-option-check-disabled-border-color: #3a3a3a;
+    --aui-tag-background: rgba(255, 255, 255, 0.07);
+    --aui-tag-color: #d4d4d4;
+    --aui-tag-border-color: rgba(255, 255, 255, 0.1);
+    --aui-tag-background-hover: rgba(255, 255, 255, 0.12);
+    --aui-tag-border-hover-color: rgba(255, 255, 255, 0.18);
+    --aui-tag-remove-color: #9c9c9c;
+    --aui-clear-background: #333333;
+    --aui-clear-color: #b3b3b3;
+    --aui-clear-hover-background: #6b6b6b;
+    --aui-clear-active-background: #808080;
+    --aui-skeleton-base: #2a2a2a;
+    --aui-skeleton-shine: #363636;
+    --aui-tree-caret-color: #8a8a8a;
+    --aui-tree-caret-hover-background: rgba(255, 255, 255, 0.08);
+    --aui-tree-caret-hover-color: #e0e0e0;
+    --aui-tree-line-color: #3a3a3a;
+    --aui-tree-more-line: rgba(255, 255, 255, 0.08);
+    --aui-checkbox-border-color: #7a7a7a;
+    --aui-checkbox-hover-mix: #ffffff;
+    --aui-checkbox-disabled-border-color: #3a3a3a;
+    --aui-checkbox-disabled-background: #262626;
+    --aui-checkbox-disabled-checked-color: #4d4d4d;
+    --aui-checkbox-container-disabled-border-color: #333333;
+    --aui-input-eye-hover-color: #e0e0e0;
+    --aui-input-bold-color: #ffffff;
+    --aui-input-cell-hover-border: #5a5a5a;
+    --aui-pagination-disabled-current-background: #4d4d4d;
+    --aui-date-picker-line: #333333;
+    --aui-calendar-muted-color: #6e6e6e;
+    --aui-calendar-disabled-color: #4d4d4d;
+    --aui-calendar-disabled-background: rgba(255, 255, 255, 0.03);
+    --aui-date-picker-scroll-thumb: rgba(255, 255, 255, 0.2);
+    --aui-date-picker-scroll-thumb-hover: rgba(255, 255, 255, 0.34);
+    --aui-date-picker-column-line: #2e2e2e;
+    --aui-date-picker-chip-border-color: #3a3a3a;
+    --aui-date-picker-tip-background: rgba(64, 64, 64, 0.96);
+    --aui-date-picker-ok-disabled-background: #333333;
+    --aui-gray-0: #232323;
+    --aui-gray-50: #262626;
+    --aui-gray-100: #2c2c2c;
+    --aui-gray-150: #333333;
+    --aui-gray-200: #404040;
+    --aui-gray-300: #4d4d4d;
+    --aui-gray-400: #5c5c5c;
+    --aui-gray-500: #7a7a7a;
+    --aui-gray-600: #a3a3a3;
+    --aui-gray-700: #cfcfcf;
+    --aui-gray-900: #efefef;
+    --aui-neutral-solid: #404040;
+    --aui-neutral-solid-hover: #4d4d4d;
+    --aui-neutral-solid-active: #363636;
+    --aui-brand-solid-active: #0b5ed7;
+    --aui-success-solid: #198754;
+    --aui-success-solid-hover: #1f9d63;
+    --aui-success-solid-active: #157347;
+    --aui-success-text: #75b798;
+    --aui-success-soft: rgba(25, 135, 84, 0.18);
+    --aui-success-soft-hover: rgba(25, 135, 84, 0.28);
+    --aui-success-border: #2d6a4f;
+    --aui-warning-solid: #f59e0b;
+    --aui-warning-solid-hover: #fbbf24;
+    --aui-warning-solid-active: #e8920a;
+    --aui-warning-text: #fcd34d;
+    --aui-warning-soft: rgba(245, 158, 11, 0.15);
+    --aui-warning-soft-hover: rgba(245, 158, 11, 0.25);
+    --aui-warning-border: #7c5a12;
+    --aui-warning-solid-text: #1a1a1a;
+    --aui-danger-solid: #dc3545;
+    --aui-danger-solid-hover: #e35d6a;
+    --aui-danger-solid-active: #b02a37;
+    --aui-danger-text: #ea868f;
+    --aui-danger-soft: rgba(220, 53, 69, 0.18);
+    --aui-danger-soft-hover: rgba(220, 53, 69, 0.28);
+    --aui-danger-border: #7c2d36;
+    --aui-button-shade: rgba(0, 0, 0, 0.45);
+    --aui-button-done-color: #75b798;
+}
+
+[data-aui-theme="black"] {
+    --aui-control-value-color: #e8e8e8;
+    --aui-control-label-color: #a3a3a3;
+    --aui-control-muted-color: #a3a3a3;
+    --aui-control-placeholder-color: #6b6b6b;
+    --aui-control-border-color: #4a4a4a;
+    --aui-control-border-hover-color: #666666;
+    --aui-control-divider-color: #262626;
+    --aui-control-background-color: #0a0a0a;
+    --aui-control-readonly-background-color: #111111;
+    --aui-control-disabled-border-color: #2a2a2a;
+    --aui-theme-soft: #000000;
+    --aui-panel-background: #141414;
+    --aui-panel-border-color: #2e2e2e;
+    --aui-modal-background: #141414;
+    --aui-modal-border-color: #2e2e2e;
+    --aui-modal-color: #e8e8e8;
+    --aui-modal-title-color: #e8e8e8;
+    --aui-modal-close-hover-background: #262626;
+    --aui-message-background: #1a1a1a;
+    --aui-message-border-color: #2e2e2e;
+    --aui-message-color: #e8e8e8;
+    --aui-message-title-color: #e8e8e8;
+    --aui-message-close-hover-background: #262626;
+    --aui-message-box-color: #e8e8e8;
+    --aui-message-box-title-color: #e8e8e8;
+    --aui-select-search-line: #262626;
+    --aui-select-search-border-color: #333333;
+    --aui-option-check-disabled-background: #1a1a1a;
+    --aui-option-check-disabled-border-color: #2e2e2e;
+    --aui-tag-background: rgba(255, 255, 255, 0.08);
+    --aui-clear-background: #262626;
+    --aui-skeleton-base: #1a1a1a;
+    --aui-skeleton-shine: #262626;
+    --aui-tree-line-color: #2e2e2e;
+    --aui-checkbox-disabled-background: #141414;
+    --aui-checkbox-disabled-border-color: #2e2e2e;
+    --aui-date-picker-line: #262626;
+    --aui-date-picker-column-line: #1f1f1f;
+    --aui-date-picker-chip-border-color: #2e2e2e;
+    --aui-date-picker-ok-disabled-background: #262626;
+    --aui-gray-0: #0f0f0f;
+    --aui-gray-50: #161616;
+    --aui-gray-100: #1c1c1c;
+    --aui-gray-150: #242424;
+    --aui-gray-200: #2e2e2e;
+    --aui-gray-300: #3d3d3d;
+    --aui-gray-900: #e8e8e8;
+    --aui-neutral-solid: #2e2e2e;
+    --aui-neutral-solid-hover: #3d3d3d;
+    --aui-neutral-solid-active: #262626;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-aui-theme="auto"] {
+        --aui-control-value-color: #efefef;
+        --aui-control-label-color: #9c9c9c;
+        --aui-control-placeholder-color: #737373;
+        --aui-control-muted-color: #9c9c9c;
+        --aui-control-disabled-color: #666666;
+        --aui-control-border-color: #525252;
+        --aui-control-border-hover-color: #6b6b6b;
+        --aui-control-divider-color: #3a3a3a;
+        --aui-control-invalid-color: #ea868f;
+        --aui-control-background-color: #1f1f1f;
+        --aui-control-readonly-background-color: #242424;
+        --aui-control-disabled-border-color: #333333;
+        --aui-control-shade: rgba(0, 0, 0, 0.3);
+        --aui-control-highlight: rgba(255, 255, 255, 0.03);
+        --aui-theme-shade: #ffffff;
+        --aui-theme-soft: #191919;
+        --aui-accent-hover-mix: 12%;
+        --aui-accent-text-mix: 40%;
+        --aui-accent-strong-mix: 60%;
+        --aui-accent-soft-mix: 55%;
+        --aui-tint-05: 10%;
+        --aui-tint-06: 12%;
+        --aui-tint-08: 15%;
+        --aui-tint-12: 22%;
+        --aui-tint-15: 26%;
+        --aui-tint-16: 28%;
+        --aui-tint-24: 36%;
+        --aui-tint-32: 45%;
+        --aui-tint-45: 60%;
+        --aui-invalid-strong-mix: 15%;
+        --aui-invalid-tint-048: 9%;
+        --aui-invalid-tint-091: 15%;
+        --aui-invalid-tint-12: 20%;
+        --aui-invalid-tint-16: 26%;
+        --aui-invalid-tint-20: 32%;
+        --aui-color-scheme: dark;
+        --aui-danger-text-color: #ff8a80;
+        --aui-panel-background: #252525;
+        --aui-panel-border-color: #363636;
+        --aui-panel-shade-1: rgba(0, 0, 0, 0.3);
+        --aui-panel-shade-2: rgba(0, 0, 0, 0.35);
+        --aui-panel-shade-3: rgba(0, 0, 0, 0.55);
+        --aui-panel-highlight: rgba(255, 255, 255, 0.05);
+        --aui-modal-background: #252525;
+        --aui-modal-border-color: #363636;
+        --aui-modal-color: #efefef;
+        --aui-modal-shade: rgba(0, 0, 0, 0.6);
+        --aui-modal-title-color: #efefef;
+        --aui-modal-close-color: #9c9c9c;
+        --aui-modal-close-hover-background: #333333;
+        --aui-modal-close-hover-color: #ffffff;
+        --aui-modal-backdrop-color: rgba(0, 0, 0, 0.6);
+        --aui-scroll-thumb: rgba(255, 255, 255, 0.16);
+        --aui-scroll-thumb-hover: rgba(255, 255, 255, 0.3);
+        --aui-message-background: #2a2a2a;
+        --aui-message-color: #efefef;
+        --aui-message-border-color: #3a3a3a;
+        --aui-message-shade: rgba(0, 0, 0, 0.5);
+        --aui-message-title-color: #efefef;
+        --aui-message-text-color: #d0d0d0;
+        --aui-message-text-secondary-color: #a8a8a8;
+        --aui-message-close-color: #9c9c9c;
+        --aui-message-close-hover-background: #3a3a3a;
+        --aui-message-close-hover-color: #efefef;
+        --aui-message-box-color: #efefef;
+        --aui-message-box-title-color: #efefef;
+        --aui-message-box-text-color: #d0d0d0;
+        --aui-message-box-text-secondary-color: #a8a8a8;
+        --aui-message-box-status-color: #a8a8a8;
+        --aui-select-chevron-color: #8a8a8a;
+        --aui-select-chevron-hover-color: #cfcfcf;
+        --aui-select-search-line: #333333;
+        --aui-select-search-icon-color: #a3a3a3;
+        --aui-select-search-border-color: #404040;
+        --aui-select-search-border-hover-color: #5a5a5a;
+        --aui-select-scroll-thumb: rgba(255, 255, 255, 0.18);
+        --aui-select-scroll-thumb-hover: rgba(255, 255, 255, 0.32);
+        --aui-select-picked-text-shadow: transparent;
+        --aui-select-notice-color: #a8a8a8;
+        --aui-select-notice-icon-color: #7d9cc7;
+        --aui-select-pinned-shade: rgba(0, 0, 0, 0.5);
+        --aui-option-check-border-color: #7a7a7a;
+        --aui-option-check-highlight: rgba(255, 255, 255, 0.12);
+        --aui-option-check-disabled-background: #2a2a2a;
+        --aui-option-check-disabled-border-color: #3a3a3a;
+        --aui-tag-background: rgba(255, 255, 255, 0.07);
+        --aui-tag-color: #d4d4d4;
+        --aui-tag-border-color: rgba(255, 255, 255, 0.1);
+        --aui-tag-background-hover: rgba(255, 255, 255, 0.12);
+        --aui-tag-border-hover-color: rgba(255, 255, 255, 0.18);
+        --aui-tag-remove-color: #9c9c9c;
+        --aui-clear-background: #333333;
+        --aui-clear-color: #b3b3b3;
+        --aui-clear-hover-background: #6b6b6b;
+        --aui-clear-active-background: #808080;
+        --aui-skeleton-base: #2a2a2a;
+        --aui-skeleton-shine: #363636;
+        --aui-tree-caret-color: #8a8a8a;
+        --aui-tree-caret-hover-background: rgba(255, 255, 255, 0.08);
+        --aui-tree-caret-hover-color: #e0e0e0;
+        --aui-tree-line-color: #3a3a3a;
+        --aui-tree-more-line: rgba(255, 255, 255, 0.08);
+        --aui-checkbox-border-color: #7a7a7a;
+        --aui-checkbox-hover-mix: #ffffff;
+        --aui-checkbox-disabled-border-color: #3a3a3a;
+        --aui-checkbox-disabled-background: #262626;
+        --aui-checkbox-disabled-checked-color: #4d4d4d;
+        --aui-checkbox-container-disabled-border-color: #333333;
+        --aui-input-eye-hover-color: #e0e0e0;
+        --aui-input-bold-color: #ffffff;
+        --aui-input-cell-hover-border: #5a5a5a;
+        --aui-pagination-disabled-current-background: #4d4d4d;
+        --aui-date-picker-line: #333333;
+        --aui-calendar-muted-color: #6e6e6e;
+        --aui-calendar-disabled-color: #4d4d4d;
+        --aui-calendar-disabled-background: rgba(255, 255, 255, 0.03);
+        --aui-date-picker-scroll-thumb: rgba(255, 255, 255, 0.2);
+        --aui-date-picker-scroll-thumb-hover: rgba(255, 255, 255, 0.34);
+        --aui-date-picker-column-line: #2e2e2e;
+        --aui-date-picker-chip-border-color: #3a3a3a;
+        --aui-date-picker-tip-background: rgba(64, 64, 64, 0.96);
+        --aui-date-picker-ok-disabled-background: #333333;
+        --aui-gray-0: #232323;
+        --aui-gray-50: #262626;
+        --aui-gray-100: #2c2c2c;
+        --aui-gray-150: #333333;
+        --aui-gray-200: #404040;
+        --aui-gray-300: #4d4d4d;
+        --aui-gray-400: #5c5c5c;
+        --aui-gray-500: #7a7a7a;
+        --aui-gray-600: #a3a3a3;
+        --aui-gray-700: #cfcfcf;
+        --aui-gray-900: #efefef;
+        --aui-neutral-solid: #404040;
+        --aui-neutral-solid-hover: #4d4d4d;
+        --aui-neutral-solid-active: #363636;
+        --aui-brand-solid-active: #0b5ed7;
+        --aui-success-solid: #198754;
+        --aui-success-solid-hover: #1f9d63;
+        --aui-success-solid-active: #157347;
+        --aui-success-text: #75b798;
+        --aui-success-soft: rgba(25, 135, 84, 0.18);
+        --aui-success-soft-hover: rgba(25, 135, 84, 0.28);
+        --aui-success-border: #2d6a4f;
+        --aui-warning-solid: #f59e0b;
+        --aui-warning-solid-hover: #fbbf24;
+        --aui-warning-solid-active: #e8920a;
+        --aui-warning-text: #fcd34d;
+        --aui-warning-soft: rgba(245, 158, 11, 0.15);
+        --aui-warning-soft-hover: rgba(245, 158, 11, 0.25);
+        --aui-warning-border: #7c5a12;
+        --aui-warning-solid-text: #1a1a1a;
+        --aui-danger-solid: #dc3545;
+        --aui-danger-solid-hover: #e35d6a;
+        --aui-danger-solid-active: #b02a37;
+        --aui-danger-text: #ea868f;
+        --aui-danger-soft: rgba(220, 53, 69, 0.18);
+        --aui-danger-soft-hover: rgba(220, 53, 69, 0.28);
+        --aui-danger-border: #7c2d36;
+        --aui-button-shade: rgba(0, 0, 0, 0.45);
+        --aui-button-done-color: #75b798;
+    }
+}
+
+/* light inside a dark part: every token back to its light value (a registered one to its initial value, the others
+   to none: each rule's own value) */
+[data-aui-theme="light"] {
+    --aui-control-value-color: initial;
+    --aui-control-label-color: initial;
+    --aui-control-placeholder-color: initial;
+    --aui-control-muted-color: initial;
+    --aui-control-disabled-color: initial;
+    --aui-control-border-color: initial;
+    --aui-control-border-hover-color: initial;
+    --aui-control-divider-color: initial;
+    --aui-control-invalid-color: initial;
+    --aui-control-background-color: initial;
+    --aui-control-readonly-background-color: initial;
+    --aui-control-disabled-border-color: initial;
+    --aui-control-shade: initial;
+    --aui-control-highlight: initial;
+    --aui-theme-shade: initial;
+    --aui-theme-soft: initial;
+    --aui-accent-hover-mix: initial;
+    --aui-accent-text-mix: initial;
+    --aui-accent-strong-mix: initial;
+    --aui-accent-soft-mix: initial;
+    --aui-tint-05: initial;
+    --aui-tint-06: initial;
+    --aui-tint-08: initial;
+    --aui-tint-12: initial;
+    --aui-tint-15: initial;
+    --aui-tint-16: initial;
+    --aui-tint-24: initial;
+    --aui-tint-32: initial;
+    --aui-tint-45: initial;
+    --aui-invalid-strong-mix: initial;
+    --aui-invalid-tint-048: initial;
+    --aui-invalid-tint-091: initial;
+    --aui-invalid-tint-12: initial;
+    --aui-invalid-tint-16: initial;
+    --aui-invalid-tint-20: initial;
+    --aui-color-scheme: initial;
+    --aui-danger-text-color: initial;
+    --aui-panel-background: initial;
+    --aui-panel-border-color: initial;
+    --aui-panel-shade-1: initial;
+    --aui-panel-shade-2: initial;
+    --aui-panel-shade-3: initial;
+    --aui-panel-highlight: initial;
+    --aui-modal-background: initial;
+    --aui-modal-border-color: initial;
+    --aui-modal-color: initial;
+    --aui-modal-shade: initial;
+    --aui-modal-title-color: initial;
+    --aui-modal-close-color: initial;
+    --aui-modal-close-hover-background: initial;
+    --aui-modal-close-hover-color: initial;
+    --aui-modal-backdrop-color: initial;
+    --aui-scroll-thumb: initial;
+    --aui-scroll-thumb-hover: initial;
+    --aui-message-background: initial;
+    --aui-message-color: initial;
+    --aui-message-border-color: initial;
+    --aui-message-shade: initial;
+    --aui-message-title-color: initial;
+    --aui-message-text-color: initial;
+    --aui-message-text-secondary-color: initial;
+    --aui-message-close-color: initial;
+    --aui-message-close-hover-background: initial;
+    --aui-message-close-hover-color: initial;
+    --aui-message-box-color: initial;
+    --aui-message-box-title-color: initial;
+    --aui-message-box-text-color: initial;
+    --aui-message-box-text-secondary-color: initial;
+    --aui-message-box-status-color: initial;
+    --aui-select-chevron-color: initial;
+    --aui-select-chevron-hover-color: initial;
+    --aui-select-search-line: initial;
+    --aui-select-search-icon-color: initial;
+    --aui-select-search-border-color: initial;
+    --aui-select-search-border-hover-color: initial;
+    --aui-select-scroll-thumb: initial;
+    --aui-select-scroll-thumb-hover: initial;
+    --aui-select-picked-text-shadow: initial;
+    --aui-select-notice-color: initial;
+    --aui-select-notice-icon-color: initial;
+    --aui-select-pinned-shade: initial;
+    --aui-option-check-border-color: initial;
+    --aui-option-check-highlight: initial;
+    --aui-option-check-disabled-background: initial;
+    --aui-option-check-disabled-border-color: initial;
+    --aui-tag-background: initial;
+    --aui-tag-color: initial;
+    --aui-tag-border-color: initial;
+    --aui-tag-background-hover: initial;
+    --aui-tag-border-hover-color: initial;
+    --aui-tag-remove-color: initial;
+    --aui-clear-background: initial;
+    --aui-clear-color: initial;
+    --aui-clear-hover-background: initial;
+    --aui-clear-active-background: initial;
+    --aui-skeleton-base: initial;
+    --aui-skeleton-shine: initial;
+    --aui-tree-caret-color: initial;
+    --aui-tree-caret-hover-background: initial;
+    --aui-tree-caret-hover-color: initial;
+    --aui-tree-line-color: initial;
+    --aui-tree-more-line: initial;
+    --aui-checkbox-border-color: initial;
+    --aui-checkbox-hover-mix: initial;
+    --aui-checkbox-disabled-border-color: initial;
+    --aui-checkbox-disabled-background: initial;
+    --aui-checkbox-disabled-checked-color: initial;
+    --aui-checkbox-container-disabled-border-color: initial;
+    --aui-input-eye-hover-color: initial;
+    --aui-input-bold-color: initial;
+    --aui-input-cell-hover-border: initial;
+    --aui-pagination-disabled-current-background: initial;
+    --aui-date-picker-line: initial;
+    --aui-calendar-muted-color: initial;
+    --aui-calendar-disabled-color: initial;
+    --aui-calendar-disabled-background: initial;
+    --aui-date-picker-scroll-thumb: initial;
+    --aui-date-picker-scroll-thumb-hover: initial;
+    --aui-date-picker-column-line: initial;
+    --aui-date-picker-chip-border-color: initial;
+    --aui-date-picker-tip-background: initial;
+    --aui-date-picker-ok-disabled-background: initial;
+    --aui-gray-0: initial;
+    --aui-gray-50: initial;
+    --aui-gray-100: initial;
+    --aui-gray-150: initial;
+    --aui-gray-200: initial;
+    --aui-gray-300: initial;
+    --aui-gray-400: initial;
+    --aui-gray-500: initial;
+    --aui-gray-600: initial;
+    --aui-gray-700: initial;
+    --aui-gray-900: initial;
+    --aui-neutral-solid: initial;
+    --aui-neutral-solid-hover: initial;
+    --aui-neutral-solid-active: initial;
+    --aui-brand-solid-active: initial;
+    --aui-success-solid: initial;
+    --aui-success-solid-hover: initial;
+    --aui-success-solid-active: initial;
+    --aui-success-text: initial;
+    --aui-success-soft: initial;
+    --aui-success-soft-hover: initial;
+    --aui-success-border: initial;
+    --aui-warning-solid: initial;
+    --aui-warning-solid-hover: initial;
+    --aui-warning-solid-active: initial;
+    --aui-warning-text: initial;
+    --aui-warning-soft: initial;
+    --aui-warning-soft-hover: initial;
+    --aui-warning-border: initial;
+    --aui-warning-solid-text: initial;
+    --aui-danger-solid: initial;
+    --aui-danger-solid-hover: initial;
+    --aui-danger-solid-active: initial;
+    --aui-danger-text: initial;
+    --aui-danger-soft: initial;
+    --aui-danger-soft-hover: initial;
+    --aui-danger-border: initial;
+    --aui-button-shade: initial;
+    --aui-button-done-color: initial;
 }

@@ -21,17 +21,17 @@ aui-button {
 }
 
 .aui-button {
-    --aui-button-gray-0: #ffffff;
-    --aui-button-gray-50: #f4f5f7;
-    --aui-button-gray-100: #eef0f3;
-    --aui-button-gray-150: #e7eaef;
-    --aui-button-gray-200: #dfe3e8;
-    --aui-button-gray-300: #c8ccd2;
-    --aui-button-gray-400: #b8c1cf;
-    --aui-button-gray-500: #7b8694;
-    --aui-button-gray-600: #5b6573;
-    --aui-button-gray-700: #4a5360;
-    --aui-button-gray-900: #11151a;
+    --aui-button-gray-0: var(--aui-gray-0, #ffffff);
+    --aui-button-gray-50: var(--aui-gray-50, #f4f5f7);
+    --aui-button-gray-100: var(--aui-gray-100, #eef0f3);
+    --aui-button-gray-150: var(--aui-gray-150, #e7eaef);
+    --aui-button-gray-200: var(--aui-gray-200, #dfe3e8);
+    --aui-button-gray-300: var(--aui-gray-300, #c8ccd2);
+    --aui-button-gray-400: var(--aui-gray-400, #b8c1cf);
+    --aui-button-gray-500: var(--aui-gray-500, #7b8694);
+    --aui-button-gray-600: var(--aui-gray-600, #5b6573);
+    --aui-button-gray-700: var(--aui-gray-700, #4a5360);
+    --aui-button-gray-900: var(--aui-gray-900, #11151a);
     --aui-button-radius-base: 4px;
     --aui-button-height: 34px;
     --aui-button-padding-x: 14px;
@@ -96,7 +96,7 @@ aui-button {
 .aui-button[data-intent="brand"] {
     --aui-button-color: var(--aui-control-accent-color);
     --aui-button-color-hover: var(--aui-control-accent-hover);
-    --aui-button-color-active: var(--aui-control-accent-text);
+    --aui-button-color-active: var(--aui-brand-solid-active, var(--aui-control-accent-text));
     --aui-button-fg: var(--aui-control-accent-text);
     --aui-button-soft: var(--aui-control-accent-a08);
     --aui-button-soft-hover: var(--aui-control-accent-a15);
@@ -104,9 +104,9 @@ aui-button {
 }
 
 .aui-button[data-intent="neutral"] {
-    --aui-button-color: var(--aui-button-gray-900);
-    --aui-button-color-hover: #20262e;
-    --aui-button-color-active: #2c333c;
+    --aui-button-color: var(--aui-neutral-solid, var(--aui-button-gray-900));
+    --aui-button-color-hover: var(--aui-neutral-solid-hover, #20262e);
+    --aui-button-color-active: var(--aui-neutral-solid-active, #2c333c);
     --aui-button-fg: var(--aui-button-gray-900);
     --aui-button-soft: var(--aui-button-gray-100);
     --aui-button-soft-hover: var(--aui-button-gray-150);
@@ -114,35 +114,35 @@ aui-button {
 }
 
 .aui-button[data-intent="success"] {
-    --aui-button-color: #198754;
-    --aui-button-color-hover: #157347;
-    --aui-button-color-active: #146c43;
-    --aui-button-fg: #146c43;
-    --aui-button-soft: #dcf3e5;
-    --aui-button-soft-hover: #c6ead4;
-    --aui-button-border: #a3cfbb;
+    --aui-button-color: var(--aui-success-solid, #198754);
+    --aui-button-color-hover: var(--aui-success-solid-hover, #157347);
+    --aui-button-color-active: var(--aui-success-solid-active, #146c43);
+    --aui-button-fg: var(--aui-success-text, #146c43);
+    --aui-button-soft: var(--aui-success-soft, #dcf3e5);
+    --aui-button-soft-hover: var(--aui-success-soft-hover, #c6ead4);
+    --aui-button-border: var(--aui-success-border, #a3cfbb);
 }
 
 /* amber, its text dark on the fill; on white and on its tints an amber dark enough to read (4.5:1 on the hover tint
    too: 4.76:1) */
 .aui-button[data-intent="warning"] {
-    --aui-button-color: #f59e0b;
-    --aui-button-color-hover: #fbbf24;
-    --aui-button-color-active: #e8920a;
-    --aui-button-fg: #a34a08;
-    --aui-button-soft: #fef3c7;
-    --aui-button-soft-hover: #fde68a;
-    --aui-button-border: #fcd34d;
+    --aui-button-color: var(--aui-warning-solid, #f59e0b);
+    --aui-button-color-hover: var(--aui-warning-solid-hover, #fbbf24);
+    --aui-button-color-active: var(--aui-warning-solid-active, #e8920a);
+    --aui-button-fg: var(--aui-warning-text, #a34a08);
+    --aui-button-soft: var(--aui-warning-soft, #fef3c7);
+    --aui-button-soft-hover: var(--aui-warning-soft-hover, #fde68a);
+    --aui-button-border: var(--aui-warning-border, #fcd34d);
 }
 
 .aui-button[data-intent="danger"] {
-    --aui-button-color: var(--aui-control-invalid-color);
-    --aui-button-color-hover: var(--aui-control-invalid-strong);
-    --aui-button-color-active: #b02a37;
-    --aui-button-fg: #b02a37;
-    --aui-button-soft: #fde7e9;
-    --aui-button-soft-hover: #f9d0d4;
-    --aui-button-border: #f1aeb5;
+    --aui-button-color: var(--aui-danger-solid, var(--aui-control-invalid-color));
+    --aui-button-color-hover: var(--aui-danger-solid-hover, var(--aui-control-invalid-strong));
+    --aui-button-color-active: var(--aui-danger-solid-active, #b02a37);
+    --aui-button-fg: var(--aui-danger-text, #b02a37);
+    --aui-button-soft: var(--aui-danger-soft, #fde7e9);
+    --aui-button-soft-hover: var(--aui-danger-soft-hover, #f9d0d4);
+    --aui-button-border: var(--aui-danger-border, #f1aeb5);
 }
 
 .aui-button[data-size="xs"] { --aui-button-height: 26px; --aui-button-padding-x: 9px; --aui-button-font-size: calc(var(--aui-font-12) * 1px); --aui-button-gap: 5px; --aui-button-radius: calc(var(--aui-button-radius-base) - 2px); }
@@ -153,12 +153,12 @@ aui-button {
 /* hover and press: only while it can be pressed (not disabled, not loading) */
 .aui-button[data-variant="solid"] {
     background: var(--aui-button-color);
-    color: #fff;
+    color: var(--aui-solid-text, #fff);
     border-color: transparent;
 }
 .aui-button[data-variant="solid"]:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--aui-button-color-hover); }
 .aui-button[data-variant="solid"]:active:not(:disabled):not([aria-disabled="true"]) { background: var(--aui-button-color-active); }
-.aui-button[data-intent="warning"][data-variant="solid"] { color: var(--aui-button-gray-900); }
+.aui-button[data-intent="warning"][data-variant="solid"] { color: var(--aui-warning-solid-text, var(--aui-button-gray-900)); }
 
 .aui-button[data-variant="soft"] {
     background: var(--aui-button-soft);

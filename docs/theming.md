@@ -36,7 +36,7 @@ default, never an unreadable field.
 | `--aui-control-border-hover-color` | `#adb7c5` | the border under the pointer |
 | `--aui-control-divider-color` | `#d6dce5` | the line between a label in the box and the value |
 | `--aui-control-invalid-color` | `#dc3545` | an invalid field (border, halo, ring), a count over its limit, the error text |
-| `--aui-control-background-color` | `#ffffff` | the field and its panel |
+| `--aui-control-background-color` | `#ffffff` | the field, and its panel unless `--aui-panel-background` is set |
 | `--aui-control-readonly-background-color` | `#f8fafc` | a readonly or disabled field |
 
 The shades the components need (hover, pressed, tints of the accent and of the invalid colour) are mixed from these
@@ -49,6 +49,40 @@ so that a dense form stays calm and a hint never reads as a value. A page that m
 `--aui-control-border-color: #8590a0` with `--aui-control-border-hover-color: #737f90` (3:1 outline) and
 `--aui-control-placeholder-color: #64748b` (4.76:1).
 A primary button draws white text on the accent colour, so an accent lighter than about `#0d6efd` loses contrast.
+
+## Dark themes
+
+```html
+<html data-aui-theme="dark">     <!-- or "black", "auto"; "light" is the default -->
+```
+
+| Value | |
+|---|---|
+| `dark` | Charcoal: dialogs and panels `#252525`, fields `#1f1f1f`, text `#efefef`, labels `#9c9c9c`, for a page of about `#191919`. The family blue stays for buttons and selection; text in the accent is a lighter blue (`#6ea8fe`). |
+| `black` | The same on a pure black page (OLED screens, night use): fields `#0a0a0a`, panels and dialogs `#141414`, text `#e8e8e8`. Shadows do not show on black, so panels and dialogs are set apart by their borders. |
+| `auto` | `dark` while the system is set to dark, light otherwise. |
+| `light` | The light theme again, inside a dark part. |
+
+Set it on `<html>` for the whole page: notices and message boxes are mounted in the body. On a container it themes the
+components inside it (their lists and dialogs too); a `light` part inside a dark page, and a dark part inside a light
+one, are each right. A Bootstrap page's `data-bs-theme="dark"` counts as `dark` unless `data-aui-theme` says otherwise on
+the same element. The page's own background and text are the page's: the themes colour the components.
+
+A theme only sets tokens on its element. The light theme sets none of them (each rule has its own value), so a page
+overrides any colour the same way in every theme - on `:root`, under its own theme selector, or on a container:
+
+```css
+[data-aui-theme="dark"] {
+    --aui-panel-background: #2b2b2b;     /* lists, the date picker, popovers */
+    --aui-modal-background: #2b2b2b;     /* dialogs and message boxes */
+    --aui-control-border-color: #5f5f5f; /* a firmer field outline */
+}
+```
+
+The dark values meet WCAG AA: values 13.3:1 and labels 5.6:1 on fields and panels, the accent's text 6.3:1, the
+failure text 6.7:1; a field's outline is 2.1:1 (as calm as the light one; a page that needs 3:1 sets
+`--aui-control-border-color: #6b6b6b`). The scrollbars and native parts of dialogs follow (`color-scheme`). A browser
+without `color-mix()` keeps the light shades of the accent (hover, tints).
 
 ## Sizes and shapes
 

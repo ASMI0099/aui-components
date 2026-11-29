@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>aui-* family: themes</title>
+    <style>
+        body { font-family: system-ui, sans-serif; font-size: 14px; margin: 16px; background: #f6f7f9; color: #222; }
+        .box { padding: 10px; margin: 6px 0; width: 320px; }
+        [data-aui-theme="dark"], [data-bs-theme="dark"] { background: #191919; }
+        [data-aui-theme="black"] { background: #000; }
+    </style>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.min.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="theme.fixture.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="../kit/aui-test-kit.js"></script>
+    <script src="theme.spec.js"></script>
+</head>
+<body ng-app="auiTest" ng-controller="ThemeCtrl">
+<h1>Themes: light by default, dark, black, auto, light inside dark, Bootstrap's dark</h1>
+<div class="box" id="c-default"><aui-input id="f-default" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div>
+<div class="box" id="c-dark" data-aui-theme="dark">
+    <aui-input id="f-dark" ng-model="m.v" input-style-type="form" show-label label-text="Name" placeholder="Hint"></aui-input>
+    <aui-select id="s-dark" ng-model="m.s" options="opts" show-label label-text="Status" input-style-type="form"></aui-select>
+    <aui-modal id="m-dark" is-open="open.dark" size="small" show-confirm-button="true" confirm-fail-text="">
+        <header><span>Dark dialog</span></header>
+        <content><div style="padding: 8px;">A body</div></content>
+    </aui-modal>
+    <div class="box" data-aui-theme="light"><aui-input id="f-island" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div>
+</div>
+<div class="box" id="c-black" data-aui-theme="black"><aui-input id="f-black" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div>
+<div class="box" data-aui-theme="light"><div class="box" data-aui-theme="dark"><aui-input id="f-dark-in-light" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div></div>
+<div class="box" data-bs-theme="dark"><aui-input id="f-bs" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div>
+<div class="box" data-bs-theme="dark" data-aui-theme="light"><aui-input id="f-bs-light" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div>
+<div class="box" data-aui-theme="auto"><aui-input id="f-auto" ng-model="m.v" input-style-type="form" show-label label-text="Name"></aui-input></div>
+</body>
+</html>

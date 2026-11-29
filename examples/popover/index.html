@@ -23,13 +23,13 @@
         }
 
         .po-table th, .po-table td {
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid var(--ex-line);
             padding: 8px 10px;
             text-align: left;
         }
 
         .po-table tr.is-picked td {
-            background: #f1f5f9;
+            background: var(--ex-tint);
         }
 
         .po-cell {
@@ -39,7 +39,7 @@
         }
 
         .po-link {
-            color: #20a0ff;
+            color: var(--ex-link);
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -60,14 +60,14 @@
         .po-tag {
             padding: 3px 8px;
             border-radius: 3px;
-            background: #eef2f6;
+            background: var(--ex-tint-2);
             font-size: 12px;
         }
 
         .po-box {
             height: 30px;
             width: 150px;
-            border: 1px solid #d6dce5;
+            border: 1px solid var(--ex-line-3);
             border-radius: 3px;
             padding: 0 8px;
             cursor: pointer;
@@ -77,9 +77,9 @@
             max-height: 180px;
             overflow: auto;
             font: 12px/1.6 ui-monospace, Consolas, monospace;
-            color: #334155;
-            background: #f8fafc;
-            border: 1px solid #e5e7eb;
+            color: var(--ex-code-text);
+            background: var(--ex-code-bg);
+            border: 1px solid var(--ex-line);
             border-radius: 6px;
             padding: 6px 10px;
         }
@@ -87,7 +87,7 @@
         .po-value {
             margin: 6px 0 0;
             font: 12px/1.5 ui-monospace, Consolas, monospace;
-            color: #475569;
+            color: var(--ex-subtle);
         }
     </style>
     <script src="../../vendor/jquery.min.js"></script>
@@ -188,7 +188,7 @@
                 <popover-content>
                     <div class="po-tags">
                         <span class="po-tag" ng-repeat="tag in vm.tags">{{ tag }}</span>
-                        <span ng-if="!vm.tags.length" style="color: #64748b; font-size: 12px;">Nothing selected</span>
+                        <span ng-if="!vm.tags.length" style="color: var(--ex-label); font-size: 12px;">Nothing selected</span>
                     </div>
                 </popover-content>
                 <popover-footer></popover-footer>
@@ -239,7 +239,7 @@
         <div class="po-row">
             <aui-popover ng-repeat="place in vm.places" placement="{{ place }}">
                 <popover-trigger><span class="po-link"
-                                       style="border: 1px dashed #94a3b8; border-radius: 4px; padding: 6px 10px;">{{ place
+                                       style="border: 1px dashed var(--ex-line-dashed); border-radius: 4px; padding: 6px 10px;">{{ place
                     }}</span></popover-trigger>
                 <popover-content>placement="{{ place }}"</popover-content>
                 <popover-footer></popover-footer>

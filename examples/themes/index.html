@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:,"/>
+    <title>Themes</title>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../assets/examples.css"/>
+    <style>
+        .th-stage { border-radius: 12px; padding: 20px; margin: 0 0 12px; background: var(--ex-bg); border: 1px solid var(--ex-line); }
+        .th-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 18px; margin: 0 0 16px; }
+        .th-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+    </style>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="../assets/examples.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="themes.js"></script>
+</head>
+<body class="ex" ng-app="auiExamples" ng-controller="ThemesCtrl as vm">
+<ex-page heading="Themes"
+         lead="light (the default), dark (charcoal) and black (pure black, for OLED screens and night use): data-aui-theme on the page or a container. Only the components' tokens change.">
+
+    <section class="ex-example" id="ex-themes">
+        <h2>The components in each theme</h2>
+        <p class="ex-example__text">These buttons and the switch in the top bar set data-aui-theme on the page (remembered for every
+            example page). The page's own background and text are the page's; the components bring theirs.</p>
+        <div class="th-row" role="group" aria-label="Theme">
+            <aui-button ng-repeat="t in vm.themes" variant="{{ vm.theme.get() === t ? 'solid' : 'outline' }}" intent="neutral"
+                        aria-pressed="{{ vm.theme.get() === t }}" ng-click="vm.theme.set(t)">{{ t }}</aui-button>
+        </div>
+        <div class="th-stage">
+            <div class="th-grid">
+                <aui-input ng-model="vm.f.name" input-style-type="form" show-label label-text="Order name" clearable></aui-input>
+                <aui-select ng-model="vm.f.status" options="vm.statuses" input-style-type="form" show-label label-text="Status"></aui-select>
+                <aui-select ng-model="vm.f.tags" options="vm.statuses" multiple input-style-type="form" show-label label-text="Tags"></aui-select>
+                <aui-tree-select ng-model="vm.f.category" options="vm.categories" input-style-type="form" show-label label-text="Category"></aui-tree-select>
+                <aui-date-picker ng-model="vm.f.date" show-label label-text="Delivery" shortcuts="true" clearable></aui-date-picker>
+                <aui-input ng-model="vm.f.code" input-style-type="form" show-label label-text="Code" value-max-length="7" show-count></aui-input>
+            </div>
+            <div class="th-row">
+                <aui-checkbox ng-model="vm.f.urgent" label="Urgent"></aui-checkbox>
+                <aui-checkbox ng-model="vm.f.gift" label="Gift wrap"></aui-checkbox>
+                <aui-checkbox ng-model="vm.f.urgent" disabled="true" label="Locked"></aui-checkbox>
+            </div>
+            <div class="th-row">
+                <aui-button ng-click="vm.edit()">Edit in a dialog</aui-button>
+                <aui-button variant="outline" intent="danger" ng-click="vm.remove()">Delete</aui-button>
+                <aui-button variant="soft" intent="success" ng-click="vm.notify()">Notify</aui-button>
+                <aui-button variant="ghost">Ghost</aui-button>
+                <aui-button intent="warning">Hold</aui-button>
+            </div>
+            <aui-pagination current-page="vm.page" page-size="10" total="1000"></aui-pagination>
+            <aui-modal is-open="vm.editing" size="small" show-confirm-button="true" confirm-text="Save" on-confirm="vm.save()">
+                <header><h2 class="ex-dialog-title">Edit the order</h2></header>
+                <content>
+                    <div style="display: grid; gap: 12px; width: 100%;">
+                        <aui-input ng-model="vm.f.name" input-style-type="form" show-label label-text="Order name"></aui-input>
+                        <aui-select ng-model="vm.f.status" options="vm.statuses" input-style-type="form" show-label label-text="Status"></aui-select>
+                    </div>
+                </content>
+            </aui-modal>
+        </div>
+    </section>
+</ex-page>
+</body>
+</html>

@@ -6,6 +6,87 @@
     --ex-muted: #6b7280;
     --ex-line: #e5e7eb;
     --ex-accent: #0b8fcf;
+    --ex-current: rgba(11, 143, 207, 0.1);
+    --ex-code-bg: #f8fafc;
+    --ex-code-text: #334155;
+    --ex-subtle: #475569;
+    --ex-label: #64748b;
+    --ex-tint: #f1f5f9;
+    --ex-tint-2: #eef2f6;
+    --ex-line-2: #e2e8f0;
+    --ex-line-3: #d6dce5;
+    --ex-line-strong: #cbd5e1;
+    --ex-line-dashed: #94a3b8;
+    --ex-link: #20a0ff;
+    --ex-error: #b91c1c;
+    --ex-picked: rgba(15, 227, 245, 0.1);
+}
+
+/* The site's theme follows the components' (data-aui-theme on <html>, set by the switch in the top bar); its native
+   parts (scrollbars, checkboxes) too */
+:root[data-aui-theme="dark"],
+:root[data-aui-theme="black"] {
+    --ex-bg: #191919;
+    --ex-card: #212121;
+    --ex-text: #efefef;
+    --ex-muted: #9c9c9c;
+    --ex-line: #2e2e2e;
+    --ex-accent: #4fb3e8;
+    --ex-current: rgba(79, 179, 232, 0.14);
+    --ex-code-bg: #1a1a1a;
+    --ex-code-text: #d0d0d0;
+    --ex-subtle: #a8a8a8;
+    --ex-label: #9c9c9c;
+    --ex-tint: #2a2a2a;
+    --ex-tint-2: #262626;
+    --ex-line-2: #2e2e2e;
+    --ex-line-3: #3a3a3a;
+    --ex-line-strong: #4a4a4a;
+    --ex-line-dashed: #5a5a5a;
+    --ex-link: #5cb8ff;
+    --ex-error: #ff8a80;
+    --ex-picked: rgba(15, 227, 245, 0.14);
+    color-scheme: dark;
+}
+
+:root[data-aui-theme="black"] {
+    --ex-bg: #000000;
+    --ex-card: #0d0d0d;
+    --ex-text: #e8e8e8;
+    --ex-muted: #a3a3a3;
+    --ex-line: #222222;
+    --ex-code-bg: #080808;
+    --ex-tint: #1a1a1a;
+    --ex-tint-2: #161616;
+    --ex-line-2: #222222;
+    --ex-line-3: #2e2e2e;
+    --ex-line-strong: #3d3d3d;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-aui-theme="auto"] {
+        --ex-bg: #191919;
+        --ex-card: #212121;
+        --ex-text: #efefef;
+        --ex-muted: #9c9c9c;
+        --ex-line: #2e2e2e;
+        --ex-accent: #4fb3e8;
+        --ex-current: rgba(79, 179, 232, 0.14);
+        --ex-code-bg: #1a1a1a;
+        --ex-code-text: #d0d0d0;
+        --ex-subtle: #a8a8a8;
+        --ex-label: #9c9c9c;
+        --ex-tint: #2a2a2a;
+        --ex-tint-2: #262626;
+        --ex-line-2: #2e2e2e;
+        --ex-line-3: #3a3a3a;
+        --ex-line-strong: #4a4a4a;
+        --ex-line-dashed: #5a5a5a;
+        --ex-link: #5cb8ff;
+        --ex-error: #ff8a80;
+        --ex-picked: rgba(15, 227, 245, 0.14);
+        color-scheme: dark;
+    }
 }
 
 * {
@@ -83,7 +164,7 @@ body.ex {
 }
 
 .ex-nav a.is-current {
-    background: rgba(11, 143, 207, 0.1);
+    background: var(--ex-current);
     color: var(--ex-accent);
     font-weight: 600;
 }
@@ -134,8 +215,8 @@ body.ex {
     margin: 0;
     padding: 8px 10px;
     border-radius: 6px;
-    background: #f8fafc;
-    color: #334155;
+    background: var(--ex-code-bg);
+    color: var(--ex-code-text);
     font: 12px/1.5 Consolas, "Cascadia Mono", monospace;
     white-space: pre-wrap;
     word-break: break-word;
@@ -179,6 +260,43 @@ body.ex {
     font-size: 12px;
 }
 
+/* The theme switch in the top bar: one group of buttons, the chosen one pressed */
+.ex-theme {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--ex-line);
+    border-radius: 8px;
+    background: var(--ex-bg);
+}
+
+.ex-theme button {
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--ex-muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ex-theme button:hover {
+    color: var(--ex-text);
+}
+
+.ex-theme button[aria-pressed="true"] {
+    background: var(--ex-card);
+    color: var(--ex-text);
+    box-shadow: 0 0 0 1px var(--ex-line);
+    font-weight: 600;
+}
+
+.ex-theme button:focus-visible {
+    outline: 2px solid var(--ex-accent);
+    outline-offset: 1px;
+}
+
 .ex-api--up::before,
 .ex-api--down::before,
 .ex-api--checking::before {
@@ -196,7 +314,7 @@ body.ex {
 }
 
 .ex-api--down {
-    color: #b91c1c;
+    color: var(--ex-error);
 }
 
 .ex-api--down::before {
@@ -232,7 +350,7 @@ body.ex {
 }
 
 .ex-log__table tr.is-error td {
-    color: #b91c1c;
+    color: var(--ex-error);
 }
 
 .ex-log__path {
