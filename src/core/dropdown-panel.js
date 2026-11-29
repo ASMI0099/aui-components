@@ -64,7 +64,7 @@ angular.module('aui')
          *       calendar), onPlaced?() (after each placement, the side classes set: a panel of its own width
          *       measures where its edges meet the trigger's), onListLimited?() (the open list was given another
          *       height to fit its side: a short viewport; the field keeps its active row in view), fitPanel?: true (a
-         *       panel without a list - a calendar - is itself never taller than the room on its side: it scrolls)}
+         *       panel without a list - a calendar - is always shown whole: see keepWholeMiddleware)}
          *
          * Placement: the side of the trigger (below or above) is chosen when the panel opens, by the height it will
          * need, and kept while it stays open: content that changes (data arriving, a search narrowing the list, nodes
@@ -118,9 +118,23 @@ angular.module('aui')
                     (isFinite(listMax) ? listMax : DEFAULT_LIST_MAX_PX) + (list ? boxExtra(list) : 8);
             }
 
-            /** The height the panel needs: what it shows now, or its full height while the content can still grow. */
+            /**
+             * The height the panel needs: what it shows now, or its full height while the content can still grow. A
+             * fitPanel panel: its whole height, also while a short screen has made it shorter (wholeHeight).
+             */
             function neededHeight(current) {
+                if (cfg.fitPanel) return Math.max(current, wholeHeight(current));
                 return cfg.growable && cfg.growable() ? Math.max(current, fullHeight()) : current;
+            }
+
+            /**
+             * fitPanel: the panel's whole height, from its current one (Floating UI's measure). While a screen shorter
+             * than the panel keeps it shorter (keepWholeMiddleware), its whole content is its scroll height and its
+             * border. 0 while it is not shown.
+             */
+            function wholeHeight(current) {
+                if (!current) return 0;
+                return panel.style.maxHeight ? panel.scrollHeight + (panel.offsetHeight - panel.clientHeight) : current;
             }
 
             /**
@@ -159,7 +173,12 @@ angular.module('aui')
                             } else {
                                 const here = next === 'bottom' ? below : above;
                                 const there = next === 'bottom' ? above : below;
-                                if (here < Math.min(SWITCH_BELOW_PX, needed) && there > here) next = next === 'bottom' ? 'top' : 'bottom';
+                                // A list shortens on its side; a calendar never does: it goes to the other side as
+                                // soon as it is whole only there (scrolling the page while it is open).
+                                const goesWhole = cfg.fitPanel && here < needed && there >= needed;
+                                if (goesWhole || (here < Math.min(SWITCH_BELOW_PX, needed) && there > here)) {
+                                    next = next === 'bottom' ? 'top' : 'bottom';
+                                }
                             }
                             if (myToken !== token) return {};
                             side = next;
@@ -201,10 +220,7 @@ angular.module('aui')
              * variable LIST_MAX_VAR) is that room less the rest of the panel and the list's own padding and border.
              */
             function limitList(available) {
-                if (cfg.fitPanel) {
-                    fitPanel(available);
-                    return;
-                }
+                if (cfg.fitPanel) return;      // a panel without a list: keepWholeMiddleware
                 const list = panel.querySelector('.aui-select__options');
                 const around = list ? heightAroundList(list) : null;
                 if (around === null) return;   // not shown (yet): measured at the next position
@@ -218,23 +234,57 @@ angular.module('aui')
             }
 
             /**
-             * fitPanel: a panel taller than the room on its side (a short window, a high zoom) gets that room as its
-             * height and scrolls (its top - a calendar's header, the focused day - was off the screen, with no way to
-             * reach it); a panel that fits is left as it is. Its height is read once it is shown.
+             * fitPanel (a calendar): the panel is shown whole, never cut by the screen's edge and never scrolling while
+             * the screen can hold all of it. On its side when it fits there (auiSide finds that side); when neither
+             * side has room for all of it, it moves toward the field only as far as it must to stay whole on the
+             * screen (over the field, no longer joined to it: data.moved). Only a screen lower than the panel itself
+             * (a very short window, a high zoom) makes it as tall as the screen, scrolling, its top on the screen's
+             * top: its header and the focused day stay reachable. Runs after auiSide and shift, before size and hide.
              */
-            function fitPanel(available) {
-                const room = Math.max(MIN_LIST_PX, Math.floor(available));
+            function keepWholeMiddleware(myToken, boundary) {
+                return {
+                    name: 'auiKeepWhole',
+                    fn: function (state) {
+                        if (myToken !== token) return {};
+                        const whole = wholeHeight(state.rects.floating.height);
+                        if (!whole) return {};   // not laid out yet: placed whole at the next position
+                        const isTop = state.placement.indexOf('top') === 0;
+                        // where its whole height starts on its side (above: from the field's top edge up)
+                        const y = isTop ? state.rects.reference.y - whole : state.y;
+                        const probe = Object.assign({}, state, {
+                            y: y,
+                            rects: {reference: state.rects.reference, floating: {x: state.x, y: y, width: state.rects.floating.width, height: whole}}
+                        });
+                        return Promise.resolve(floating.detectOverflow(probe, {
+                            boundary: boundary, rootBoundary: 'viewport', padding: VIEWPORT_PADDING_PX
+                        })).then(function (overflow) {
+                            if (myToken !== token) return {};
+                            const screen = whole - overflow.top - overflow.bottom;   // the height the boundary holds
+                            let moveBy = 0;
+                            if (whole > screen) {
+                                limitPanel(Math.max(MIN_LIST_PX, Math.floor(screen)));
+                                moveBy = overflow.top;   // its top on the boundary's top
+                            } else {
+                                limitPanel(0);
+                                // only its far edge is brought in: a field scrolled past the near edge is hidden
+                                // (hide), the panel does not stay pinned to the screen without it
+                                if (!isTop && overflow.bottom > 0) moveBy = -overflow.bottom;
+                                if (isTop && overflow.top > 0) moveBy = overflow.top;
+                            }
+                            return {y: y + moveBy, data: {moved: moveBy !== 0}};
+                        });
+                    }
+                };
+            }
+
+            /** fitPanel: the panel's height cap (a screen lower than the panel; it scrolls), or none (0). */
+            function limitPanel(px) {
+                const value = px ? px + 'px' : '';
+                if (panel.style.maxHeight === value) return;
                 const wasLimited = !!panel.style.maxHeight;
-                if (wasLimited) {
-                    panel.style.maxHeight = '';
-                    panel.style.overflowY = '';
-                }
-                const needed = panel.scrollHeight;
-                if (!needed) return;                // not shown (yet): fitted at the next placement
-                if (needed <= room) return;
-                panel.style.maxHeight = room + 'px';
-                panel.style.overflowY = 'auto';
-                if (!wasLimited && cfg.onListLimited) cfg.onListLimited();
+                panel.style.maxHeight = value;
+                panel.style.overflowY = px ? 'auto' : '';
+                if (px && !wasLimited && cfg.onListLimited) cfg.onListLimited();
             }
 
             // Panel width follows the trigger, never narrower than cfg.minWidth(). The width is
@@ -292,6 +342,9 @@ angular.module('aui')
                     trigger.classList.add(cls.triggerBottom);
                     panel.classList.add(cls.panelBottom);
                     panel.style.transformOrigin = 'top center';
+                } else {
+                    // 'over': moved over the field to stay whole (keepWholeMiddleware), joined on neither side
+                    panel.style.transformOrigin = 'center center';
                 }
             }
 
@@ -329,6 +382,7 @@ angular.module('aui')
                         floating.offset(0),
                         sideMiddleware(myToken, boundary),
                         floating.shift({padding: VIEWPORT_PADDING_PX, boundary: boundary, rootBoundary: 'viewport'}),
+                        cfg.fitPanel ? keepWholeMiddleware(myToken, boundary) : null,
                         floating.size({
                             padding: VIEWPORT_PADDING_PX, boundary: boundary, rootBoundary: 'viewport',
                             apply: function (state) {
@@ -359,7 +413,8 @@ angular.module('aui')
                         position: strategy,
                         visibility: referenceHidden ? 'hidden' : ''
                     });
-                    setPlacement(pos.placement.indexOf('top') === 0 ? 'top' : 'bottom');
+                    const isOver = !!(pos.middlewareData.auiKeepWhole && pos.middlewareData.auiKeepWhole.moved);
+                    setPlacement(isOver ? 'over' : (pos.placement.indexOf('top') === 0 ? 'top' : 'bottom'));
                     if (cfg.onPlaced) cfg.onPlaced();
                     if (entering) reveal();
                 }, function () {
@@ -376,6 +431,7 @@ angular.module('aui')
                 entering = true;
                 side = null;                              // each opening chooses the side again
                 panel.style.removeProperty(LIST_MAX_VAR); // and starts from the list's own maximum height
+                if (cfg.fitPanel) limitPanel(0);          // (a calendar: from its whole height)
                 if (usePopover && !inTopLayer()) {
                     try { panel.showPopover(); } catch (e) { /* already shown or detached */ }
                 }

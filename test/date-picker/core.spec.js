@@ -1106,6 +1106,68 @@
             };
         });
 
+    T('D50 the panel is always whole, never a scrolling box while the window can hold it: the field moved toward the window\'s edge while open -> the panel goes to the side where it is whole (it shrank and scrolled); room for it on neither side -> over the field, whole, inside the window; only a window lower than the panel makes it scroll, as tall as the window',
+        {moved: {side: 'top', capped: false, scrolls: false, inside: true},
+            neither: {side: 'over', capped: false, scrolls: false, inside: true},
+            lower: {capped: true, scrolls: true, top: 8, bottom: true}},
+        async () => {
+            const inj = angular.element(document.body).injector();
+            const sc = scope().$new(true);
+            sc.m = {v: null};
+            const wrap = inj.get('$compile')('<div style="position: fixed; left: 40px; top: 40px; width: 320px; z-index: 1">' +
+                '<aui-date-picker id="p-whole" type="datetime" ng-model="m.v"></aui-date-picker></div>')(sc)[0];
+            document.body.appendChild(wrap);
+            sc.$digest();
+            const fieldHeight = host('p-whole').querySelector('.aui-date-picker__trigger').offsetHeight;
+            const moveField = async top => {
+                wrap.style.top = top + 'px';
+                window.dispatchEvent(new Event('scroll'));   // what a page scroll tells the open panel
+                await sleep(250);
+            };
+            const state = () => {
+                const p = panel('p-whole');
+                const r = p.getBoundingClientRect();
+                const side = p.classList.contains('aui-date-picker__panel--top') ? 'top'
+                    : (p.classList.contains('aui-date-picker__panel--bottom') ? 'bottom' : 'over');
+                return {side, capped: !!p.style.maxHeight, scrolls: p.scrollHeight > p.clientHeight + 1,
+                    inside: r.top >= 0 && r.bottom <= window.innerHeight, top: Math.round(r.top), bottom: Math.round(r.bottom)};
+            };
+            // taller content (a stand-in for a short window): the panel's whole height becomes `whole`
+            const makeWhole = async whole => {
+                const p = panel('p-whole');
+                const extra = document.createElement('div');
+                extra.style.height = Math.max(0, whole - p.offsetHeight) + 'px';
+                p.appendChild(extra);
+                await sleep(300);
+                return extra;
+            };
+            // open with room below, then the field moves near the window's bottom edge (room above only)
+            await press('p-whole');
+            await moveField(window.innerHeight - 8 - 200 - fieldHeight);
+            const moved = state();
+            delete moved.top;
+            delete moved.bottom;
+            await close('p-whole');
+            // the field in the middle, the panel taller than either side but lower than the window
+            await moveField(Math.round(window.innerHeight / 2 - fieldHeight / 2));
+            await press('p-whole');
+            let extra = await makeWhole(window.innerHeight - 100);
+            const neither = state();
+            delete neither.top;
+            delete neither.bottom;
+            extra.remove();
+            await sleep(200);
+            // the panel lower than the window can hold: as tall as the window (less its 8px edges), scrolling
+            extra = await makeWhole(window.innerHeight + 200);
+            const s = state();
+            const lower = {capped: s.capped, scrolls: s.scrolls, top: s.top, bottom: s.bottom === window.innerHeight - 8};
+            extra.remove();
+            await close('p-whole');
+            sc.$destroy();
+            wrap.remove();
+            return {moved, neither, lower};
+        });
+
     T('D18 no Angular errors on the page',
         {errors: []},
         async () => ({errors: AuiTest.angularErrors()}));
