@@ -515,7 +515,7 @@
 
 .aui-date-picker__panel .aui-date-picker__day--selected > span,
 .aui-date-picker__panel .aui-date-picker__day--selected:hover > span {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     box-shadow: none;
     color: #ffffff;
     font-weight: 600;
@@ -594,7 +594,7 @@
 
 .aui-date-picker__panel .aui-date-picker__cell--selected,
 .aui-date-picker__panel .aui-date-picker__cell--selected:hover:not(:disabled) {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 600;
 }
@@ -957,14 +957,14 @@
     min-width: 56px;
     padding: 5px 14px;
     border-radius: 6px;
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 500;
     transition: background-color var(--aui-motion-duration) var(--aui-motion-ease-color);
 }
 
 .aui-date-picker__panel .aui-date-picker__ok:hover:not(:disabled) {
-    background-color: var(--aui-control-accent-text);
+    background-color: var(--aui-accent-fill-hover, var(--aui-control-accent-text));
 }
 
 .aui-date-picker__panel .aui-date-picker__ok:focus-visible {
@@ -1001,7 +1001,7 @@
 }
 
 .aui-date-picker__panel.aui-date-picker__panel--week .aui-date-picker__day--outside.aui-date-picker__day--selected > span {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 600;
 }
@@ -1159,7 +1159,7 @@
 
 .aui-date-picker__panel .aui-date-picker__unit--selected > .aui-date-picker__unit-in,
 .aui-date-picker__panel .aui-date-picker__unit--selected:hover > .aui-date-picker__unit-in {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     box-shadow: none;
     color: #ffffff;
     font-weight: 600;

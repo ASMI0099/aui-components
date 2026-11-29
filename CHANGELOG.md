@@ -13,7 +13,8 @@ All notable changes to this project are documented here. The format follows
   and `"light"` (light again inside a dark part), on `<html>` or a container; Bootstrap's `data-bs-theme="dark"` counts
   as dark. A theme only sets tokens on its element, so a light part inside a dark page, and the reverse, are each
   right, and a page overrides any colour with the same tokens. Every component, its panels, dialogs, notices and message
-  boxes follow; WCAG AA contrast (values 13.3:1, labels 5.6:1). The light look is unchanged. See theming, and the
+  boxes follow; the accent's lines and tints are a calmer blue in dark, its solid fills keep the family blue; WCAG AA
+  contrast (values 13.3:1, labels 5.6:1, the accent's text 7.4:1). The light look is unchanged. See theming, and the
   Themes example.
 - `AuiMessageBox`: `onConfirm`, a confirm that runs the work it asks about. The box stays while it runs (the confirm
   button loading, Cancel disabled, Escape asks to wait; `leaveGuard`: leaving the page asks first), answers `true` and closes when it

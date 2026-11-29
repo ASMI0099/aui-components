@@ -164,7 +164,7 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
 }
 
 .aui-pagination .aui-pagination__page--current {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 600;
     cursor: default;

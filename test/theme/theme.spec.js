@@ -52,7 +52,7 @@
 
     T('TH2 black: its own field; light inside dark and dark inside light: each its own, the accent\'s text shade too',
         {black: 'rgb(10, 10, 10)', island: {background: WHITE, accentText: 'rgb(10, 88, 202)'},
-            darkInLight: {background: DARK_FIELD, accentText: 'rgb(110, 168, 254)'}},
+            darkInLight: {background: DARK_FIELD, accentText: 'rgb(139, 181, 254)'}},
         async () => ({
             black: look('f-black').background,
             island: {background: look('f-island').background, accentText: css(tokenColor(document.getElementById('f-island').querySelector('.aui-input'), '--aui-control-accent-text'))},

@@ -58,7 +58,7 @@ A primary button draws white text on the accent colour, so an accent lighter tha
 
 | Value | |
 |---|---|
-| `dark` | Charcoal: dialogs and panels `#252525`, fields `#1f1f1f`, text `#efefef`, labels `#9c9c9c`, for a page of about `#191919`. The family blue stays for buttons and selection; text in the accent is a lighter blue (`#6ea8fe`). |
+| `dark` | Charcoal: dialogs and panels `#252525`, fields `#1f1f1f`, text `#efefef`, labels `#9c9c9c`, for a page of about `#191919`. The accent's lines, rings, marks and tints are a calmer, lighter blue (`#4d8dfd`, faint tints); the solid fills that carry white text (primary buttons, the chosen day, the current page) keep `#0d6efd`; text in the accent is `#8bb5fe`, and the days inside a chosen range are near-white. |
 | `black` | The same on a pure black page (OLED screens, night use): fields `#0a0a0a`, panels and dialogs `#141414`, text `#e8e8e8`. Shadows do not show on black, so panels and dialogs are set apart by their borders. |
 | `auto` | `dark` while the system is set to dark, light otherwise. |
 | `light` | The light theme again, inside a dark part. |
@@ -79,7 +79,7 @@ overrides any colour the same way in every theme - on `:root`, under its own the
 }
 ```
 
-The dark values meet WCAG AA: values 13.3:1 and labels 5.6:1 on fields and panels, the accent's text 6.3:1, the
+The dark values meet WCAG AA: values 13.3:1 and labels 5.6:1 on fields and panels, the accent's text 7.4:1, the
 failure text 6.7:1; a field's outline is 2.1:1 (as calm as the light one; a page that needs 3:1 sets
 `--aui-control-border-color: #6b6b6b`). The scrollbars and native parts of dialogs follow (`color-scheme`). A browser
 without `color-mix()` keeps the light shades of the accent (hover, tints).

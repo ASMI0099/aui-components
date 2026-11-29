@@ -171,7 +171,7 @@
 }
 
 .aui-select__search:focus-within .aui-select__search-icon {
-    background-color: var(--aui-control-accent-color) !important;
+    background-color: var(--aui-select-search-icon-focus-color, var(--aui-control-accent-color)) !important;
 }
 
 

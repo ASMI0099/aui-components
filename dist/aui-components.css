@@ -918,8 +918,8 @@ aui-button {
 /* Intents. Every text passes 4.5:1 on its fill or tint: a solid brand button is the family's accent itself (#0d6efd,
    white text 4.50:1), the same blue as the checkboxes, focus marks and links. Danger is the fields' error red. */
 .aui-button[data-intent="brand"] {
-    --aui-button-color: var(--aui-control-accent-color);
-    --aui-button-color-hover: var(--aui-control-accent-hover);
+    --aui-button-color: var(--aui-brand-solid, var(--aui-control-accent-color));
+    --aui-button-color-hover: var(--aui-brand-solid-hover, var(--aui-control-accent-hover));
     --aui-button-color-active: var(--aui-brand-solid-active, var(--aui-control-accent-text));
     --aui-button-fg: var(--aui-control-accent-text);
     --aui-button-soft: var(--aui-control-accent-a08);
@@ -3304,7 +3304,7 @@ aui-button {
 }
 
 .aui-select__search:focus-within .aui-select__search-icon {
-    background-color: var(--aui-control-accent-color) !important;
+    background-color: var(--aui-select-search-icon-focus-color, var(--aui-control-accent-color)) !important;
 }
 
 
@@ -5512,7 +5512,7 @@ aui-button {
 
 .aui-date-picker__panel .aui-date-picker__day--selected > span,
 .aui-date-picker__panel .aui-date-picker__day--selected:hover > span {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     box-shadow: none;
     color: #ffffff;
     font-weight: 600;
@@ -5591,7 +5591,7 @@ aui-button {
 
 .aui-date-picker__panel .aui-date-picker__cell--selected,
 .aui-date-picker__panel .aui-date-picker__cell--selected:hover:not(:disabled) {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 600;
 }
@@ -5954,14 +5954,14 @@ aui-button {
     min-width: 56px;
     padding: 5px 14px;
     border-radius: 6px;
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 500;
     transition: background-color var(--aui-motion-duration) var(--aui-motion-ease-color);
 }
 
 .aui-date-picker__panel .aui-date-picker__ok:hover:not(:disabled) {
-    background-color: var(--aui-control-accent-text);
+    background-color: var(--aui-accent-fill-hover, var(--aui-control-accent-text));
 }
 
 .aui-date-picker__panel .aui-date-picker__ok:focus-visible {
@@ -5998,7 +5998,7 @@ aui-button {
 }
 
 .aui-date-picker__panel.aui-date-picker__panel--week .aui-date-picker__day--outside.aui-date-picker__day--selected > span {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 600;
 }
@@ -6156,7 +6156,7 @@ aui-button {
 
 .aui-date-picker__panel .aui-date-picker__unit--selected > .aui-date-picker__unit-in,
 .aui-date-picker__panel .aui-date-picker__unit--selected:hover > .aui-date-picker__unit-in {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     box-shadow: none;
     color: #ffffff;
     font-weight: 600;
@@ -6919,7 +6919,7 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
 }
 
 .aui-pagination .aui-pagination__page--current {
-    background-color: var(--aui-control-accent-color);
+    background-color: var(--aui-accent-fill, var(--aui-control-accent-color));
     color: #ffffff;
     font-weight: 600;
     cursor: default;
@@ -7124,6 +7124,12 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
     --aui-control-divider-color: #3a3a3a;
     --aui-control-invalid-color: #ea868f;
     --aui-control-background-color: #1f1f1f;
+    --aui-control-accent-color: #4d8dfd;
+    --aui-accent-fill: #0d6efd;
+    --aui-accent-fill-hover: #0b5ed7;
+    --aui-brand-solid: #0d6efd;
+    --aui-brand-solid-hover: #0b5ed7;
+    --aui-select-search-icon-focus-color: #9c9c9c;
     --aui-control-readonly-background-color: #242424;
     --aui-control-disabled-border-color: #333333;
     --aui-control-shade: rgba(0, 0, 0, 0.3);
@@ -7131,18 +7137,18 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
     --aui-theme-shade: #ffffff;
     --aui-theme-soft: #191919;
     --aui-accent-hover-mix: 12%;
-    --aui-accent-text-mix: 40%;
-    --aui-accent-strong-mix: 60%;
+    --aui-accent-text-mix: 35%;
+    --aui-accent-strong-mix: 85%;
     --aui-accent-soft-mix: 55%;
-    --aui-tint-05: 10%;
-    --aui-tint-06: 12%;
-    --aui-tint-08: 15%;
-    --aui-tint-12: 22%;
-    --aui-tint-15: 26%;
-    --aui-tint-16: 28%;
-    --aui-tint-24: 36%;
-    --aui-tint-32: 45%;
-    --aui-tint-45: 60%;
+    --aui-tint-05: 7%;
+    --aui-tint-06: 8%;
+    --aui-tint-08: 10%;
+    --aui-tint-12: 14%;
+    --aui-tint-15: 16%;
+    --aui-tint-16: 18%;
+    --aui-tint-24: 24%;
+    --aui-tint-32: 30%;
+    --aui-tint-45: 40%;
     --aui-invalid-strong-mix: 15%;
     --aui-invalid-tint-048: 9%;
     --aui-invalid-tint-091: 15%;
@@ -7250,7 +7256,7 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
     --aui-neutral-solid: #404040;
     --aui-neutral-solid-hover: #4d4d4d;
     --aui-neutral-solid-active: #363636;
-    --aui-brand-solid-active: #0b5ed7;
+    --aui-brand-solid-active: #0a58ca;
     --aui-success-solid: #198754;
     --aui-success-solid-hover: #1f9d63;
     --aui-success-solid-active: #157347;
@@ -7342,6 +7348,12 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
         --aui-control-divider-color: #3a3a3a;
         --aui-control-invalid-color: #ea868f;
         --aui-control-background-color: #1f1f1f;
+        --aui-control-accent-color: #4d8dfd;
+        --aui-accent-fill: #0d6efd;
+        --aui-accent-fill-hover: #0b5ed7;
+        --aui-brand-solid: #0d6efd;
+        --aui-brand-solid-hover: #0b5ed7;
+        --aui-select-search-icon-focus-color: #9c9c9c;
         --aui-control-readonly-background-color: #242424;
         --aui-control-disabled-border-color: #333333;
         --aui-control-shade: rgba(0, 0, 0, 0.3);
@@ -7349,18 +7361,18 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
         --aui-theme-shade: #ffffff;
         --aui-theme-soft: #191919;
         --aui-accent-hover-mix: 12%;
-        --aui-accent-text-mix: 40%;
-        --aui-accent-strong-mix: 60%;
+        --aui-accent-text-mix: 35%;
+        --aui-accent-strong-mix: 85%;
         --aui-accent-soft-mix: 55%;
-        --aui-tint-05: 10%;
-        --aui-tint-06: 12%;
-        --aui-tint-08: 15%;
-        --aui-tint-12: 22%;
-        --aui-tint-15: 26%;
-        --aui-tint-16: 28%;
-        --aui-tint-24: 36%;
-        --aui-tint-32: 45%;
-        --aui-tint-45: 60%;
+        --aui-tint-05: 7%;
+        --aui-tint-06: 8%;
+        --aui-tint-08: 10%;
+        --aui-tint-12: 14%;
+        --aui-tint-15: 16%;
+        --aui-tint-16: 18%;
+        --aui-tint-24: 24%;
+        --aui-tint-32: 30%;
+        --aui-tint-45: 40%;
         --aui-invalid-strong-mix: 15%;
         --aui-invalid-tint-048: 9%;
         --aui-invalid-tint-091: 15%;
@@ -7468,7 +7480,7 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
         --aui-neutral-solid: #404040;
         --aui-neutral-solid-hover: #4d4d4d;
         --aui-neutral-solid-active: #363636;
-        --aui-brand-solid-active: #0b5ed7;
+        --aui-brand-solid-active: #0a58ca;
         --aui-success-solid: #198754;
         --aui-success-solid-hover: #1f9d63;
         --aui-success-solid-active: #157347;
@@ -7509,6 +7521,12 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
     --aui-control-divider-color: initial;
     --aui-control-invalid-color: initial;
     --aui-control-background-color: initial;
+    --aui-control-accent-color: initial;
+    --aui-accent-fill: initial;
+    --aui-accent-fill-hover: initial;
+    --aui-brand-solid: initial;
+    --aui-brand-solid-hover: initial;
+    --aui-select-search-icon-focus-color: initial;
     --aui-control-readonly-background-color: initial;
     --aui-control-disabled-border-color: initial;
     --aui-control-shade: initial;

@@ -94,8 +94,8 @@ aui-button {
 /* Intents. Every text passes 4.5:1 on its fill or tint: a solid brand button is the family's accent itself (#0d6efd,
    white text 4.50:1), the same blue as the checkboxes, focus marks and links. Danger is the fields' error red. */
 .aui-button[data-intent="brand"] {
-    --aui-button-color: var(--aui-control-accent-color);
-    --aui-button-color-hover: var(--aui-control-accent-hover);
+    --aui-button-color: var(--aui-brand-solid, var(--aui-control-accent-color));
+    --aui-button-color-hover: var(--aui-brand-solid-hover, var(--aui-control-accent-hover));
     --aui-button-color-active: var(--aui-brand-solid-active, var(--aui-control-accent-text));
     --aui-button-fg: var(--aui-control-accent-text);
     --aui-button-soft: var(--aui-control-accent-a08);
