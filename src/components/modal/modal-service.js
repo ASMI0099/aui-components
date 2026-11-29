@@ -47,7 +47,7 @@ angular.module('aui')
             };
 
             // configure(): the page's defaults for every dialog (failText: false where its request layer reports failures)
-            const pageDefaults = {failText: true};
+            const pageDefaults = {failText: false};
 
             function kickDigest() {
                 $rootScope.$evalAsync(angular.noop);
@@ -284,7 +284,7 @@ angular.module('aui')
                 onAfterClose(item);
             }
 
-            /** The page's defaults for every dialog opened after: failText (false: no failure line; a text; a function). */
+            /** The page's defaults for every dialog opened after: failText (true: the built-in line; a text; a function; false: none, the default). */
             function configure(options) {
                 if (options && options.failText !== undefined) pageDefaults.failText = options.failText;
             }

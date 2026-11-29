@@ -42,7 +42,8 @@ angular.module('aui')
                 confirmLoadingText: '',
                 doneText: '',
                 failText: undefined,
-                cancelable: false
+                cancelable: false,
+                leaveGuard: false
             };
 
             function coerce(input) {
@@ -102,6 +103,7 @@ angular.module('aui')
                     confirmLoadingText: plain(cfg.confirmLoadingText),
                     doneText: plain(cfg.doneText),
                     cancelable: cfg.cancelable === true,
+                    leaveGuard: cfg.leaveGuard === true,
                     phase: 'ask',            // ask, working, failed, done
                     status: '',              // the status line: progress, "Still working...", "Please wait...", the failure
                     statusKind: '',          // progress, slow, wait, failed
@@ -181,6 +183,7 @@ angular.module('aui')
             function endRun(item, run) {
                 if (run.slow) $timeout.cancel(run.slow);
                 run.slow = null;
+                registry.leave.release(item.key);
                 if (item._run === run) item._run = null;
             }
 
@@ -209,7 +212,8 @@ angular.module('aui')
              * anything else (done). Resolved (not to false): the box answers true (then(true), confirmCallback) and
              * closes - after doneText's check for a moment. Rejected, or thrown (reported to $exceptionHandler): the box
              * stays, its failure line says so (failText), Confirm tries again. After SLOW_MS without an answer: "Still
-             * working...". An answer of a run that is over (cancelled, the box gone) changes nothing.
+             * working...". An answer of a run that is over (cancelled, the box gone) changes nothing. leaveGuard: leaving the
+             * page while it runs asks first.
              */
             function startWork(item) {
                 if (!item || !item.work || !item.isOpen || item._resolved) return $q.reject('closed');
@@ -221,6 +225,9 @@ angular.module('aui')
                 const controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
                 const run = {cancelled: cancelled, controller: controller, slow: null};
                 item._run = run;
+                // leaveGuard: leaving the page while the work runs asks first (only while it runs: the page's own move
+                // to another page after the answer is never asked)
+                if (item.leaveGuard) registry.leave.hold(item.key);
                 const task = {
                     key: item.key,
                     attempt: item.attempt,

@@ -428,9 +428,10 @@ angular.module('aui')
         }
 
         /**
-         * Leaving the page while a dialog's work runs (a save, a delete): the browser asks first (its own beforeunload
-         * question). One listener for all the holders, only while one holds it: a page without running work is never
-         * asked.
+         * Leaving the page while a dialog's work runs (AuiMessageBox leaveGuard): the browser asks first (its own
+         * beforeunload question). One listener for all the holders, only while one holds it: a page without running work
+         * is never asked. Opt-in: a page whose work ends by going to another page (or a request layer that sends an
+         * expired session to the sign-in page) must not be asked.
          */
         const leave = (function () {
             const holders = {};
@@ -537,8 +538,7 @@ angular.module('aui')
      *   drag-sort on its table). A timer started at the opening does not know when a deferred body is there.
      * - on-confirm's work: called with $task {key, attempt} (key: one per opening, the same for each try - an
      *   Idempotency-Key for the request). While its promise runs (or while busy="..." is true) the dialog is busy: the
-     *   user cannot close it (Escape, aui-modal-close buttons; on-close-blocked is told), aria-busy, and leaving the page
-     *   asks first. A failure (rejected, or thrown: reported to $exceptionHandler) keeps it open; with confirm-fail-text a
+     *   user cannot close it (Escape, aui-modal-close buttons; on-close-blocked is told), aria-busy. A failure (rejected, or thrown: reported to $exceptionHandler) keeps it open; with confirm-fail-text a
      *   line above the footer says so (role alert) until the next try.
      */
     .component('auiModal', {
@@ -667,17 +667,11 @@ angular.module('aui')
                  * Busy: the confirm's work runs (on-confirm's promise), or the page says so (busy="..."). Meanwhile the
                  * user cannot close the dialog - Escape and every aui-modal-close button do nothing (on-close-blocked
                  * hears of it), the default Close is disabled - so a save is never left running behind a closed dialog
-                 * (and saved twice when it is opened again). The page itself can still close it (is-open false). Leaving
-                 * the page meanwhile asks first (auiModalRegistry.leave).
+                 * (and saved twice when it is opened again). The page itself can still close it (is-open false).
                  */
                 $ctrl.isBusy = function () {
                     return !!$ctrl.confirmInFlight || $ctrl.busy === true;
                 };
-
-                $scope.$watch(() => $ctrl.state === 'open' && $ctrl.isBusy(), (held) => {
-                    if (held) auiModalRegistry.leave.hold($ctrl.componentId);
-                    else auiModalRegistry.leave.release($ctrl.componentId);
-                });
 
                 function _blocked(reason) {
                     if (!($ctrl.onCloseBlocked instanceof Function)) return;
@@ -691,7 +685,6 @@ angular.module('aui')
                 }
 
                 $ctrl.$onDestroy = function () {
-                    auiModalRegistry.leave.release($ctrl.componentId);
                     runOwed();
                     isDestroyed = true;
                     pageDigest.forget();

@@ -296,21 +296,30 @@
             return {working, failed};
         });
 
-    T('WK12 leaving the page while the work runs asks first; once it is over, nothing asks',
-        {during: true, after: false},
+    T('WK12 leaveGuard: leaving the page while the work runs asks first, not during the done moment (the page may go on from its answer), nor after; without it nothing asks',
+        {plain: false, during: true, doneMoment: false, after: false},
         async () => {
-            const box = workBox();
-            const d = await shown();
+            const a = workBox();
+            let d = await shown();
+            confirmOf(d).click();
+            await sleep(40);
+            const plain = leaveAsks();
+            root().$apply(() => a.deferred.resolve());
+            await settle();
+            const b = workBox({leaveGuard: true, doneText: 'Done'});
+            d = await shown();
             confirmOf(d).click();
             await sleep(40);
             const during = leaveAsks();
-            root().$apply(() => box.deferred.resolve());
+            root().$apply(() => b.deferred.resolve());
+            await sleep(100);
+            const doneMoment = leaveAsks();
             await settle();
-            return {during, after: leaveAsks()};
+            return {plain, during, doneMoment, after: leaveAsks()};
         });
 
-    T('WK13 aui-modal on-confirm: $task (key, try); while it saves the user cannot close it (Close disabled, Escape blocked: on-close-blocked), aria-busy, leaving asks; failed: confirm-fail-text\'s line, ready; again: same key, try 2, line gone; a new opening: a new key; an own text; no line without the attribute',
-        {task: {key: true, attempt: 1}, closeDisabled: true, busy: 'true', leave: true, escape: {open: true, blocked: true},
+    T('WK13 aui-modal on-confirm: $task (key, try); while it saves the user cannot close it (Close disabled, Escape blocked: on-close-blocked), aria-busy, leaving the page not asked; failed: confirm-fail-text\'s line, ready; again: same key, try 2, line gone; a new opening: a new key; an own text; no line without the attribute',
+        {task: {key: true, attempt: 1}, closeDisabled: true, busy: 'true', leave: false, escape: {open: true, blocked: true},
             failed: {open: true, line: FAILED, ready: true}, retry: {attempt: 2, sameKey: true, lineGone: true}, closed: true,
             newKey: true, ownText: 'The order was not saved.', quiet: false},
         async () => {
@@ -371,7 +380,7 @@
                 escape: escapeR, failed, retry, closed, newKey, ownText, quiet};
         });
 
-    T('WK14 AuiModal.open onConfirm: a task (key, try); while it works the cross is disabled and Escape does not close it; failed: the line, ready; again: try 2; failText false: no line; a throw is reported',
+    T('WK14 AuiModal.open onConfirm: a task (key, try); while it works the cross is disabled and Escape does not close it; failed with failText: the line; again: try 2; without failText: no line (as before); a throw is reported',
         {task: {key: true, attempt: 1}, crossDisabled: true, escapeOpen: true, line: FAILED, retry: 2, closed: true, noLine: true, thrown: {reported: true, line: FAILED}},
         async () => {
             const AuiModal = svc('AuiModal');
@@ -382,7 +391,7 @@
             const host = () => document.querySelector('aui-modal-host dialog');
             const confirm = () => Array.from(host().querySelectorAll('.aui-imperative-modal__footer aui-button button')).pop();
             const line = () => { const el = host().querySelector('.aui-modal__status'); return el ? el.textContent.trim() : null; };
-            let h = openOne();
+            let h = openOne({failText: true});
             await until(() => host() && host().open, 2000);
             await sleep(450);
             confirm().click();
@@ -402,7 +411,7 @@
             await until(() => !host() || !host().open, 2000);
             await sleep(300);
             const closed = !host() || !host().open;
-            h = openOne({failText: false});
+            h = openOne();
             await until(() => host() && host().open, 2000);
             await sleep(450);
             confirm().click();
@@ -412,7 +421,7 @@
             const noLine = line() === null;
             h.close();
             await sleep(600);
-            h = AuiModal.open({title: 'Bug', content: 'x', showConfirm: true, onConfirm: () => { throw new Error('modal bug'); }});
+            h = AuiModal.open({title: 'Bug', content: 'x', showConfirm: true, failText: true, onConfirm: () => { throw new Error('modal bug'); }});
             await until(() => host() && host().open, 2000);
             await sleep(450);
             confirm().click();

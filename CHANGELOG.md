@@ -9,15 +9,15 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `AuiMessageBox`: `onConfirm`, a confirm that runs the work it asks about. The box stays while it runs (the confirm
-  button loading, Cancel disabled, Escape asks to wait, leaving the page asks first), answers `true` and closes when it
+  button loading, Cancel disabled, Escape asks to wait; `leaveGuard`: leaving the page asks first), answers `true` and closes when it
   succeeds (`doneText` for a moment), and stays with a failure line when it fails (`failText`; the confirm tries again).
   The work gets a task: a key for idempotent retries, the try, `status(text)` for progress, and `cancelled` / `signal`
   to stop it (`cancelable: true`). "Still working…" after 8 seconds; a box asked for during the work shows above it;
   `AuiMessageBox.configure({failText})`. Nothing in the box moves through its states.
 - `aui-modal`: `busy` and `on-close-blocked`; while `on-confirm`'s promise runs the user cannot close the dialog (Escape,
-  `aui-modal-close`, its Close), it is `aria-busy` and leaving the page asks first; `on-confirm` gets `$task` (key,
-  attempt); `confirm-fail-text` shows a line when it fails. `AuiModal.open`: the same rules, its `onConfirm` gets the
-  task, a failure line (`failText`, `AuiModal.configure`), and an error its `onConfirm` throws is reported.
+  `aui-modal-close`, its Close) and it is `aria-busy`; `on-confirm` gets `$task` (key, attempt); `confirm-fail-text`
+  shows a line when it fails. `AuiModal.open`: the same rules, its `onConfirm` gets the task, an optional failure line
+  (`failText`, `AuiModal.configure`), and an error its `onConfirm` throws is reported.
 
 - `aui-pagination`: the pages of a list - the total, the page size (an aui-select), the pager (first and last
   always, ellipses that move 5 pages), a page to go to; `loading`, `simple`, `layout`, `size`, `disabled`; a narrow

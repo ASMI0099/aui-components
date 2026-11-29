@@ -4303,9 +4303,10 @@ angular.module('aui')
         }
 
         /**
-         * Leaving the page while a dialog's work runs (a save, a delete): the browser asks first (its own beforeunload
-         * question). One listener for all the holders, only while one holds it: a page without running work is never
-         * asked.
+         * Leaving the page while a dialog's work runs (AuiMessageBox leaveGuard): the browser asks first (its own
+         * beforeunload question). One listener for all the holders, only while one holds it: a page without running work
+         * is never asked. Opt-in: a page whose work ends by going to another page (or a request layer that sends an
+         * expired session to the sign-in page) must not be asked.
          */
         const leave = (function () {
             const holders = {};
@@ -4412,8 +4413,7 @@ angular.module('aui')
      *   drag-sort on its table). A timer started at the opening does not know when a deferred body is there.
      * - on-confirm's work: called with $task {key, attempt} (key: one per opening, the same for each try - an
      *   Idempotency-Key for the request). While its promise runs (or while busy="..." is true) the dialog is busy: the
-     *   user cannot close it (Escape, aui-modal-close buttons; on-close-blocked is told), aria-busy, and leaving the page
-     *   asks first. A failure (rejected, or thrown: reported to $exceptionHandler) keeps it open; with confirm-fail-text a
+     *   user cannot close it (Escape, aui-modal-close buttons; on-close-blocked is told), aria-busy. A failure (rejected, or thrown: reported to $exceptionHandler) keeps it open; with confirm-fail-text a
      *   line above the footer says so (role alert) until the next try.
      */
     .component('auiModal', {
@@ -4542,17 +4542,11 @@ angular.module('aui')
                  * Busy: the confirm's work runs (on-confirm's promise), or the page says so (busy="..."). Meanwhile the
                  * user cannot close the dialog - Escape and every aui-modal-close button do nothing (on-close-blocked
                  * hears of it), the default Close is disabled - so a save is never left running behind a closed dialog
-                 * (and saved twice when it is opened again). The page itself can still close it (is-open false). Leaving
-                 * the page meanwhile asks first (auiModalRegistry.leave).
+                 * (and saved twice when it is opened again). The page itself can still close it (is-open false).
                  */
                 $ctrl.isBusy = function () {
                     return !!$ctrl.confirmInFlight || $ctrl.busy === true;
                 };
-
-                $scope.$watch(() => $ctrl.state === 'open' && $ctrl.isBusy(), (held) => {
-                    if (held) auiModalRegistry.leave.hold($ctrl.componentId);
-                    else auiModalRegistry.leave.release($ctrl.componentId);
-                });
 
                 function _blocked(reason) {
                     if (!($ctrl.onCloseBlocked instanceof Function)) return;
@@ -4566,7 +4560,6 @@ angular.module('aui')
                 }
 
                 $ctrl.$onDestroy = function () {
-                    auiModalRegistry.leave.release($ctrl.componentId);
                     runOwed();
                     isDestroyed = true;
                     pageDigest.forget();
@@ -5371,7 +5364,7 @@ angular.module('aui')
             };
 
             // configure(): the page's defaults for every dialog (failText: false where its request layer reports failures)
-            const pageDefaults = {failText: true};
+            const pageDefaults = {failText: false};
 
             function kickDigest() {
                 $rootScope.$evalAsync(angular.noop);
@@ -5608,7 +5601,7 @@ angular.module('aui')
                 onAfterClose(item);
             }
 
-            /** The page's defaults for every dialog opened after: failText (false: no failure line; a text; a function). */
+            /** The page's defaults for every dialog opened after: failText (true: the built-in line; a text; a function; false: none, the default). */
             function configure(options) {
                 if (options && options.failText !== undefined) pageDefaults.failText = options.failText;
             }
@@ -17568,7 +17561,8 @@ angular.module('aui')
                 confirmLoadingText: '',
                 doneText: '',
                 failText: undefined,
-                cancelable: false
+                cancelable: false,
+                leaveGuard: false
             };
 
             function coerce(input) {
@@ -17628,6 +17622,7 @@ angular.module('aui')
                     confirmLoadingText: plain(cfg.confirmLoadingText),
                     doneText: plain(cfg.doneText),
                     cancelable: cfg.cancelable === true,
+                    leaveGuard: cfg.leaveGuard === true,
                     phase: 'ask',            // ask, working, failed, done
                     status: '',              // the status line: progress, "Still working...", "Please wait...", the failure
                     statusKind: '',          // progress, slow, wait, failed
@@ -17707,6 +17702,7 @@ angular.module('aui')
             function endRun(item, run) {
                 if (run.slow) $timeout.cancel(run.slow);
                 run.slow = null;
+                registry.leave.release(item.key);
                 if (item._run === run) item._run = null;
             }
 
@@ -17735,7 +17731,8 @@ angular.module('aui')
              * anything else (done). Resolved (not to false): the box answers true (then(true), confirmCallback) and
              * closes - after doneText's check for a moment. Rejected, or thrown (reported to $exceptionHandler): the box
              * stays, its failure line says so (failText), Confirm tries again. After SLOW_MS without an answer: "Still
-             * working...". An answer of a run that is over (cancelled, the box gone) changes nothing.
+             * working...". An answer of a run that is over (cancelled, the box gone) changes nothing. leaveGuard: leaving the
+             * page while it runs asks first.
              */
             function startWork(item) {
                 if (!item || !item.work || !item.isOpen || item._resolved) return $q.reject('closed');
@@ -17747,6 +17744,9 @@ angular.module('aui')
                 const controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
                 const run = {cancelled: cancelled, controller: controller, slow: null};
                 item._run = run;
+                // leaveGuard: leaving the page while the work runs asks first (only while it runs: the page's own move
+                // to another page after the answer is never asked)
+                if (item.leaveGuard) registry.leave.hold(item.key);
                 const task = {
                     key: item.key,
                     attempt: item.attempt,

@@ -80,6 +80,7 @@ keyboard.
 | `confirmLoadingText`, `doneText` | The confirm button's text while the work runs, and for a moment after it succeeded. |
 | `failText` | The failure line: a text, a function of the failure's reason that returns one, or `false` for none. Default: the built-in text (the offline one without a network). |
 | `cancelable` | `true`: Cancel and Escape stay usable while the work runs, and stop it (`task.cancelled`, `task.signal`). |
+| `leaveGuard` | `true`: leaving the page while the work runs asks first (not once it answered: go to another page from `.then`). Off by default, so that a request layer that sends an expired session to the sign-in page is not asked. |
 
 ### A confirm that runs the work
 
@@ -97,8 +98,8 @@ AuiMessageBox.confirm('Delete the 3 selected orders?', {
 The box stays while the work runs, and nothing in it moves:
 
 - **Working:** the confirm button loads (the focus stays on it, a second press does nothing), Cancel is disabled, the
-  dialog is `aria-busy`. Escape and the close buttons do not close it (the line under the message asks to wait), and
-  leaving the page asks first. A box asked for meanwhile (the page's own error box) shows above it.
+  dialog is `aria-busy`. Escape and the close buttons do not close it (the line under the message asks to wait); with
+  `leaveGuard`, leaving the page asks first. A box asked for meanwhile (the page's own error box) shows above it.
 - **Done** (the promise resolves): the box answers `true` (and `confirmCallback` runs) at once, shows `doneText` for a
   moment if given, and closes.
 - **Failed** (the promise rejects, or `onConfirm` throws: that one also goes to `$exceptionHandler`): the box stays, with
