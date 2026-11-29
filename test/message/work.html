@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>aui-* family: dialogs that run work</title>
+    <style>
+        body { font-family: system-ui, sans-serif; font-size: 14px; margin: 16px; background: #f6f7f9; color: #222; }
+        h1 { font-size: 18px; margin: 0 0 12px; }
+    </style>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.min.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="work.fixture.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="../kit/aui-test-kit.js"></script>
+    <script src="work.spec.js"></script>
+</head>
+<body ng-app="auiTest" ng-controller="WorkCtrl">
+<h1>Dialogs that run work: AuiMessageBox onConfirm, aui-modal on-confirm, AuiModal.open onConfirm</h1>
+
+<aui-modal id="m-save" is-open="open.save" size="small" show-confirm-button="true" confirm-text="Save" close-on-esc="true"
+           on-confirm="save($task)" confirm-fail-text="" on-close-blocked="note('blocked ' + $reason)" on-close="note('closed save')">
+    <header><span>A form</span></header>
+    <content><div style="padding: 8px;">Fields</div></content>
+</aui-modal>
+<aui-modal id="m-own-text" is-open="open.ownText" size="small" show-confirm-button="true" on-confirm="save($task)"
+           confirm-fail-text="The order was not saved.">
+    <content><div style="padding: 8px;">Fields</div></content>
+</aui-modal>
+<aui-modal id="m-quiet" is-open="open.quiet" size="small" show-confirm-button="true" on-confirm="save($task)">
+    <content><div style="padding: 8px;">No failure line</div></content>
+</aui-modal>
+<p>Page log: {{ log.join(', ') || '-' }}</p>
+</body>
+</html>

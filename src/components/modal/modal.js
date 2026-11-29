@@ -2,7 +2,7 @@
  * aui-modal: a dialog over the page, with its stack of open dialogs.
  */
 angular.module('aui')
-    .factory('auiModalRegistry', [function () {
+    .factory('auiModalRegistry', ['auiTexts', function (texts) {
         let _useNativeMemo = null;
 
         function useNativeDialog() {
@@ -427,13 +427,89 @@ angular.module('aui')
             return _cssHoldsPageMemo;
         }
 
+        /**
+         * Leaving the page while a dialog's work runs (a save, a delete): the browser asks first (its own beforeunload
+         * question). One listener for all the holders, only while one holds it: a page without running work is never
+         * asked.
+         */
+        const leave = (function () {
+            const holders = {};
+            let count = 0;
+            function onBeforeUnload(event) {
+                event.preventDefault();
+                event.returnValue = '';
+                return '';
+            }
+            return {
+                hold: function (id) {
+                    if (holders[id]) return;
+                    holders[id] = true;
+                    if (++count === 1) window.addEventListener('beforeunload', onBeforeUnload);
+                },
+                release: function (id) {
+                    if (!holders[id]) return;
+                    delete holders[id];
+                    if (--count === 0) window.removeEventListener('beforeunload', onBeforeUnload);
+                },
+                held: function () { return count > 0; }
+            };
+        })();
+
+        /**
+         * The work a dialog's confirm runs (aui-modal on-confirm, AuiModal.open onConfirm, AuiMessageBox onConfirm):
+         * - key(): a random key for one dialog's work, the same for each try of it: sent with the request (an
+         *   Idempotency-Key header), it lets the server do a retried action once (an answer lost on the way back, and the
+         *   user presses again).
+         * - failText(own, reason, report): the line a failure shows. own: false (none), a function of the reason (its text;
+         *   false: none), a text, or anything else for the built-in one (the offline one while the browser has no
+         *   network). Always plain text, at most 300 characters; a function that throws is reported and the built-in
+         *   text shows.
+         */
+        let keySeq = 0;
+        const work = {
+            key: function () {
+                const bytes = [];
+                try {
+                    const cryptoObj = window.crypto || window.msCrypto;
+                    const buf = new Uint8Array(16);
+                    cryptoObj.getRandomValues(buf);
+                    for (let i = 0; i < buf.length; i++) bytes.push(buf[i]);
+                } catch (e) {
+                    for (let i = 0; i < 16; i++) bytes.push(Math.floor(Math.random() * 256));
+                }
+                const hex = bytes.map(function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+                return hex + '-' + Date.now().toString(36) + '-' + (++keySeq).toString(36);
+            },
+            failText: function (own, reason, report) {
+                const builtIn = function () {
+                    return window.navigator && window.navigator.onLine === false ? texts.modal.offline : texts.modal.workFailed;
+                };
+                let text = own;
+                if (own === false) return '';
+                if (typeof own === 'function') {
+                    try {
+                        text = own(reason);
+                    } catch (error) {
+                        if (report) report(error);
+                        text = null;
+                    }
+                    if (text === false) return '';
+                }
+                text = text == null ? '' : String(text).trim();
+                if (!text || typeof own === 'boolean') text = builtIn();
+                return text.length > 300 ? text.slice(0, 299) + '…' : text;
+            }
+        };
+
         return {
             useNativeDialog: useNativeDialog,
             cssHoldsPage: cssHoldsPage,
             stack: stack,
             layer: layer,
             focus: focus,
-            keys: keys
+            keys: keys,
+            leave: leave,
+            work: work
         };
     }])
 
@@ -459,6 +535,11 @@ angular.module('aui')
      * - on-rendered: once per opening, when the body is built and linked (after the open digest, or with defer-render
      *   after the deferred one), in a digest of the page: where page code sets up the body (a broadcast to it, a
      *   drag-sort on its table). A timer started at the opening does not know when a deferred body is there.
+     * - on-confirm's work: called with $task {key, attempt} (key: one per opening, the same for each try - an
+     *   Idempotency-Key for the request). While its promise runs (or while busy="..." is true) the dialog is busy: the
+     *   user cannot close it (Escape, aui-modal-close buttons; on-close-blocked is told), aria-busy, and leaving the page
+     *   asks first. A failure (rejected, or thrown: reported to $exceptionHandler) keeps it open; with confirm-fail-text a
+     *   line above the footer says so (role alert) until the next try.
      */
     .component('auiModal', {
         bindings: {
@@ -485,13 +566,16 @@ angular.module('aui')
             backgroundOpacity: '@?',     // "OPAQUE_LIKE": a translucent, blurred box; otherwise ("FULL") opaque
             ariaLabel: '@?',
             ariaLabelledby: '@?',
-            ariaDescribedby: '@?'        // the dialog's description (the element read with its name), on the dialog itself
+            ariaDescribedby: '@?',       // the dialog's description (the element read with its name), on the dialog itself
+            busy: '<?',                  // true: work runs - Escape and the close buttons do not close it (see isBusy)
+            onCloseBlocked: '&?',        // a close the user asked for while busy ($reason: 'escape' | 'button')
+            confirmFailText: '@?'        // on-confirm failed: this line above the footer (empty: the built-in text)
         },
         transclude: {
             header: '?header', content: '?content', footer: '?footer'
         },
-        controller: ['$element', '$document', '$scope', '$timeout', '$q', '$exceptionHandler', '$transclude', 'auiModalRegistry', 'auiControlKit', 'auiTexts',
-            function ($element, $document, $scope, $timeout, $q, $exceptionHandler, $transclude, auiModalRegistry, kit, texts) {
+        controller: ['$element', '$attrs', '$document', '$scope', '$timeout', '$q', '$exceptionHandler', '$transclude', 'auiModalRegistry', 'auiControlKit', 'auiTexts',
+            function ($element, $attrs, $document, $scope, $timeout, $q, $exceptionHandler, $transclude, auiModalRegistry, kit, texts) {
                 const $ctrl = this;
                 $ctrl.t = texts.modal;
                 $ctrl.componentId = 'aui-modal-' + $scope.$id;
@@ -516,6 +600,9 @@ angular.module('aui')
                 let cancelEnter = null;
                 let shown = false;           // a frame of this opening has been drawn: its fade is on screen
                 let opening = 0;             // the openings so far: a confirm's answer belongs to the one it started in
+                let workKey = '';            // on-confirm's $task.key: one per opening, the same for each try
+                let attempts = 0;            // on-confirm's $task.attempt: the tries in this opening
+                $ctrl.failMessage = '';      // the failure line (confirm-fail-text) of this opening's last try
                 let owedActions = [];
                 let isDestroyed = false;
                 // the digest of the page that a close from inside owes it (runOwed first)
@@ -576,7 +663,35 @@ angular.module('aui')
                     }
                 });
 
+                /**
+                 * Busy: the confirm's work runs (on-confirm's promise), or the page says so (busy="..."). Meanwhile the
+                 * user cannot close the dialog - Escape and every aui-modal-close button do nothing (on-close-blocked
+                 * hears of it), the default Close is disabled - so a save is never left running behind a closed dialog
+                 * (and saved twice when it is opened again). The page itself can still close it (is-open false). Leaving
+                 * the page meanwhile asks first (auiModalRegistry.leave).
+                 */
+                $ctrl.isBusy = function () {
+                    return !!$ctrl.confirmInFlight || $ctrl.busy === true;
+                };
+
+                $scope.$watch(() => $ctrl.state === 'open' && $ctrl.isBusy(), (held) => {
+                    if (held) auiModalRegistry.leave.hold($ctrl.componentId);
+                    else auiModalRegistry.leave.release($ctrl.componentId);
+                });
+
+                function _blocked(reason) {
+                    if (!($ctrl.onCloseBlocked instanceof Function)) return;
+                    _digestPage(() => $ctrl.onCloseBlocked({$reason: reason}));
+                }
+
+                // Escape (auiModalRegistry.keys, the dialog's cancel event): closes it, unless busy
+                function _escape() {
+                    if ($ctrl.isBusy()) _blocked('escape');
+                    else _close(null);
+                }
+
                 $ctrl.$onDestroy = function () {
+                    auiModalRegistry.leave.release($ctrl.componentId);
                     runOwed();
                     isDestroyed = true;
                     pageDigest.forget();
@@ -670,6 +785,12 @@ angular.module('aui')
                     $ctrl.state = 'open';
                     opening += 1;
                     $ctrl.confirmInFlight = false;    // a confirm of an opening before (closed while it saved) is not this one's
+                    if (!shownBefore) {
+                        // a new opening: a new key for its work, no failure line from the one before
+                        workKey = auiModalRegistry.work.key();
+                        attempts = 0;
+                        $ctrl.failMessage = '';
+                    }
                     _modalEl().classList.remove('aui-modal--closing');
                     if (!shownBefore) {
                         shown = false;
@@ -774,6 +895,10 @@ angular.module('aui')
                  * that may keep the modal open (a save that can fail): that one closes it through is-open.
                  */
                 $ctrl.dismiss = function (action) {
+                    if ($ctrl.isBusy()) {
+                        _blocked('button');
+                        return;
+                    }
                     _close(typeof action === 'function' ? action : null);
                 };
 
@@ -883,7 +1008,7 @@ angular.module('aui')
                             _motionEls().forEach(el => { if (el) el.classList.toggle('aui-modal--stacked', stacked); });
                         },
                         getCloseOnEsc: function () { return !!$ctrl.closeOnEsc; },
-                        dismiss: function () { _close(null); }
+                        dismiss: _escape
                     });
                     if (!$ctrl.useNative) auiModalRegistry.focus.activate(stackEntry);
                     auiModalRegistry.keys.ensureBinding();
@@ -902,6 +1027,13 @@ angular.module('aui')
                     else $scope.$apply(fn);
                 }
 
+                // on-confirm failed (its promise rejected, or it threw): with confirm-fail-text, the line above the footer
+                function _confirmFailed(reason) {
+                    if ($attrs.confirmFailText === undefined) return;
+                    const own = String($ctrl.confirmFailText || '').trim();
+                    $ctrl.failMessage = auiModalRegistry.work.failText(own || true, reason);
+                }
+
                 $ctrl.handleConfirm = function (event) {
                     if (event && event.stopPropagation) event.stopPropagation();
                     if ($ctrl.confirmInFlight) return;
@@ -911,7 +1043,18 @@ angular.module('aui')
                         return;
                     }
 
-                    const result = $ctrl.onConfirm();
+                    // $task: the key of this opening's work (the same for each try: an Idempotency-Key for the request)
+                    // and which try this is
+                    $ctrl.failMessage = '';
+                    attempts += 1;
+                    let result;
+                    try {
+                        result = $ctrl.onConfirm({$task: {key: workKey, attempt: attempts}});
+                    } catch (error) {
+                        $exceptionHandler(error);
+                        _confirmFailed(error);
+                        return;
+                    }
                     if (result === false) return;
 
                     // a promise (also one made in another window, an editor in a frame: its Function is that window's)
@@ -932,8 +1075,10 @@ angular.module('aui')
                                     });
                                 }
                             },
-                            () => {
-                                if (own === opening) $ctrl.confirmInFlight = false;
+                            (reason) => {
+                                if (own !== opening) return;
+                                $ctrl.confirmInFlight = false;
+                                _confirmFailed(reason);
                             }
                         );
                         return;
@@ -960,7 +1105,7 @@ angular.module('aui')
                 $ctrl.onModalCancel = function (event) {
                     if (event.target !== dialogEl) return;
                     event.preventDefault();
-                    if ($ctrl.closeOnEsc) _close(null);
+                    if ($ctrl.closeOnEsc) _escape();
                 };
 
                 function _cancelCloseTimer() {
@@ -1171,9 +1316,10 @@ angular.module('aui')
                                  style="display: flex;flex-direction: row;flex: 1;overflow-y: auto;"></div>
                             <div class="aui-modal__content aui-modal__content--pending" aui-modal-mount="!$ctrl.bodyMounted" aria-busy="true"
                                  style="display: flex;flex-direction: row;flex: 1;overflow-y: auto;"></div>
+                            <div class="aui-modal__status" role="alert" aui-modal-mount="$ctrl.failMessage" ng-bind="$ctrl.failMessage"></div>
                             <div ${FOOTER} ng-if="$ctrl.showFooter && $ctrl.ownFooter" ng-transclude="footer"></div>
                             <div ${FOOTER} ng-if="$ctrl.showFooter && !$ctrl.ownFooter">
-                                <aui-button variant="outline" intent="neutral" aui-modal-close>{{ ::$ctrl.t.close }}</aui-button>
+                                <aui-button variant="outline" intent="neutral" disabled="$ctrl.isBusy()" aui-modal-close>{{ ::$ctrl.t.close }}</aui-button>
                                 <aui-button intent="brand"
                                             ng-if="$ctrl.showConfirmButton"
                                             loading="$ctrl.confirmInFlight"
@@ -1184,9 +1330,9 @@ angular.module('aui')
 
             if (auiModalRegistry.useNativeDialog()) {
                 return `
-                    <dialog closedby="{{ $ctrl.closeOnEsc ? 'closerequest' : 'none' }}"
+                    <dialog closedby="{{ $ctrl.closeOnEsc && !$ctrl.isBusy() ? 'closerequest' : 'none' }}"
                             class="aui-modal aui-scroll" id="{{$ctrl.componentId}}"
-                            role="dialog" aria-modal="true"
+                            role="dialog" aria-modal="true" ng-attr-aria-busy="{{ $ctrl.isBusy() ? 'true' : undefined }}"
                             ng-attr-aria-label="{{$ctrl.ariaLabel || (!$ctrl.ariaLabelledby ? $ctrl.t.dialog : undefined)}}"
                             ng-attr-aria-labelledby="{{$ctrl.ariaLabelledby || undefined}}"
                             ng-attr-aria-describedby="{{$ctrl.ariaDescribedby || undefined}}"
@@ -1212,7 +1358,7 @@ angular.module('aui')
             }
             return `
                     <div class="aui-modal aui-modal--fallback aui-scroll" id="{{$ctrl.componentId}}"
-                         role="dialog" aria-modal="true"
+                         role="dialog" aria-modal="true" ng-attr-aria-busy="{{ $ctrl.isBusy() ? 'true' : undefined }}"
                          ng-attr-aria-label="{{$ctrl.ariaLabel || (!$ctrl.ariaLabelledby ? $ctrl.t.dialog : undefined)}}"
                          ng-attr-aria-labelledby="{{$ctrl.ariaLabelledby || undefined}}"
                          ng-attr-aria-describedby="{{$ctrl.ariaDescribedby || undefined}}"

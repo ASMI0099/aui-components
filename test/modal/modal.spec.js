@@ -297,8 +297,8 @@
                 after: {scrollbar: r.after.scrollbar || !classic, stylesBack: r.after.stylesBack}};
         });
 
-    T('M13 a confirm still saving when the modal is closed and opened again: its late answer neither closes the new opening nor ends its loading; the new opening\'s own confirm closes it',
-        {loadingBefore: true, newOpeningLoading: false, answered: true, stillOpen: true, closes: 1, ownConfirmCloses: true},
+    T('M13 a confirm still saving: the user cannot close the modal (its Close disabled); closed by the page and opened again, the late answer neither closes the new opening nor ends its loading; the new opening\'s own confirm closes it',
+        {loadingBefore: true, closeDisabled: true, newOpeningLoading: false, answered: true, stillOpen: true, closes: 1, ownConfirmCloses: true},
         async () => {
             clearLog();
             apply(s => { s.saveMs = 900; s.open.confirm = true; });
@@ -308,7 +308,8 @@
             await sleep(60);
             const loadingBefore = !!dialog('m-confirm').querySelector('.aui-modal__footer aui-button[loading] , .aui-modal__footer .is-loading, .aui-modal__footer [aria-busy="true"]')
                 || angular.element(document.getElementById('m-confirm')).isolateScope().$ctrl.confirmInFlight === true;
-            closeButton('m-confirm').click();
+            const closeDisabled = closeButton('m-confirm').disabled === true;
+            apply(s => { s.open.confirm = false; });
             await sleep(450);
             apply(s => { s.open.confirm = true; });
             await sleep(100);
@@ -322,7 +323,7 @@
             confirmButton().click();
             await sleep(900);
             const ownConfirmCloses = !dialog('m-confirm').open && scope().open.confirm === false;
-            return {loadingBefore, newOpeningLoading, answered, stillOpen, closes, ownConfirmCloses};
+            return {loadingBefore, closeDisabled, newOpeningLoading, answered, stillOpen, closes, ownConfirmCloses};
         });
 
     const ctrlOf = id => angular.element(document.getElementById(id)).isolateScope().$ctrl;

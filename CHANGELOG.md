@@ -8,6 +8,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `AuiMessageBox`: `onConfirm`, a confirm that runs the work it asks about. The box stays while it runs (the confirm
+  button loading, Cancel disabled, Escape asks to wait, leaving the page asks first), answers `true` and closes when it
+  succeeds (`doneText` for a moment), and stays with a failure line when it fails (`failText`; the confirm tries again).
+  The work gets a task: a key for idempotent retries, the try, `status(text)` for progress, and `cancelled` / `signal`
+  to stop it (`cancelable: true`). "Still working…" after 8 seconds; a box asked for during the work shows above it;
+  `AuiMessageBox.configure({failText})`. Nothing in the box moves through its states.
+- `aui-modal`: `busy` and `on-close-blocked`; while `on-confirm`'s promise runs the user cannot close the dialog (Escape,
+  `aui-modal-close`, its Close), it is `aria-busy` and leaving the page asks first; `on-confirm` gets `$task` (key,
+  attempt); `confirm-fail-text` shows a line when it fails. `AuiModal.open`: the same rules, its `onConfirm` gets the
+  task, a failure line (`failText`, `AuiModal.configure`), and an error its `onConfirm` throws is reported.
+
 - `aui-pagination`: the pages of a list - the total, the page size (an aui-select), the pager (first and last
   always, ellipses that move 5 pages), a page to go to; `loading`, `simple`, `layout`, `size`, `disabled`; a narrow
   place makes its parts give way (fitted in the frame of the change); keyboard and screen readers (`nav`,
@@ -39,6 +50,9 @@ All notable changes to this project are documented here. The format follows
 - `aui-tree-select`: `reveal-selected` also finds a value on a later page of its branch (up to 20 pages).
 
 ### Changed
+
+- `aui-button`: a button with `loading-text` holds that text's room from the start (as `done-text`), so it neither
+  grows nor shrinks when it starts loading and the buttons beside it stay put (a longer loading text widened it).
 
 - The package description and the README name the AngularJS version the library is made and tested for: 1.5.3
   (they said 1.5+).

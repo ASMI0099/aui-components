@@ -76,5 +76,47 @@ keyboard.
 | `dangerConfirm` | The confirm button in the danger colour. |
 | `closeOnEsc` | `false`: Escape does not close the box. |
 | `confirmCallback`, `cancelCallback`, `closeCallback` | Called on confirm, on cancel, and when the box has closed. An error they throw goes to the application's `$exceptionHandler`. |
+| `onConfirm` | The work the box asks about, run by its confirm button (see below). |
+| `confirmLoadingText`, `doneText` | The confirm button's text while the work runs, and for a moment after it succeeded. |
+| `failText` | The failure line: a text, a function of the failure's reason that returns one, or `false` for none. Default: the built-in text (the offline one without a network). |
+| `cancelable` | `true`: Cancel and Escape stay usable while the work runs, and stop it (`task.cancelled`, `task.signal`). |
+
+### A confirm that runs the work
+
+```js
+AuiMessageBox.confirm('Delete the 3 selected orders?', {
+    confirmText: 'Delete', dangerConfirm: true, confirmLoadingText: 'Deleting…', doneText: 'Deleted',
+    onConfirm: function (task) {
+        return $http.post('/orders/delete', {ids: ids}, {headers: {'Idempotency-Key': task.key}});
+    }
+}).then(function (confirmed) {
+    if (confirmed) vm.reload();
+});
+```
+
+The box stays while the work runs, and nothing in it moves:
+
+- **Working:** the confirm button loads (the focus stays on it, a second press does nothing), Cancel is disabled, the
+  dialog is `aria-busy`. Escape and the close buttons do not close it (the line under the message asks to wait), and
+  leaving the page asks first. A box asked for meanwhile (the page's own error box) shows above it.
+- **Done** (the promise resolves): the box answers `true` (and `confirmCallback` runs) at once, shows `doneText` for a
+  moment if given, and closes.
+- **Failed** (the promise rejects, or `onConfirm` throws: that one also goes to `$exceptionHandler`): the box stays, with
+  the failure line (`role="alert"`), and its confirm button tries again; the answer waits for the user.
+- `false` (at once, or as the promise's value): the box stays, ready, without a failure line (the page's own check said no).
+- After 8 seconds without an answer the line says "Still working…".
+
+`onConfirm(task)` gets:
+
+| | |
+|---|---|
+| `task.key` | A random key, the same for each try of this box: send it as an `Idempotency-Key` and the server can run a retried action once (an answer lost on the way back). |
+| `task.attempt` | The try: 1, 2, ... |
+| `task.status(text)` | A line of progress under the message ("12 of 40 deleted"), read to screen readers. |
+| `task.cancelled`, `task.signal` | A promise (`$http`'s `timeout`) and an `AbortSignal` (`fetch`): settled when the user cancels (`cancelable: true`) or the box goes away. |
+
+`AuiMessageBox.configure({failText: false})` sets the default for every box after (for a page whose request layer
+shows failures itself). Any promise works (`$q`, `$http`, `fetch`, `async` functions); an answer that comes after the
+box was cancelled or removed changes nothing.
 
 A box's width is for a window, not for a CSS `zoom` on the page (see [fields](../fields.md)).

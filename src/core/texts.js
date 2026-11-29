@@ -63,6 +63,11 @@ angular.module('aui')
                 cancel: 'Cancel',
                 dialog: 'Dialog',
                 contentFailed: 'The content could not be loaded',
+                // a dialog's confirm that runs work (AuiMessageBox onConfirm, AuiModal onConfirm, aui-modal on-confirm)
+                stillWorking: 'Still working…',
+                waitForWork: 'Please wait until it finishes.',
+                workFailed: 'Something went wrong. Please try again.',
+                offline: 'No network connection. Check it and try again.',
                 // AuiMessageBox: the title of each type when none is given
                 titles: {success: 'Success', info: 'Notice', warning: 'Warning', error: 'Error', question: 'Confirm'}
             },

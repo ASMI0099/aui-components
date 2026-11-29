@@ -12,8 +12,8 @@ angular.module('aui')
      * The returned promise resolves after close and exposes close()/dismiss().
      * `onOpen()`: once, when the dialog opens (a queued one: when its turn comes).
      */
-    .factory('AuiModal', ['$rootScope', '$timeout', '$q', '$exceptionHandler', 'auiTexts',
-        function ($rootScope, $timeout, $q, $exceptionHandler, texts) {
+    .factory('AuiModal', ['$rootScope', '$timeout', '$q', '$exceptionHandler', 'auiTexts', 'auiModalRegistry',
+        function ($rootScope, $timeout, $q, $exceptionHandler, texts, registry) {
             const state = {current: null, queue: []};
             let sequence = 0;
             let advancingQueue = false;
@@ -40,10 +40,14 @@ angular.module('aui')
                 displayOnTop: false,
                 backgroundOpacity: null,
                 onConfirm: null,
+                failText: undefined,
                 onCancel: null,
                 onOpen: null,
                 onClose: null
             };
+
+            // configure(): the page's defaults for every dialog (failText: false where its request layer reports failures)
+            const pageDefaults = {failText: true};
 
             function kickDigest() {
                 $rootScope.$evalAsync(angular.noop);
@@ -92,6 +96,11 @@ angular.module('aui')
                         ? ''
                         : String(config.backgroundOpacity),
                     confirming: false,
+                    // onConfirm's work: its key (the same for each try: an Idempotency-Key), the tries, the failure line
+                    key: registry.work.key(),
+                    attempt: 0,
+                    failMessage: '',
+                    _failText: config.failText !== undefined ? config.failText : pageDefaults.failText,
                     closeReason: 'close',
                     result: undefined,
                     _onConfirm: asFunction(config.onConfirm),
@@ -154,10 +163,15 @@ angular.module('aui')
                 item = item || state.current;
                 if (!item || state.current !== item || !item.isOpen || item.confirming) return;
                 item.confirming = true;
+                item.failMessage = '';
+                item.attempt += 1;
                 let outcome = true;
                 try {
-                    outcome = item._onConfirm ? item._onConfirm() : true;
+                    // the task: the key of this dialog's work (the same for each try) and which try this is
+                    outcome = item._onConfirm ? item._onConfirm({key: item.key, attempt: item.attempt}) : true;
                 } catch (error) {
+                    // the page's code failed (not the request): reported, and the dialog stays as a failure
+                    report(error);
                     outcome = $q.reject(error);
                 }
 
@@ -167,10 +181,11 @@ angular.module('aui')
                     if (result !== false) {
                         dismissItem(item, 'confirm', result);
                     }
-                }, function () {
-                    if (state.current === item) {
-                        item.confirming = false;
-                    }
+                }, function (reason) {
+                    if (state.current !== item || !item.isOpen) return;
+                    item.confirming = false;
+                    // the dialog stays (the user tries again or cancels); the line above its buttons says it failed
+                    item.failMessage = registry.work.failText(item._failText, reason, report);
                 });
             }
 
@@ -201,6 +216,7 @@ angular.module('aui')
                 item.content = null;
                 item.render = null;
                 item._onConfirm = null;
+                item._failText = null;
                 item._onCancel = null;
                 item._onOpen = null;
                 item._onClose = null;
@@ -268,11 +284,17 @@ angular.module('aui')
                 onAfterClose(item);
             }
 
+            /** The page's defaults for every dialog opened after: failText (false: no failure line; a text; a function). */
+            function configure(options) {
+                if (options && options.failText !== undefined) pageDefaults.failText = options.failText;
+            }
+
             return {
                 state: state,
                 open: open,
                 show: open,
                 close: close,
+                configure: configure,
                 _confirmCurrent: confirmCurrent,
                 _cancelCurrent: cancelCurrent,
                 _onOpened: onOpened,
@@ -393,6 +415,7 @@ angular.module('aui')
                        auto-size="{{item.autoSize ? 'true' : 'false'}}"
                        display-on-top="{{item.displayOnTop ? 'true' : 'false'}}"
                        close-on-esc="{{item.closeOnEsc ? 'true' : 'false'}}"
+                       busy="item.confirming"
                        aria-label="{{(!item.showHeader || !item.title) ? (item.ariaLabel || $ctrl.t.dialog) : undefined}}"
                        aria-labelledby="{{item.showHeader && item.title ? (item.id + '-title') : undefined}}"
                        background-opacity="{{item.backgroundOpacity}}">
@@ -401,7 +424,7 @@ angular.module('aui')
                         <h2 class="aui-imperative-modal__title"
                             id="{{item.id}}-title"
                             ng-bind="item.title"></h2>
-                        <button type="button" class="aui-imperative-modal__close"
+                        <button type="button" class="aui-imperative-modal__close" ng-disabled="item.confirming"
                                 aui-modal-close="$ctrl.handleClose(item)" aria-label="{{ ::$ctrl.t.closeDialog }}" title="{{ ::$ctrl.t.close }}">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -414,6 +437,7 @@ angular.module('aui')
                 </content>
                 <footer>
                     <div class="aui-imperative-modal__footer">
+                        <div class="aui-modal__status" role="alert" aui-modal-mount="item.failMessage" ng-bind="item.failMessage"></div>
                         <aui-button variant="outline" intent="neutral"
                                     ng-if="item.showCancel"
                                     disabled="item.confirming"

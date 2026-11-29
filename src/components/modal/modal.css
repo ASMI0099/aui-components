@@ -202,6 +202,23 @@
     gap: 10px;
 }
 
+/* The confirm's work failed (aui-modal confirm-fail-text, AuiModal failText): a line above the actions, read out
+   (role alert). In a dialog of a set size the body gives it the room, so the actions stay where they are. */
+.aui-modal .aui-modal__status {
+    flex: none;
+    padding: 8px 0;
+    font-size: calc(var(--aui-font-13) * 1px);
+    line-height: 1.5;
+    color: rgb(185 28 28);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.aui-modal .aui-imperative-modal__footer > .aui-modal__status {
+    flex: 0 0 100%;
+    padding: 0;
+}
+
 
 /* The fallback box scrolls when its content is taller than it may be (auto-size up to 88vh), as the browser's own
    modal dialog does: the page under it is locked, so nothing else would bring its footer into view */

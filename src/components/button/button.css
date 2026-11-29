@@ -485,6 +485,10 @@ aui-button {
 .aui-button[data-room="icon"] > .aui-button__room {
     padding-left: calc(1.25em + var(--aui-button-gap));
 }
+/* loading-text's room on a text button: the spinner's place before the text */
+.aui-button[data-room="text"] > .aui-button__room > .aui-button__room-spin {
+    padding-left: calc(1.25em + var(--aui-button-gap));
+}
 /* the status element (aria-live) that reads the feedback to screen readers: present, not seen */
 .aui-button__status {
     position: absolute !important;

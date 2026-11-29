@@ -51,7 +51,8 @@ angular.module('aui')
      * - disabled (also a bare `disabled`, and ng-disabled on the element): the native disabled button.
      * - loading: its spinner over the icon (or the text), its width kept; it keeps the focus and its name, and takes no
      *   click (aria-disabled, aria-busy). loading-text="Saving...": meanwhile the spinner and this text in place of the
-     *   label (no page flag needed with on-click's promise); the width never shrinks meanwhile, a longer text widens it.
+     *   label (no page flag needed with on-click's promise); the button holds the loading text's room from the start (as
+     *   done-text's), so it neither shrinks nor grows when it starts loading: the buttons beside it stay put.
      *   An icon alone keeps its square (no text).
      * - on-click: called with $event; a promise it returns keeps it loading until the promise settles (no second click:
      *   no double submit). ng-click on the element works as before, and gets no click while it is disabled or loading.
@@ -303,7 +304,10 @@ angular.module('aui')
                     // "Copy failed") held from the start, so that the button keeps its width whichever shows (setRoom)
                     const room = labelShown && feedbackOn() ? feedbackText('done') : '';
                     const failedRoom = room && $attrs.copyText !== undefined ? feedbackText('failed') : '';
-                    setRoom([room, failedRoom].filter(Boolean));
+                    // loading-text's room too (the spinner's place before it on a text button; with an icon the spinner
+                    // takes the icon's): the button does not grow when it starts loading, so its neighbours stay put
+                    const loadingRoom = labelShown ? String($ctrl.loadingText || '').trim() : '';
+                    setRoom([room, failedRoom].filter(Boolean).concat(loadingRoom ? [{text: loadingRoom, spin: !iconBox}] : []));
                     // loading-text: the spinner (at the icon, or in a place of its own before the text) and the text in
                     // place of the label; the width from before is held as the least (no button shrinking under the
                     // pointer), a longer text widens it. Not for an icon alone (its square stays). The feedback of
@@ -369,13 +373,17 @@ angular.module('aui')
                         roomEl.className = 'aui-button__room';
                         roomEl.setAttribute('aria-hidden', 'true');
                     }
-                    const text = lines.join('\n');
+                    // a line: a text, or {text, spin}: the loading text with the spinner's place before it
+                    const text = lines.map(function (line) {
+                        return typeof line === 'string' ? line : (line.spin ? '\u0001' : '') + line.text;
+                    }).join('\n');
                     if (roomText !== text) {
                         roomText = text;
                         roomEl.textContent = '';
                         lines.forEach(function (line) {
                             const one = document.createElement('span');
-                            one.textContent = line;
+                            one.textContent = typeof line === 'string' ? line : line.text;
+                            if (line.spin) one.className = 'aui-button__room-spin';
                             roomEl.appendChild(one);
                         });
                     }

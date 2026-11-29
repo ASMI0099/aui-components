@@ -60,6 +60,19 @@
         <pre class="ex-out">{{ vm.results.join('\n') || 'No dialog closed yet.' }}</pre>
     </section>
 
+    <section class="ex-example" id="ex-work">
+        <h2>A confirm that runs the work</h2>
+        <p class="ex-example__text">With <code>onConfirm</code> the box stays while the work runs: its button loads, it cannot be
+            closed meanwhile, and nothing in it moves. A success closes it after a short "Deleted"; a failure keeps it with
+            a line that says so, and its button tries again. The request gets <code>task.key</code>, the same for each try,
+            so that the server runs a retried action once.</p>
+        <div class="ex-controls">
+            <aui-button variant="outline" intent="danger" ng-click="vm.deleteWithWork(false)">Delete (succeeds)</aui-button>
+            <aui-button variant="outline" intent="danger" ng-click="vm.deleteWithWork(true)">Delete (fails once)</aui-button>
+            <aui-button variant="outline" intent="neutral" ng-click="vm.exportWithProgress()">Export (progress, can cancel)</aui-button>
+        </div>
+    </section>
+
     <section class="ex-example" id="ex-messages">
         <h2>Notices</h2>
         <p class="ex-example__text">A notice goes away by itself (the countdown pauses while the pointer is on it); a

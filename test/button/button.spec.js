@@ -200,9 +200,9 @@
         return {text: labels.join('|'), spinner: !!spin && spin.getClientRects().length > 0 && getComputedStyle(spin).visibility !== 'hidden', spinnerFirst: !!spin && (spin.compareDocumentPosition(b.querySelector('.aui-button__label--loading') || b) & Node.DOCUMENT_POSITION_FOLLOWING) > 0};
     };
 
-    T('B13 loading-text: while loading, the spinner and the text in place of the label (before it), named busy; the width never smaller (a longer text widens it); after: the label back, the width its own again',
+    T('B13 loading-text: while loading, the spinner and the text in place of the label (before it), named busy; the room of the loading text held from the start (the width the same, a long text too: nothing beside it moves); after: the label back',
         {idle: {text: 'Save'}, busy: {text: 'Saving...', spinner: true, spinnerFirst: true, ariaBusy: 'true', notNarrower: true},
-         long: {text: 'Saving the record, please wait', wider: true}, done: {text: 'Save', minWidth: '', width: true}},
+         long: {text: 'Saving the record, please wait', same: true, fits: true}, done: {text: 'Save', minWidth: '', width: true}},
         async () => {
             const w0 = rect(btn('b-lt')).width, l0 = rect(btn('b-lt-long')).width;
             const idle = {text: shown('b-lt').text};
@@ -210,7 +210,9 @@
             const s1 = shown('b-lt');
             const busy = {text: s1.text, spinner: s1.spinner, spinnerFirst: s1.spinnerFirst, ariaBusy: btn('b-lt').getAttribute('aria-busy'),
                 notNarrower: rect(btn('b-lt')).width >= w0 - 0.5};
-            const long = {text: shown('b-lt-long').text, wider: rect(btn('b-lt-long')).width > l0 + 20};
+            const loadingLabel = btn('b-lt-long').querySelector('.aui-button__label--loading');
+            const long = {text: shown('b-lt-long').text, same: near(rect(btn('b-lt-long')).width, l0),
+                fits: !!loadingLabel && loadingLabel.scrollWidth <= loadingLabel.clientWidth + 1};
             apply(s => { s.state.lt = false; });
             return {idle, busy, long, done: {text: shown('b-lt').text, minWidth: btn('b-lt').style.minWidth, width: near(rect(btn('b-lt')).width, w0)}};
         });

@@ -63,6 +63,39 @@
                 AuiMessageBox.alert('The export has started. You will find the file in your downloads.')
                     .then(function (result) { record('AuiMessageBox.alert', result); });
             };
+            // a confirm that runs the work (the request faked with $timeout here)
+            vm.deleteWithWork = function (failOnce) {
+                let tries = 0;
+                AuiMessageBox.confirm('Delete the 3 selected orders? This cannot be undone.', {
+                    title: 'Delete orders', confirmText: 'Delete', dangerConfirm: true,
+                    confirmLoadingText: 'Deleting…', doneText: 'Deleted',
+                    onConfirm: function (task) {
+                        tries += 1;
+                        // a real page: $http.post(url, data, {headers: {'Idempotency-Key': task.key}})
+                        return $timeout(function () {
+                            return failOnce && tries === 1 ? $q.reject(new Error('The server did not answer')) : 'deleted';
+                        }, 1200);
+                    }
+                }).then(function (confirmed) { record('delete with work', confirmed); });
+            };
+            // progress, and work the user may stop (cancelable): a real page passes task.cancelled as $http's timeout
+            vm.exportWithProgress = function () {
+                AuiMessageBox.confirm('Export the 40 selected orders?', {
+                    title: 'Export', confirmText: 'Export', confirmLoadingText: 'Exporting…', cancelable: true,
+                    onConfirm: function (task) {
+                        let done = 0;
+                        let stopped = false;
+                        task.cancelled.then(function () { stopped = true; });
+                        const step = function () {
+                            if (stopped) return $q.reject('cancelled');
+                            done += 8;
+                            task.status(done + ' of 40 exported');
+                            return done >= 40 ? 'exported' : $timeout(step, 600);
+                        };
+                        return $timeout(step, 600);
+                    }
+                }).then(function (confirmed) { record('export with progress', confirmed); });
+            };
             vm.queue = function () {
                 [1, 2, 3].forEach(function (n) {
                     AuiMessageBox.info('Message ' + n + ' of 3').then(function (result) { record('message ' + n, result); });

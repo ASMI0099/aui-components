@@ -448,6 +448,27 @@
     padding-top: 4px;
 }
 
+/* A box with work (onConfirm): one line of room under the message from the start, for its progress, "Still working",
+   "Please wait" and its failure - nothing moves when one shows (a longer text wraps). In line with the message, past
+   the icon. */
+.aui-message-box__status {
+    min-height: calc(var(--aui-font-13) * 1px * 1.5);
+    margin: 12px 0 0;
+    padding-left: 44px;
+    font-size: calc(var(--aui-font-13) * 1px);
+    line-height: 1.5;
+    color: rgb(71 85 105);
+    overflow-wrap: anywhere;
+}
+
+.aui-message-box__status--failed {
+    color: rgb(185 28 28);
+}
+
+.aui-message-box--work .aui-message-box__actions {
+    margin-top: 8px;
+}
+
 .aui-message-box__content pre {
     max-width: 100%;
     overflow-x: auto;
