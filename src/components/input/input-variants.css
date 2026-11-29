@@ -145,7 +145,7 @@
 .aui-input.aui-input--text-bold .aui-input-container > input.aui-input-field:not([readonly]):not(:disabled),
 .aui-input.aui-input--text-bold .aui-input__form-trigger > input.aui-input__form-field:not([readonly]):not(:disabled),
 .aui-input.aui-input--text-bold .aui-input__form-trigger > textarea.aui-input__form-field:not([readonly]):not(:disabled) {
-    color: #000 !important;
+    color: var(--aui-input-bold-color, #000) !important;
 }
 
 /* no handle to drag: auto-height (the height is the text's, fitTextarea), disabled, readonly. As specific as the

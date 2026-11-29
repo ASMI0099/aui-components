@@ -75,14 +75,14 @@
     align-items: flex-start;
     gap: 12px;
     padding: 11px 14px 11px 16px;
-    background-color: #ffffff;
-    color: rgb(17 24 39);
-    border: 1px solid rgb(226 232 240);
+    background-color: var(--aui-message-background, #ffffff);
+    color: var(--aui-message-color, rgb(17 24 39));
+    border: 1px solid var(--aui-message-border-color, rgb(226 232 240));
     border-left: 3px solid var(--aui-message-accent);
     border-radius: 0.5rem;
     box-shadow:
-            0 12px 32px -12px rgba(15, 23, 42, 0.22),
-            0 4px 12px  -4px  rgba(15, 23, 42, 0.14);
+            0 12px 32px -12px var(--aui-message-shade, rgba(15, 23, 42, 0.22)),
+            0 4px 12px  -4px  var(--aui-message-shade, rgba(15, 23, 42, 0.14));
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 1.55;
     /* opacity and transform: a message updated while it leaves comes back (from its leaving look) */
@@ -93,8 +93,8 @@
 }
 .aui-message:hover {
     box-shadow:
-            0 18px 40px -14px rgba(15, 23, 42, 0.28),
-            0 6px 16px  -6px  rgba(15, 23, 42, 0.18);
+            0 18px 40px -14px var(--aui-message-shade, rgba(15, 23, 42, 0.28)),
+            0 6px 16px  -6px  var(--aui-message-shade, rgba(15, 23, 42, 0.18));
 }
 
 .aui-message-host__stack--top-right .aui-message.aui-message--enter {
@@ -169,11 +169,11 @@
     font-weight: 600;
     font-size: calc(var(--aui-font-14) * 1px);
     line-height: 1.45;
-    color: rgb(17 24 39);
+    color: var(--aui-message-title-color, rgb(17 24 39));
     margin-bottom: 2px;
 }
 .aui-message__content {
-    color: rgb(55 65 81);
+    color: var(--aui-message-text-color, rgb(55 65 81));
     white-space: pre-line;
     /* a long message scrolls in its card (on a short window its end was below the screen, out of reach) */
     max-height: 60vh;
@@ -197,7 +197,7 @@
     border: 0;
 }
 .aui-message--with-title .aui-message__content {
-    color: rgb(75 85 99);
+    color: var(--aui-message-text-secondary-color, rgb(75 85 99));
 }
 
 .aui-message__close {
@@ -209,7 +209,7 @@
     border: 0;
     background: transparent;
     /* 4.8:1 on the white card: the cross is all that shows the button (3:1 at least) */
-    color: rgb(107 114 128);
+    color: var(--aui-message-close-color, rgb(107 114 128));
     font-size: calc(var(--aui-font-18) * 1px);
     line-height: 1;
     cursor: pointer;
@@ -217,8 +217,8 @@
     transition: background-color 0.15s, color 0.15s;
 }
 .aui-message__close:hover {
-    background-color: rgb(243 244 246);
-    color: rgb(55 65 81);
+    background-color: var(--aui-message-close-hover-background, rgb(243 244 246));
+    color: var(--aui-message-close-hover-color, rgb(55 65 81));
 }
 .aui-message__close:focus-visible {
     outline: 2px solid var(--aui-message-accent);
@@ -369,7 +369,7 @@
     width: 100%;
     min-width: 360px;
     max-width: 480px;
-    color: rgb(17 24 39);
+    color: var(--aui-message-box-color, rgb(17 24 39));
 }
 
 .aui-message-box__body {
@@ -411,7 +411,7 @@
     font-size: calc(var(--aui-font-16) * 1px);
     font-weight: 600;
     line-height: 1.4;
-    color: rgb(17 24 39);
+    color: var(--aui-message-box-title-color, rgb(17 24 39));
 }
 .aui-message-box__content {
     grid-column: 2;
@@ -425,7 +425,7 @@
     margin: 0;
     font-size: calc(var(--aui-font-14) * 1px);
     line-height: 1.6;
-    color: rgb(55 65 81);
+    color: var(--aui-message-box-text-color, rgb(55 65 81));
     white-space: pre-line;
     word-break: break-word;
     overflow-wrap: anywhere;
@@ -433,7 +433,7 @@
 .aui-message-box--with-title .aui-message-box__content {
     grid-row: 2;
     align-self: start;
-    color: rgb(75 85 99);
+    color: var(--aui-message-box-text-secondary-color, rgb(75 85 99));
 }
 
 .aui-message-box__actions {
@@ -457,12 +457,12 @@
     padding-left: 44px;
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 1.5;
-    color: rgb(71 85 105);
+    color: var(--aui-message-box-status-color, rgb(71 85 105));
     overflow-wrap: anywhere;
 }
 
 .aui-message-box__status--failed {
-    color: rgb(185 28 28);
+    color: var(--aui-danger-text-color, rgb(185 28 28));
 }
 
 .aui-message-box--work .aui-message-box__actions {

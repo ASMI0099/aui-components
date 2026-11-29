@@ -68,7 +68,7 @@
     border-radius: 4px;
     align-items: center;
     justify-content: center;
-    color: #6b7280;
+    color: var(--aui-tree-caret-color, #6b7280);
     cursor: pointer;
     /* its hovered colours change at once (a fade repainted the page on every frame); its turn moves (::before) */
 }
@@ -113,8 +113,8 @@
 }
 
 .aui-tree-select__caret:hover {
-    background-color: rgba(15, 23, 42, 0.06);
-    color: #4b5563;
+    background-color: var(--aui-tree-caret-hover-background, rgba(15, 23, 42, 0.06));
+    color: var(--aui-tree-caret-hover-color, #4b5563);
 }
 
 .aui-tree-select__node--expanded > .aui-tree-select__caret::before {
@@ -167,10 +167,10 @@
     width: 17px;
     height: 17px;
     margin-right: 8px;
-    border: 1px solid #8792a2;   /* aui-checkbox's unchecked border: 3:1 against white */
+    border: 1px solid var(--aui-option-check-border-color, #8792a2);   /* aui-checkbox's unchecked border: 3:1 against white */
     border-radius: 4px;
     background-color: var(--aui-control-background-color);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
     /* it never moves (as aui-checkbox); hovered, its border takes the accent at once */
 }
 
@@ -191,7 +191,7 @@
     background-repeat: no-repeat;
     background-size: 13px 13px;
     box-shadow: 0 2px 4px -1px var(--aui-control-accent-a32),
-                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+                inset 0 1px 0 var(--aui-option-check-highlight, rgba(255, 255, 255, 0.32));
     opacity: 0;
     pointer-events: none;
     /* a compositor layer of its own for good, as aui-select's face (a layer for each fade repainted the page at its end) */
@@ -218,15 +218,15 @@
 
 .aui-select__option--disabled > .aui-tree-select__checkbox,
 .aui-select__option--disabled:hover > .aui-tree-select__checkbox {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     box-shadow: none;
     transform: none;
 }
 
 .aui-select__option--disabled > .aui-tree-select__checkbox::after {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     box-shadow: none;
 }
 
@@ -261,7 +261,7 @@
     /* they end where the row's indent ends (see the row: a deep level in a narrow panel) */
     width: max(0px, min(calc(var(--aui-tree-depth, 0) * var(--aui-tree-select-indent, 18px)), calc(100% - 126px)));
     background-image: repeating-linear-gradient(to right,
-        #e3e8ef 0, #e3e8ef 1px,
+        var(--aui-tree-line-color, #e3e8ef) 0, var(--aui-tree-line-color, #e3e8ef) 1px,
         transparent 1px, transparent var(--aui-tree-select-indent, 18px));
     pointer-events: none;
 }
@@ -350,7 +350,7 @@
 .aui-tree-select__more {
     margin: 4px 4px 0;
     padding: 8px 12px 6px;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-top: 1px solid var(--aui-tree-more-line, rgba(15, 23, 42, 0.06));
     color: var(--aui-control-muted-color);
     font-size: calc(var(--aui-font-12) * 1px);
     line-height: 1.4;

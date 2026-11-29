@@ -192,8 +192,8 @@ aui-checkbox-group {
 
 .aui-checkbox--checked:hover:not(.aui-checkbox--disabled) .aui-checkbox__box,
 .aui-checkbox--indeterminate:hover:not(.aui-checkbox--disabled) .aui-checkbox__box {
-    border-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, #000000);
-    background-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, #000000);
+    border-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, var(--aui-checkbox-hover-mix, #000000));
+    background-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, var(--aui-checkbox-hover-mix, #000000));
 }
 
 .aui-checkbox .aui-checkbox__native:focus-visible + .aui-checkbox__box {
@@ -225,14 +225,14 @@ aui-checkbox-group {
 }
 
 .aui-checkbox--disabled .aui-checkbox__box {
-    border-color: #cbd5e1;
-    background-color: #f1f5f9;
+    border-color: var(--aui-checkbox-disabled-border-color, #cbd5e1);
+    background-color: var(--aui-checkbox-disabled-background, #f1f5f9);
 }
 
 .aui-checkbox--disabled.aui-checkbox--checked .aui-checkbox__box,
 .aui-checkbox--disabled.aui-checkbox--indeterminate .aui-checkbox__box {
-    border-color: #b8c2cf;
-    background-color: #b8c2cf;
+    border-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
+    background-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
 }
 
 .aui-checkbox--disabled .aui-checkbox__native {
@@ -247,16 +247,16 @@ aui-checkbox-group {
 
 .aui-checkbox:has(> .aui-checkbox__control > .aui-checkbox__native:disabled) .aui-checkbox__box,
 .aui-checkbox:has(> .aui-checkbox__control > .aui-checkbox__native:disabled):hover .aui-checkbox__box {
-    border-color: #cbd5e1;
-    background-color: #f1f5f9;
+    border-color: var(--aui-checkbox-disabled-border-color, #cbd5e1);
+    background-color: var(--aui-checkbox-disabled-background, #f1f5f9);
 }
 
 .aui-checkbox--checked:has(> .aui-checkbox__control > .aui-checkbox__native:disabled) .aui-checkbox__box,
 .aui-checkbox--indeterminate:has(> .aui-checkbox__control > .aui-checkbox__native:disabled) .aui-checkbox__box,
 .aui-checkbox--checked:has(> .aui-checkbox__control > .aui-checkbox__native:disabled):hover .aui-checkbox__box,
 .aui-checkbox--indeterminate:has(> .aui-checkbox__control > .aui-checkbox__native:disabled):hover .aui-checkbox__box {
-    border-color: #b8c2cf;
-    background-color: #b8c2cf;
+    border-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
+    background-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
 }
 
 .aui-checkbox .aui-checkbox__native:disabled {
@@ -305,7 +305,7 @@ aui-checkbox-group {
 }
 
 .aui-checkbox--container-border.aui-checkbox--disabled {
-    border-color: #e2e8f0;
+    border-color: var(--aui-checkbox-container-disabled-border-color, #e2e8f0);
     background-color: var(--aui-control-readonly-background-color);
 }
 

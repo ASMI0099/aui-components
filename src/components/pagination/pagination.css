@@ -192,7 +192,7 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
 }
 
 .aui-pagination--disabled .aui-pagination__page--current {
-    background-color: #b8c2cf;
+    background-color: var(--aui-pagination-disabled-current-background, #b8c2cf);
     color: #ffffff;
 }
 

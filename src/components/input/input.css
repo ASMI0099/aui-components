@@ -208,8 +208,8 @@
 }
 
 .aui-input .aui-input__eye:hover {
-    color: #334155;
-    background-color: #edf1f5;
+    color: var(--aui-input-eye-hover-color, #334155);
+    background-color: var(--aui-clear-background, #edf1f5);
 }
 
 .aui-input .aui-input__eye:focus-visible {

@@ -203,28 +203,28 @@ aui-button {
     background: var(--aui-button-gray-0);
     color: var(--aui-button-fg);
     border-color: var(--aui-button-gray-150);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.06)), 0 1px 3px var(--aui-button-shade, rgba(15, 23, 42, 0.1)) !important;
 }
 /* raised by its shadow when hovered, pressed flat in the pressed tone; it never moves */
 .aui-button[data-variant="elevated"]:hover:not(:disabled):not([aria-disabled="true"]) {
     border-color: var(--aui-button-gray-200);
-    box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 3px 6px -1px var(--aui-button-shade, rgba(15, 23, 42, 0.1)), 0 2px 4px var(--aui-button-shade, rgba(15, 23, 42, 0.08)) !important;
 }
 .aui-button[data-variant="elevated"]:active:not(:disabled):not([aria-disabled="true"]) {
     background: var(--aui-button-soft-hover);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.08)) !important;
 }
 .aui-button[data-intent="neutral"][data-variant="elevated"] { color: var(--aui-button-gray-900); }
 .aui-button[data-variant="elevated"]:focus-visible {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), var(--aui-button-focus-ring) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.06)), var(--aui-button-focus-ring) !important;
 }
 /* focused by the keyboard under the pointer: its hover / pressed shadow with the focus ring (the hover's shadow, the
    stronger rule, took the ring away: a keyboard user lost the focus) */
 .aui-button[data-variant="elevated"]:focus-visible:hover:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.08), var(--aui-button-focus-ring) !important;
+    box-shadow: 0 3px 6px -1px var(--aui-button-shade, rgba(15, 23, 42, 0.1)), 0 2px 4px var(--aui-button-shade, rgba(15, 23, 42, 0.08)), var(--aui-button-focus-ring) !important;
 }
 .aui-button[data-variant="elevated"]:focus-visible:active:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), var(--aui-button-focus-ring) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.08)), var(--aui-button-focus-ring) !important;
 }
 
 .aui-button[data-variant="dashed"] {
@@ -454,7 +454,7 @@ aui-button {
     to { stroke-dashoffset: 0; }
 }
 .aui-button[data-feedback="done"]:not([data-variant="solid"]):not([data-variant="elevated"]) .aui-button__icon {
-    color: #198754 !important;
+    color: var(--aui-button-done-color, #198754) !important;
 }
 .aui-button[data-feedback="failed"]:not([data-variant="solid"]):not([data-variant="elevated"]) .aui-button__icon {
     color: var(--aui-control-invalid-color, #dc3545) !important;

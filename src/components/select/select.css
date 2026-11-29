@@ -15,7 +15,7 @@
     width: 16px !important;
     height: 16px !important;
     display: block !important;
-    background-color: #6b7280 !important;
+    background-color: var(--aui-select-chevron-color, #6b7280) !important;
     /* the drawing covers the whole box (the 12px chevron drawn in it, not a 12px image placed 2px in): at a screen scale
        such as 125% a 2px inset falls on half a device pixel, which the field's paint and the turn's layer round apart -
        the chevron hopped a pixel as each turn ended */
@@ -30,7 +30,7 @@
 }
 
 .aui-select__trigger:hover .aui-select__chevron {
-    background-color: #4b5563 !important;
+    background-color: var(--aui-select-chevron-hover-color, #4b5563) !important;
 }
 
 
@@ -80,9 +80,9 @@
 .aui-select__panel {
     display: none;
     padding: 4px 0;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--aui-panel-border-color, rgba(15, 23, 42, 0.08));
     border-radius: 10px;
-    background-color: var(--aui-control-background-color);
+    background-color: var(--aui-panel-background, var(--aui-control-background-color));
     z-index: 1050;
     max-width: inherit;
     box-sizing: border-box;
@@ -103,10 +103,10 @@
     /* opacity and transform only: the compositor animates them without repainting (its corners change at once) */
     transition: opacity var(--aui-motion-duration) var(--aui-motion-ease),
                 transform var(--aui-motion-duration-shape) var(--aui-motion-ease);
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18)),
+                inset 0 1px 0 var(--aui-panel-highlight, rgba(255, 255, 255, 0.9));
 }
 
 .aui-select__panel--open {
@@ -122,10 +122,10 @@
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     transform-origin: bottom center;
-    box-shadow: 0 -2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 -8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 -24px 48px -12px rgba(15, 23, 42, 0.16),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 -2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 -8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 -24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.16)),
+                inset 0 -1px 0 var(--aui-panel-highlight, rgba(255, 255, 255, 0.5));
 }
 
 .aui-select__trigger--top {
@@ -136,9 +136,9 @@
 .aui-select__panel--bottom {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18));
 }
 
 .aui-select__trigger--bottom {
@@ -150,7 +150,7 @@
 .aui-select__search {
     position: relative;
     padding: 10px;
-    border-bottom: 1px solid #f1f3f5;
+    border-bottom: 1px solid var(--aui-select-search-line, #f1f3f5);
 }
 
 .aui-select__search-icon {
@@ -163,7 +163,7 @@
     flex-shrink: 0 !important;
     box-sizing: border-box !important;
     display: block !important;
-    background-color: #4b5563 !important;
+    background-color: var(--aui-select-search-icon-color, #4b5563) !important;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M13.5 13.5l-3-3'/%3E%3C/svg%3E") center / 14px 14px no-repeat !important;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M13.5 13.5l-3-3'/%3E%3C/svg%3E") center / 14px 14px no-repeat !important;
     pointer-events: none !important;
@@ -182,7 +182,7 @@
     height: auto !important;
     margin: 0 !important;
     padding: 8px 10px 8px 34px !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid var(--aui-select-search-border-color, #e5e7eb) !important;
     border-radius: 8px !important;
     outline: 0 !important;
     box-sizing: border-box !important;
@@ -205,7 +205,7 @@
 
 .aui-select .aui-select__search .aui-select__search-input:hover,
 .aui-select__search-input:hover {
-    border-color: #cbd0d6 !important;
+    border-color: var(--aui-select-search-border-hover-color, #cbd0d6) !important;
 }
 
 .aui-select .aui-select__search .aui-select__search-input:focus,
@@ -213,7 +213,7 @@
     outline: 0 !important;
     border-color: var(--aui-control-accent-color) !important;
     box-shadow: 0 0 0 3px var(--aui-control-accent-a12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+                inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.5)) !important;
     background-color: var(--aui-control-background-color) !important;
 }
 
@@ -259,12 +259,12 @@
 }
 
 .aui-select__options::-webkit-scrollbar-thumb {
-    background: rgba(15, 23, 42, 0.18);
+    background: var(--aui-select-scroll-thumb, rgba(15, 23, 42, 0.18));
     border-radius: 3px;
 }
 
 .aui-select__options::-webkit-scrollbar-thumb:hover {
-    background: rgba(15, 23, 42, 0.32);
+    background: var(--aui-select-scroll-thumb-hover, rgba(15, 23, 42, 0.32));
 }
 
 /* Chromium and Safari: the slim scrollbar of the parts above, 4px whatever the page's root font size (aui-scroll's
@@ -284,7 +284,7 @@
 @supports not selector(::-webkit-scrollbar) {
     .aui-select__options {
         scrollbar-width: thin;
-        scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+        scrollbar-color: var(--aui-select-scroll-thumb, rgba(15, 23, 42, 0.18)) transparent;
     }
 }
 
@@ -335,7 +335,7 @@
     background: linear-gradient(135deg, var(--aui-control-accent-a05), var(--aui-control-accent-a12));
     color: var(--aui-control-accent-text);
     font-weight: 600;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+    text-shadow: 0 1px 0 var(--aui-select-picked-text-shadow, rgba(255, 255, 255, 0.4));
 }
 
 .aui-select__option--selected::after {
@@ -382,13 +382,13 @@
     margin: auto 0;
     width: 17px;
     height: 17px;
-    border: 1px solid #8792a2;   /* aui-checkbox's unchecked border: 3:1 against white */
+    border: 1px solid var(--aui-option-check-border-color, #8792a2);   /* aui-checkbox's unchecked border: 3:1 against white */
     border-radius: 4px;
     background-color: var(--aui-control-background-color);
     background-position: center;
     background-repeat: no-repeat;
     background-size: 13px 13px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
     /* it never moves (as aui-checkbox: a hover scale redrew its border at a fractional size); hovered, its border takes
        the accent at once */
 }
@@ -414,7 +414,7 @@
     background-repeat: no-repeat;
     background-size: 13px 13px;
     box-shadow: 0 2px 4px -1px var(--aui-control-accent-a32),
-                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+                inset 0 1px 0 var(--aui-option-check-highlight, rgba(255, 255, 255, 0.32));
     opacity: 0;
     /* a compositor layer of its own for good (a small one, on the rows drawn only): a layer made for each fade and
        dropped at its end changed the layers, and that repainted the page */
@@ -432,15 +432,15 @@
 
 .aui-select__panel--multiple .aui-select__option--disabled::before,
 .aui-select__panel--multiple .aui-select__option--disabled:hover::before {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     box-shadow: none;
 }
 
 /* a checked option that is disabled: the muted check, as aui-tree-select's */
 .aui-select__panel--multiple .aui-select__option--disabled::after {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b4bac4' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.5 3.5L13 5'/%3E%3C/svg%3E");
     box-shadow: none;
 }
@@ -462,7 +462,7 @@
     justify-content: center;
     gap: 8px;
     padding: 18px 16px;
-    color: #586474;
+    color: var(--aui-select-notice-color, #586474);
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 20px;
     text-align: left;
@@ -477,7 +477,7 @@
     width: 16px;
     height: 16px;
     margin-top: 2px;
-    background-color: #6b8bb5;
+    background-color: var(--aui-select-notice-icon-color, #6b8bb5);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.4v3.6M8 4.9v.01'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.4v3.6M8 4.9v.01'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
@@ -495,8 +495,8 @@
 }
 
 .aui-select__tag {
-    background: rgba(15, 23, 42, 0.05);
-    color: #4b5563;
+    background: var(--aui-tag-background, rgba(15, 23, 42, 0.05));
+    color: var(--aui-tag-color, #4b5563);
     padding: 2px 4px 2px 10px;
     border-radius: 12px;
     font-size: calc(var(--aui-font-12) * 1px);
@@ -505,15 +505,15 @@
     align-items: center;
     gap: 2px;
     max-width: 94%;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--aui-tag-border-color, rgba(15, 23, 42, 0.08));
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.5));
     /* its hovered look changes at once: a colour fade repainted the page on every frame */
 }
 
 .aui-select__tag:hover {
-    background: rgba(15, 23, 42, 0.08);
-    border-color: rgba(15, 23, 42, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    background: var(--aui-tag-background-hover, rgba(15, 23, 42, 0.08));
+    border-color: var(--aui-tag-border-hover-color, rgba(15, 23, 42, 0.14));
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
 }
 
 .aui-select__tag-text {
@@ -536,7 +536,7 @@
     align-items: center !important;
     justify-content: center !important;
     border-radius: 50% !important;
-    color: #6b7280;
+    color: var(--aui-tag-remove-color, #6b7280);
     margin-left: 2px;
     background-color: transparent;
     /* only its size moves (on the compositor, a layer only meanwhile); its colours change at once */
@@ -557,12 +557,12 @@
 
 .aui-select__tag-remove:hover {
     color: #fff;
-    background-color: #596273;
+    background-color: var(--aui-clear-hover-background, #596273);
     transform: scale(1.1);
 }
 
 .aui-select__tag-remove:active {
-    background-color: #434955;
+    background-color: var(--aui-clear-active-background, #434955);
     transform: scale(0.95);
 }
 
@@ -663,13 +663,13 @@
 /* Disabled State */
 .aui-select--disabled .aui-select__trigger {
     background-color: var(--aui-control-readonly-background-color);
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     cursor: not-allowed;
     box-shadow: none;
 }
 
 .aui-select--disabled .aui-select__trigger:hover {
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     background-color: var(--aui-control-readonly-background-color);
     box-shadow: none;
 }
@@ -729,7 +729,7 @@
 
 /* Selected values pinned above a paged list: a thin line under the last one (no extra height, the rows keep one pitch) */
 .aui-select__option.aui-select__option--pinned-last {
-    box-shadow: 0 3px 0 -2px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 3px 0 -2px var(--aui-select-pinned-shade, rgba(15, 23, 42, 0.1));
 }
 
 /* A label that is still loading: a soft bar instead of the raw value */
@@ -740,7 +740,7 @@
     height: 0.8em;
     border-radius: 4px;
     vertical-align: middle;
-    background: linear-gradient(90deg, #eceff3 25%, #f6f7f9 37%, #eceff3 63%);
+    background: linear-gradient(90deg, var(--aui-skeleton-base, #eceff3) 25%, var(--aui-skeleton-shine, #f6f7f9) 37%, var(--aui-skeleton-base, #eceff3) 63%);
     background-size: 400% 100%;
     animation: aui-select-shimmer 1.4s ease infinite;
 }

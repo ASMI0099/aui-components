@@ -161,17 +161,17 @@
     margin: 0;
     padding: 0;
     overflow: visible;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--aui-panel-border-color, rgba(15, 23, 42, 0.08));
     border-radius: 10px;
-    background-color: var(--aui-control-background-color);
+    background-color: var(--aui-panel-background, var(--aui-control-background-color));
     /* the card's own text colour on its own background (a popover in a dark bar of the page stays readable) */
     color: var(--aui-control-value-color);
     text-align: left;
     white-space: normal;
     cursor: default;
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18));
     opacity: 0;
     pointer-events: none;
     transform: scale(0.96);

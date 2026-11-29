@@ -585,7 +585,7 @@ aui-textarea {
 .aui-input--disabled .aui-input__form-trigger {
     cursor: not-allowed;
     background: var(--aui-control-readonly-background-color);
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     box-shadow: none;
 }
 
@@ -597,7 +597,7 @@ aui-textarea {
 /* disabled: no hover look either, invalid or not (as aui-select's): a red halo under the pointer looked like the focus */
 .aui-input--disabled .aui-input__form-trigger:hover,
 .aui-input--disabled .aui-input__form-trigger.aui-input__form-trigger--invalid:hover {
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     box-shadow: none;
 }
 
@@ -608,7 +608,7 @@ aui-textarea {
 .aui-input:not(.aui-input--cell) .aui-input__form-trigger:has(> textarea:disabled) {
     cursor: not-allowed;
     background: var(--aui-control-readonly-background-color);
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     box-shadow: none;
 }
 
@@ -619,7 +619,7 @@ aui-textarea {
 
 .aui-input:not(.aui-input--cell) .aui-input__form-trigger:has(> input:disabled):hover,
 .aui-input:not(.aui-input--cell) .aui-input__form-trigger:has(> textarea:disabled):hover {
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     box-shadow: none;
 }
 
@@ -630,7 +630,7 @@ aui-textarea {
 }
 
 .aui-input-container:has(> input:disabled)::before {
-    border-top-color: #dbe3ec;
+    border-top-color: var(--aui-control-disabled-border-color, #dbe3ec);
 }
 
 .aui-input--disabled input.aui-input__form-field,
@@ -680,7 +680,7 @@ aui-textarea {
 }
 
 .aui-input--disabled .aui-input-container::before {
-    border-top-color: #dbe3ec;
+    border-top-color: var(--aui-control-disabled-border-color, #dbe3ec);
 }
 
 /* aui-input field */
@@ -1027,28 +1027,28 @@ aui-button {
     background: var(--aui-button-gray-0);
     color: var(--aui-button-fg);
     border-color: var(--aui-button-gray-150);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.06)), 0 1px 3px var(--aui-button-shade, rgba(15, 23, 42, 0.1)) !important;
 }
 /* raised by its shadow when hovered, pressed flat in the pressed tone; it never moves */
 .aui-button[data-variant="elevated"]:hover:not(:disabled):not([aria-disabled="true"]) {
     border-color: var(--aui-button-gray-200);
-    box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 3px 6px -1px var(--aui-button-shade, rgba(15, 23, 42, 0.1)), 0 2px 4px var(--aui-button-shade, rgba(15, 23, 42, 0.08)) !important;
 }
 .aui-button[data-variant="elevated"]:active:not(:disabled):not([aria-disabled="true"]) {
     background: var(--aui-button-soft-hover);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.08)) !important;
 }
 .aui-button[data-intent="neutral"][data-variant="elevated"] { color: var(--aui-button-gray-900); }
 .aui-button[data-variant="elevated"]:focus-visible {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), var(--aui-button-focus-ring) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.06)), var(--aui-button-focus-ring) !important;
 }
 /* focused by the keyboard under the pointer: its hover / pressed shadow with the focus ring (the hover's shadow, the
    stronger rule, took the ring away: a keyboard user lost the focus) */
 .aui-button[data-variant="elevated"]:focus-visible:hover:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.08), var(--aui-button-focus-ring) !important;
+    box-shadow: 0 3px 6px -1px var(--aui-button-shade, rgba(15, 23, 42, 0.1)), 0 2px 4px var(--aui-button-shade, rgba(15, 23, 42, 0.08)), var(--aui-button-focus-ring) !important;
 }
 .aui-button[data-variant="elevated"]:focus-visible:active:not(:disabled):not([aria-disabled="true"]) {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), var(--aui-button-focus-ring) !important;
+    box-shadow: 0 1px 2px var(--aui-button-shade, rgba(15, 23, 42, 0.08)), var(--aui-button-focus-ring) !important;
 }
 
 .aui-button[data-variant="dashed"] {
@@ -1278,7 +1278,7 @@ aui-button {
     to { stroke-dashoffset: 0; }
 }
 .aui-button[data-feedback="done"]:not([data-variant="solid"]):not([data-variant="elevated"]) .aui-button__icon {
-    color: #198754 !important;
+    color: var(--aui-button-done-color, #198754) !important;
 }
 .aui-button[data-feedback="failed"]:not([data-variant="solid"]):not([data-variant="elevated"]) .aui-button__icon {
     color: var(--aui-control-invalid-color, #dc3545) !important;
@@ -1529,17 +1529,17 @@ aui-button {
     margin: 0;
     padding: 0;
     overflow: visible;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--aui-panel-border-color, rgba(15, 23, 42, 0.08));
     border-radius: 10px;
-    background-color: var(--aui-control-background-color);
+    background-color: var(--aui-panel-background, var(--aui-control-background-color));
     /* the card's own text colour on its own background (a popover in a dark bar of the page stays readable) */
     color: var(--aui-control-value-color);
     text-align: left;
     white-space: normal;
     cursor: default;
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18));
     opacity: 0;
     pointer-events: none;
     transform: scale(0.96);
@@ -1637,20 +1637,20 @@ aui-button {
  */
 
 .aui-modal {
-    border: 1px solid rgb(226 232 240);
+    border: 1px solid var(--aui-modal-border-color, rgb(226 232 240));
     border-radius: 0.375rem;
     /* The room around the header, the body and the footer, in every layout but content-layout="fill" (auto-size too).
        The browser's own value for a dialog, given here so that a page's reset (dialog { padding: 0 }) does not take it
        away. */
     padding: 1em;
-    background-color: #ffffff;
-    color: rgb(17 24 39);
+    background-color: var(--aui-modal-background, #ffffff);
+    color: var(--aui-modal-color, rgb(17 24 39));
     /* a white box: what it holds (links, controls, scrollbars) in the light scheme, also on a page that declares a dark
        one (a dark scheme's link colour was 2.4:1 on it) */
     color-scheme: light;
     box-shadow:
-            0 24px 64px -18px rgb(15 23 42 / 38%),
-            0 8px 24px -12px rgb(15 23 42 / 24%);
+            0 24px 64px -18px var(--aui-modal-shade, rgb(15 23 42 / 38%)),
+            0 8px 24px -12px var(--aui-modal-shade, rgb(15 23 42 / 24%));
 
     opacity: 0;
     transform: translateY(12px) scale(0.97);
@@ -1843,7 +1843,7 @@ aui-button {
     padding: 8px 0;
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 1.5;
-    color: rgb(185 28 28);
+    color: var(--aui-danger-text-color, rgb(185 28 28));
     text-align: center;
     overflow-wrap: anywhere;
 }
@@ -2014,7 +2014,7 @@ aui-button {
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    color: #111827;
+    color: var(--aui-modal-title-color, #111827);
     font-size: calc(var(--aui-font-16) * 1px);
     font-weight: 700;
     line-height: 32px;
@@ -2034,7 +2034,7 @@ aui-button {
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: #64748b;
+    color: var(--aui-modal-close-color, #64748b);
     cursor: pointer;
     font: inherit;
     font-size: calc(var(--aui-font-24) * 1px);
@@ -2045,8 +2045,8 @@ aui-button {
 .aui-imperative-modal__close:hover,
 .aui-imperative-modal__close:focus-visible {
     outline: 0;
-    background: #f1f5f9;
-    color: #0f172a;
+    background: var(--aui-modal-close-hover-background, #f1f5f9);
+    color: var(--aui-modal-close-hover-color, #0f172a);
 }
 
 .aui-imperative-modal__content {
@@ -2151,23 +2151,23 @@ aui-button {
 }
 
 .aui-scroll::-webkit-scrollbar-thumb {
-    background-color: rgb(209 213 219 / 0.4);
+    background-color: var(--aui-scroll-thumb, rgb(209 213 219 / 0.4));
     border-radius: 0.25rem;
     cursor: pointer;
 }
 .aui-scroll *::-webkit-scrollbar-thumb {
-    background-color: rgb(209 213 219 / 0.4);
+    background-color: var(--aui-scroll-thumb, rgb(209 213 219 / 0.4));
     border-radius: 0.25rem;
     cursor: pointer;
 }
 
 
 .aui-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(209 213 219 / 0.8);
+    background-color: var(--aui-scroll-thumb-hover, rgb(209 213 219 / 0.8));
 }
 
 .aui-scroll *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(209 213 219 / 0.8);
+    background-color: var(--aui-scroll-thumb-hover, rgb(209 213 219 / 0.8));
 }
 
 .aui-scroll::-webkit-scrollbar-corner {
@@ -2424,11 +2424,11 @@ aui-button {
 /* the colours of the clear button change at once (its press still moves it, on the compositor): a colour fade
    repainted the page on every frame */
 .aui-control-clear-bg {
-    fill: #EDF1F5;
+    fill: var(--aui-clear-background, #EDF1F5);
 }
 
 .aui-control-clear-cross {
-    stroke: #505A69;
+    stroke: var(--aui-clear-color, #505A69);
     stroke-width: 1.25;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -2436,7 +2436,7 @@ aui-button {
 
 /* Hover state: modern dark slate circle with crisp white cross */
 .aui-control-clear:hover .aui-control-clear-bg {
-    fill: #596273;
+    fill: var(--aui-clear-hover-background, #596273);
 }
 
 .aui-control-clear:hover .aui-control-clear-cross {
@@ -2449,13 +2449,13 @@ aui-button {
 }
 
 .aui-control-clear:active .aui-control-clear-bg {
-    fill: #434955;
+    fill: var(--aui-clear-active-background, #434955);
 }
 
 /* Fallback for clear elements without inline SVG */
 .aui-control-clear:not(:has(svg)) {
     background-color: transparent !important;
-    color: #505A69 !important;
+    color: var(--aui-clear-color, #505A69) !important;
 }
 
 .aui-control-clear:not(:has(svg))::before {
@@ -2465,7 +2465,7 @@ aui-button {
     height: 18px !important;
     border-radius: 50% !important;
     flex-shrink: 0 !important;
-    background-color: #EDF1F5 !important;
+    background-color: var(--aui-clear-background, #EDF1F5) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23505A69' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") !important;
     background-position: center !important;
     background-size: 8px 8px !important;
@@ -2474,7 +2474,7 @@ aui-button {
 }
 
 .aui-control-clear:not(:has(svg)):hover::before {
-    background-color: #596273 !important;
+    background-color: var(--aui-clear-hover-background, #596273) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23FFFFFF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") !important;
 }
 
@@ -2733,8 +2733,8 @@ aui-button {
 }
 
 .aui-input .aui-input__eye:hover {
-    color: #334155;
-    background-color: #edf1f5;
+    color: var(--aui-input-eye-hover-color, #334155);
+    background-color: var(--aui-clear-background, #edf1f5);
 }
 
 .aui-input .aui-input__eye:focus-visible {
@@ -3066,7 +3066,7 @@ aui-button {
 .aui-input.aui-input--text-bold .aui-input-container > input.aui-input-field:not([readonly]):not(:disabled),
 .aui-input.aui-input--text-bold .aui-input__form-trigger > input.aui-input__form-field:not([readonly]):not(:disabled),
 .aui-input.aui-input--text-bold .aui-input__form-trigger > textarea.aui-input__form-field:not([readonly]):not(:disabled) {
-    color: #000 !important;
+    color: var(--aui-input-bold-color, #000) !important;
 }
 
 /* no handle to drag: auto-height (the height is the text's, fitTextarea), disabled, readonly. As specific as the
@@ -3148,7 +3148,7 @@ aui-button {
     width: 16px !important;
     height: 16px !important;
     display: block !important;
-    background-color: #6b7280 !important;
+    background-color: var(--aui-select-chevron-color, #6b7280) !important;
     /* the drawing covers the whole box (the 12px chevron drawn in it, not a 12px image placed 2px in): at a screen scale
        such as 125% a 2px inset falls on half a device pixel, which the field's paint and the turn's layer round apart -
        the chevron hopped a pixel as each turn ended */
@@ -3163,7 +3163,7 @@ aui-button {
 }
 
 .aui-select__trigger:hover .aui-select__chevron {
-    background-color: #4b5563 !important;
+    background-color: var(--aui-select-chevron-hover-color, #4b5563) !important;
 }
 
 
@@ -3213,9 +3213,9 @@ aui-button {
 .aui-select__panel {
     display: none;
     padding: 4px 0;
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--aui-panel-border-color, rgba(15, 23, 42, 0.08));
     border-radius: 10px;
-    background-color: var(--aui-control-background-color);
+    background-color: var(--aui-panel-background, var(--aui-control-background-color));
     z-index: 1050;
     max-width: inherit;
     box-sizing: border-box;
@@ -3236,10 +3236,10 @@ aui-button {
     /* opacity and transform only: the compositor animates them without repainting (its corners change at once) */
     transition: opacity var(--aui-motion-duration) var(--aui-motion-ease),
                 transform var(--aui-motion-duration-shape) var(--aui-motion-ease);
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18)),
+                inset 0 1px 0 var(--aui-panel-highlight, rgba(255, 255, 255, 0.9));
 }
 
 .aui-select__panel--open {
@@ -3255,10 +3255,10 @@ aui-button {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     transform-origin: bottom center;
-    box-shadow: 0 -2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 -8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 -24px 48px -12px rgba(15, 23, 42, 0.16),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 -2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 -8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 -24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.16)),
+                inset 0 -1px 0 var(--aui-panel-highlight, rgba(255, 255, 255, 0.5));
 }
 
 .aui-select__trigger--top {
@@ -3269,9 +3269,9 @@ aui-button {
 .aui-select__panel--bottom {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18));
 }
 
 .aui-select__trigger--bottom {
@@ -3283,7 +3283,7 @@ aui-button {
 .aui-select__search {
     position: relative;
     padding: 10px;
-    border-bottom: 1px solid #f1f3f5;
+    border-bottom: 1px solid var(--aui-select-search-line, #f1f3f5);
 }
 
 .aui-select__search-icon {
@@ -3296,7 +3296,7 @@ aui-button {
     flex-shrink: 0 !important;
     box-sizing: border-box !important;
     display: block !important;
-    background-color: #4b5563 !important;
+    background-color: var(--aui-select-search-icon-color, #4b5563) !important;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M13.5 13.5l-3-3'/%3E%3C/svg%3E") center / 14px 14px no-repeat !important;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M13.5 13.5l-3-3'/%3E%3C/svg%3E") center / 14px 14px no-repeat !important;
     pointer-events: none !important;
@@ -3315,7 +3315,7 @@ aui-button {
     height: auto !important;
     margin: 0 !important;
     padding: 8px 10px 8px 34px !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid var(--aui-select-search-border-color, #e5e7eb) !important;
     border-radius: 8px !important;
     outline: 0 !important;
     box-sizing: border-box !important;
@@ -3338,7 +3338,7 @@ aui-button {
 
 .aui-select .aui-select__search .aui-select__search-input:hover,
 .aui-select__search-input:hover {
-    border-color: #cbd0d6 !important;
+    border-color: var(--aui-select-search-border-hover-color, #cbd0d6) !important;
 }
 
 .aui-select .aui-select__search .aui-select__search-input:focus,
@@ -3346,7 +3346,7 @@ aui-button {
     outline: 0 !important;
     border-color: var(--aui-control-accent-color) !important;
     box-shadow: 0 0 0 3px var(--aui-control-accent-a12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+                inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.5)) !important;
     background-color: var(--aui-control-background-color) !important;
 }
 
@@ -3392,12 +3392,12 @@ aui-button {
 }
 
 .aui-select__options::-webkit-scrollbar-thumb {
-    background: rgba(15, 23, 42, 0.18);
+    background: var(--aui-select-scroll-thumb, rgba(15, 23, 42, 0.18));
     border-radius: 3px;
 }
 
 .aui-select__options::-webkit-scrollbar-thumb:hover {
-    background: rgba(15, 23, 42, 0.32);
+    background: var(--aui-select-scroll-thumb-hover, rgba(15, 23, 42, 0.32));
 }
 
 /* Chromium and Safari: the slim scrollbar of the parts above, 4px whatever the page's root font size (aui-scroll's
@@ -3417,7 +3417,7 @@ aui-button {
 @supports not selector(::-webkit-scrollbar) {
     .aui-select__options {
         scrollbar-width: thin;
-        scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+        scrollbar-color: var(--aui-select-scroll-thumb, rgba(15, 23, 42, 0.18)) transparent;
     }
 }
 
@@ -3468,7 +3468,7 @@ aui-button {
     background: linear-gradient(135deg, var(--aui-control-accent-a05), var(--aui-control-accent-a12));
     color: var(--aui-control-accent-text);
     font-weight: 600;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+    text-shadow: 0 1px 0 var(--aui-select-picked-text-shadow, rgba(255, 255, 255, 0.4));
 }
 
 .aui-select__option--selected::after {
@@ -3515,13 +3515,13 @@ aui-button {
     margin: auto 0;
     width: 17px;
     height: 17px;
-    border: 1px solid #8792a2;   /* aui-checkbox's unchecked border: 3:1 against white */
+    border: 1px solid var(--aui-option-check-border-color, #8792a2);   /* aui-checkbox's unchecked border: 3:1 against white */
     border-radius: 4px;
     background-color: var(--aui-control-background-color);
     background-position: center;
     background-repeat: no-repeat;
     background-size: 13px 13px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
     /* it never moves (as aui-checkbox: a hover scale redrew its border at a fractional size); hovered, its border takes
        the accent at once */
 }
@@ -3547,7 +3547,7 @@ aui-button {
     background-repeat: no-repeat;
     background-size: 13px 13px;
     box-shadow: 0 2px 4px -1px var(--aui-control-accent-a32),
-                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+                inset 0 1px 0 var(--aui-option-check-highlight, rgba(255, 255, 255, 0.32));
     opacity: 0;
     /* a compositor layer of its own for good (a small one, on the rows drawn only): a layer made for each fade and
        dropped at its end changed the layers, and that repainted the page */
@@ -3565,15 +3565,15 @@ aui-button {
 
 .aui-select__panel--multiple .aui-select__option--disabled::before,
 .aui-select__panel--multiple .aui-select__option--disabled:hover::before {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     box-shadow: none;
 }
 
 /* a checked option that is disabled: the muted check, as aui-tree-select's */
 .aui-select__panel--multiple .aui-select__option--disabled::after {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b4bac4' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.5 3.5L13 5'/%3E%3C/svg%3E");
     box-shadow: none;
 }
@@ -3595,7 +3595,7 @@ aui-button {
     justify-content: center;
     gap: 8px;
     padding: 18px 16px;
-    color: #586474;
+    color: var(--aui-select-notice-color, #586474);
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 20px;
     text-align: left;
@@ -3610,7 +3610,7 @@ aui-button {
     width: 16px;
     height: 16px;
     margin-top: 2px;
-    background-color: #6b8bb5;
+    background-color: var(--aui-select-notice-icon-color, #6b8bb5);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.4v3.6M8 4.9v.01'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.4v3.6M8 4.9v.01'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
@@ -3628,8 +3628,8 @@ aui-button {
 }
 
 .aui-select__tag {
-    background: rgba(15, 23, 42, 0.05);
-    color: #4b5563;
+    background: var(--aui-tag-background, rgba(15, 23, 42, 0.05));
+    color: var(--aui-tag-color, #4b5563);
     padding: 2px 4px 2px 10px;
     border-radius: 12px;
     font-size: calc(var(--aui-font-12) * 1px);
@@ -3638,15 +3638,15 @@ aui-button {
     align-items: center;
     gap: 2px;
     max-width: 94%;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--aui-tag-border-color, rgba(15, 23, 42, 0.08));
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.5));
     /* its hovered look changes at once: a colour fade repainted the page on every frame */
 }
 
 .aui-select__tag:hover {
-    background: rgba(15, 23, 42, 0.08);
-    border-color: rgba(15, 23, 42, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    background: var(--aui-tag-background-hover, rgba(15, 23, 42, 0.08));
+    border-color: var(--aui-tag-border-hover-color, rgba(15, 23, 42, 0.14));
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
 }
 
 .aui-select__tag-text {
@@ -3669,7 +3669,7 @@ aui-button {
     align-items: center !important;
     justify-content: center !important;
     border-radius: 50% !important;
-    color: #6b7280;
+    color: var(--aui-tag-remove-color, #6b7280);
     margin-left: 2px;
     background-color: transparent;
     /* only its size moves (on the compositor, a layer only meanwhile); its colours change at once */
@@ -3690,12 +3690,12 @@ aui-button {
 
 .aui-select__tag-remove:hover {
     color: #fff;
-    background-color: #596273;
+    background-color: var(--aui-clear-hover-background, #596273);
     transform: scale(1.1);
 }
 
 .aui-select__tag-remove:active {
-    background-color: #434955;
+    background-color: var(--aui-clear-active-background, #434955);
     transform: scale(0.95);
 }
 
@@ -3796,13 +3796,13 @@ aui-button {
 /* Disabled State */
 .aui-select--disabled .aui-select__trigger {
     background-color: var(--aui-control-readonly-background-color);
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     cursor: not-allowed;
     box-shadow: none;
 }
 
 .aui-select--disabled .aui-select__trigger:hover {
-    border-color: #dbe3ec;
+    border-color: var(--aui-control-disabled-border-color, #dbe3ec);
     background-color: var(--aui-control-readonly-background-color);
     box-shadow: none;
 }
@@ -3862,7 +3862,7 @@ aui-button {
 
 /* Selected values pinned above a paged list: a thin line under the last one (no extra height, the rows keep one pitch) */
 .aui-select__option.aui-select__option--pinned-last {
-    box-shadow: 0 3px 0 -2px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 3px 0 -2px var(--aui-select-pinned-shade, rgba(15, 23, 42, 0.1));
 }
 
 /* A label that is still loading: a soft bar instead of the raw value */
@@ -3873,7 +3873,7 @@ aui-button {
     height: 0.8em;
     border-radius: 4px;
     vertical-align: middle;
-    background: linear-gradient(90deg, #eceff3 25%, #f6f7f9 37%, #eceff3 63%);
+    background: linear-gradient(90deg, var(--aui-skeleton-base, #eceff3) 25%, var(--aui-skeleton-shine, #f6f7f9) 37%, var(--aui-skeleton-base, #eceff3) 63%);
     background-size: 400% 100%;
     animation: aui-select-shimmer 1.4s ease infinite;
 }
@@ -4063,7 +4063,7 @@ aui-button {
     border-radius: 4px;
     align-items: center;
     justify-content: center;
-    color: #6b7280;
+    color: var(--aui-tree-caret-color, #6b7280);
     cursor: pointer;
     /* its hovered colours change at once (a fade repainted the page on every frame); its turn moves (::before) */
 }
@@ -4108,8 +4108,8 @@ aui-button {
 }
 
 .aui-tree-select__caret:hover {
-    background-color: rgba(15, 23, 42, 0.06);
-    color: #4b5563;
+    background-color: var(--aui-tree-caret-hover-background, rgba(15, 23, 42, 0.06));
+    color: var(--aui-tree-caret-hover-color, #4b5563);
 }
 
 .aui-tree-select__node--expanded > .aui-tree-select__caret::before {
@@ -4162,10 +4162,10 @@ aui-button {
     width: 17px;
     height: 17px;
     margin-right: 8px;
-    border: 1px solid #8792a2;   /* aui-checkbox's unchecked border: 3:1 against white */
+    border: 1px solid var(--aui-option-check-border-color, #8792a2);   /* aui-checkbox's unchecked border: 3:1 against white */
     border-radius: 4px;
     background-color: var(--aui-control-background-color);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 var(--aui-control-highlight, rgba(255, 255, 255, 0.6));
     /* it never moves (as aui-checkbox); hovered, its border takes the accent at once */
 }
 
@@ -4186,7 +4186,7 @@ aui-button {
     background-repeat: no-repeat;
     background-size: 13px 13px;
     box-shadow: 0 2px 4px -1px var(--aui-control-accent-a32),
-                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+                inset 0 1px 0 var(--aui-option-check-highlight, rgba(255, 255, 255, 0.32));
     opacity: 0;
     pointer-events: none;
     /* a compositor layer of its own for good, as aui-select's face (a layer for each fade repainted the page at its end) */
@@ -4213,15 +4213,15 @@ aui-button {
 
 .aui-select__option--disabled > .aui-tree-select__checkbox,
 .aui-select__option--disabled:hover > .aui-tree-select__checkbox {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     box-shadow: none;
     transform: none;
 }
 
 .aui-select__option--disabled > .aui-tree-select__checkbox::after {
-    background-color: #f5f7fa;
-    border-color: #e5e7eb;
+    background-color: var(--aui-option-check-disabled-background, #f5f7fa);
+    border-color: var(--aui-option-check-disabled-border-color, #e5e7eb);
     box-shadow: none;
 }
 
@@ -4256,7 +4256,7 @@ aui-button {
     /* they end where the row's indent ends (see the row: a deep level in a narrow panel) */
     width: max(0px, min(calc(var(--aui-tree-depth, 0) * var(--aui-tree-select-indent, 18px)), calc(100% - 126px)));
     background-image: repeating-linear-gradient(to right,
-        #e3e8ef 0, #e3e8ef 1px,
+        var(--aui-tree-line-color, #e3e8ef) 0, var(--aui-tree-line-color, #e3e8ef) 1px,
         transparent 1px, transparent var(--aui-tree-select-indent, 18px));
     pointer-events: none;
 }
@@ -4345,7 +4345,7 @@ aui-button {
 .aui-tree-select__more {
     margin: 4px 4px 0;
     padding: 8px 12px 6px;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-top: 1px solid var(--aui-tree-more-line, rgba(15, 23, 42, 0.06));
     color: var(--aui-control-muted-color);
     font-size: calc(var(--aui-font-12) * 1px);
     line-height: 1.4;
@@ -4545,14 +4545,14 @@ aui-button {
     align-items: flex-start;
     gap: 12px;
     padding: 11px 14px 11px 16px;
-    background-color: #ffffff;
-    color: rgb(17 24 39);
-    border: 1px solid rgb(226 232 240);
+    background-color: var(--aui-message-background, #ffffff);
+    color: var(--aui-message-color, rgb(17 24 39));
+    border: 1px solid var(--aui-message-border-color, rgb(226 232 240));
     border-left: 3px solid var(--aui-message-accent);
     border-radius: 0.5rem;
     box-shadow:
-            0 12px 32px -12px rgba(15, 23, 42, 0.22),
-            0 4px 12px  -4px  rgba(15, 23, 42, 0.14);
+            0 12px 32px -12px var(--aui-message-shade, rgba(15, 23, 42, 0.22)),
+            0 4px 12px  -4px  var(--aui-message-shade, rgba(15, 23, 42, 0.14));
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 1.55;
     /* opacity and transform: a message updated while it leaves comes back (from its leaving look) */
@@ -4563,8 +4563,8 @@ aui-button {
 }
 .aui-message:hover {
     box-shadow:
-            0 18px 40px -14px rgba(15, 23, 42, 0.28),
-            0 6px 16px  -6px  rgba(15, 23, 42, 0.18);
+            0 18px 40px -14px var(--aui-message-shade, rgba(15, 23, 42, 0.28)),
+            0 6px 16px  -6px  var(--aui-message-shade, rgba(15, 23, 42, 0.18));
 }
 
 .aui-message-host__stack--top-right .aui-message.aui-message--enter {
@@ -4639,11 +4639,11 @@ aui-button {
     font-weight: 600;
     font-size: calc(var(--aui-font-14) * 1px);
     line-height: 1.45;
-    color: rgb(17 24 39);
+    color: var(--aui-message-title-color, rgb(17 24 39));
     margin-bottom: 2px;
 }
 .aui-message__content {
-    color: rgb(55 65 81);
+    color: var(--aui-message-text-color, rgb(55 65 81));
     white-space: pre-line;
     /* a long message scrolls in its card (on a short window its end was below the screen, out of reach) */
     max-height: 60vh;
@@ -4667,7 +4667,7 @@ aui-button {
     border: 0;
 }
 .aui-message--with-title .aui-message__content {
-    color: rgb(75 85 99);
+    color: var(--aui-message-text-secondary-color, rgb(75 85 99));
 }
 
 .aui-message__close {
@@ -4679,7 +4679,7 @@ aui-button {
     border: 0;
     background: transparent;
     /* 4.8:1 on the white card: the cross is all that shows the button (3:1 at least) */
-    color: rgb(107 114 128);
+    color: var(--aui-message-close-color, rgb(107 114 128));
     font-size: calc(var(--aui-font-18) * 1px);
     line-height: 1;
     cursor: pointer;
@@ -4687,8 +4687,8 @@ aui-button {
     transition: background-color 0.15s, color 0.15s;
 }
 .aui-message__close:hover {
-    background-color: rgb(243 244 246);
-    color: rgb(55 65 81);
+    background-color: var(--aui-message-close-hover-background, rgb(243 244 246));
+    color: var(--aui-message-close-hover-color, rgb(55 65 81));
 }
 .aui-message__close:focus-visible {
     outline: 2px solid var(--aui-message-accent);
@@ -4839,7 +4839,7 @@ aui-button {
     width: 100%;
     min-width: 360px;
     max-width: 480px;
-    color: rgb(17 24 39);
+    color: var(--aui-message-box-color, rgb(17 24 39));
 }
 
 .aui-message-box__body {
@@ -4881,7 +4881,7 @@ aui-button {
     font-size: calc(var(--aui-font-16) * 1px);
     font-weight: 600;
     line-height: 1.4;
-    color: rgb(17 24 39);
+    color: var(--aui-message-box-title-color, rgb(17 24 39));
 }
 .aui-message-box__content {
     grid-column: 2;
@@ -4895,7 +4895,7 @@ aui-button {
     margin: 0;
     font-size: calc(var(--aui-font-14) * 1px);
     line-height: 1.6;
-    color: rgb(55 65 81);
+    color: var(--aui-message-box-text-color, rgb(55 65 81));
     white-space: pre-line;
     word-break: break-word;
     overflow-wrap: anywhere;
@@ -4903,7 +4903,7 @@ aui-button {
 .aui-message-box--with-title .aui-message-box__content {
     grid-row: 2;
     align-self: start;
-    color: rgb(75 85 99);
+    color: var(--aui-message-box-text-secondary-color, rgb(75 85 99));
 }
 
 .aui-message-box__actions {
@@ -4927,12 +4927,12 @@ aui-button {
     padding-left: 44px;
     font-size: calc(var(--aui-font-13) * 1px);
     line-height: 1.5;
-    color: rgb(71 85 105);
+    color: var(--aui-message-box-status-color, rgb(71 85 105));
     overflow-wrap: anywhere;
 }
 
 .aui-message-box__status--failed {
-    color: rgb(185 28 28);
+    color: var(--aui-danger-text-color, rgb(185 28 28));
 }
 
 .aui-message-box--work .aui-message-box__actions {
@@ -5169,18 +5169,18 @@ aui-button {
 .aui-select__panel.aui-date-picker__panel--bottom {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.18));
 }
 
 .aui-select__panel.aui-date-picker__panel--top {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
-    box-shadow: 0 -2px 4px -1px rgba(15, 23, 42, 0.05),
-                0 -8px 16px -4px rgba(15, 23, 42, 0.08),
-                0 -24px 48px -12px rgba(15, 23, 42, 0.16),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 -2px 4px -1px var(--aui-panel-shade-1, rgba(15, 23, 42, 0.05)),
+                0 -8px 16px -4px var(--aui-panel-shade-2, rgba(15, 23, 42, 0.08)),
+                0 -24px 48px -12px var(--aui-panel-shade-3, rgba(15, 23, 42, 0.16)),
+                inset 0 -1px 0 var(--aui-panel-highlight, rgba(255, 255, 255, 0.5));
 }
 
 .aui-select__panel.aui-date-picker__panel--bottom.aui-date-picker__panel--wide-start {
@@ -5265,7 +5265,7 @@ aui-button {
     flex-direction: column;
     gap: 2px;
     padding: 10px 8px;
-    border-right: 1px solid #eef1f5;
+    border-right: 1px solid var(--aui-date-picker-line, #eef1f5);
     min-width: 116px;
 }
 
@@ -5543,13 +5543,13 @@ aui-button {
 }
 
 .aui-date-picker__panel .aui-date-picker__day--disabled {
-    color: #c3c8d0;
+    color: var(--aui-calendar-disabled-color, #c3c8d0);
     cursor: not-allowed;
 }
 
 .aui-date-picker__day--disabled > span,
 .aui-date-picker__day--disabled:hover > span {
-    background-color: rgba(15, 23, 42, 0.025);
+    background-color: var(--aui-calendar-disabled-background, rgba(15, 23, 42, 0.025));
     box-shadow: none;
     font-weight: 400;
 }
@@ -5610,7 +5610,7 @@ aui-button {
     justify-content: center;
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px solid #eef1f5;
+    border-top: 1px solid var(--aui-date-picker-line, #eef1f5);
 }
 
 .aui-date-picker__panel .aui-date-picker__link {
@@ -5649,7 +5649,7 @@ aui-button {
 .aui-date-picker__content > .aui-date-picker__picker ~ .aui-date-picker__clock {
     margin-left: 12px;
     padding-left: 8px;
-    border-left: 1px solid #eef1f5;
+    border-left: 1px solid var(--aui-date-picker-line, #eef1f5);
 }
 
 .aui-date-picker__time-group {
@@ -5659,7 +5659,7 @@ aui-button {
 
 .aui-date-picker__time-group + .aui-date-picker__time-group {
     padding-left: 12px;
-    border-left: 1px solid #eef1f5;
+    border-left: 1px solid var(--aui-date-picker-line, #eef1f5);
 }
 
 .aui-date-picker__time-title {
@@ -5742,11 +5742,11 @@ aui-button {
 }
 
 .aui-date-picker__column:hover::-webkit-scrollbar-thumb {
-    background-color: rgba(15, 23, 42, 0.2);
+    background-color: var(--aui-date-picker-scroll-thumb, rgba(15, 23, 42, 0.2));
 }
 
 .aui-date-picker__column::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(15, 23, 42, 0.32);
+    background-color: var(--aui-date-picker-scroll-thumb-hover, rgba(15, 23, 42, 0.32));
 }
 
 /* Firefox (no such parts): its thin scrollbar, the thumb only while the pointer is over the column */
@@ -5757,12 +5757,12 @@ aui-button {
     }
 
     .aui-date-picker__column:hover {
-        scrollbar-color: rgba(15, 23, 42, 0.2) transparent;
+        scrollbar-color: var(--aui-date-picker-scroll-thumb, rgba(15, 23, 42, 0.2)) transparent;
     }
 }
 
 .aui-date-picker__column + .aui-date-picker__column {
-    border-left: 1px solid #f3f5f8;
+    border-left: 1px solid var(--aui-date-picker-column-line, #f3f5f8);
 }
 
 /* beside the months: as tall as they are */
@@ -5802,7 +5802,7 @@ aui-button {
 }
 
 .aui-date-picker__panel .aui-date-picker__time:disabled {
-    color: #c3c8d0;
+    color: var(--aui-calendar-disabled-color, #c3c8d0);
     background-color: transparent;
 }
 
@@ -5825,7 +5825,7 @@ aui-button {
     gap: 8px;
     margin-bottom: 8px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #eef1f5;
+    border-bottom: 1px solid var(--aui-date-picker-line, #eef1f5);
 }
 
 .aui-date-picker__panel .aui-date-picker__end {
@@ -5837,7 +5837,7 @@ aui-button {
     min-width: 0;
     padding: 5px 10px;
     border-radius: 8px;
-    box-shadow: inset 0 0 0 1px #e3e7ee !important;
+    box-shadow: inset 0 0 0 1px var(--aui-date-picker-chip-border-color, #e3e7ee) !important;
     text-align: left;
     transition: box-shadow var(--aui-motion-duration) var(--aui-motion-ease-color),
                 background-color var(--aui-motion-duration) var(--aui-motion-ease-color);
@@ -5906,7 +5906,7 @@ aui-button {
 .aui-date-picker__panel .aui-date-picker__duration {
     padding: 3px 8px;
     border-radius: 6px;
-    box-shadow: inset 0 0 0 1px #e3e7ee !important;
+    box-shadow: inset 0 0 0 1px var(--aui-date-picker-chip-border-color, #e3e7ee) !important;
     font-size: calc(var(--aui-font-12) * 1px);
     color: var(--aui-control-value-color);
     transition: background-color var(--aui-motion-duration) var(--aui-motion-ease-color);
@@ -5929,7 +5929,7 @@ aui-button {
     padding: 2px 8px;
     border-radius: 6px;
     transform: translate(-50%, -100%);
-    background-color: rgba(15, 23, 42, 0.88);
+    background-color: var(--aui-date-picker-tip-background, rgba(15, 23, 42, 0.88));
     color: #ffffff;
     font-size: calc(var(--aui-font-12) * 1px);
     line-height: 18px;
@@ -5969,7 +5969,7 @@ aui-button {
 }
 
 .aui-date-picker__panel .aui-date-picker__ok:disabled {
-    background-color: #e9ecf1;
+    background-color: var(--aui-date-picker-ok-disabled-background, #e9ecf1);
     color: var(--aui-control-disabled-color);
 }
 
@@ -6187,13 +6187,13 @@ aui-button {
 }
 
 .aui-date-picker__panel .aui-date-picker__unit--disabled {
-    color: #c3c8d0;
+    color: var(--aui-calendar-disabled-color, #c3c8d0);
     cursor: not-allowed;
 }
 
 .aui-date-picker__unit--disabled > .aui-date-picker__unit-in,
 .aui-date-picker__unit--disabled:hover > .aui-date-picker__unit-in {
-    background-color: rgba(15, 23, 42, 0.025);
+    background-color: var(--aui-calendar-disabled-background, rgba(15, 23, 42, 0.025));
     box-shadow: none;
     font-weight: 400;
 }
@@ -6239,7 +6239,7 @@ aui-button {
         flex-wrap: wrap;
         min-width: 0;
         border-right: 0;
-        border-bottom: 1px solid #eef1f5;
+        border-bottom: 1px solid var(--aui-date-picker-line, #eef1f5);
     }
 
     .aui-date-picker__calendar,
@@ -6267,7 +6267,7 @@ aui-button {
         margin: 8px 0 0;
         padding: 8px 0 0;
         border-left: 0;
-        border-top: 1px solid #eef1f5;
+        border-top: 1px solid var(--aui-date-picker-line, #eef1f5);
     }
 
     .aui-date-picker__content > .aui-date-picker__calendars ~ .aui-date-picker__clock .aui-date-picker__columns,
@@ -6299,7 +6299,7 @@ aui-button {
     .aui-date-picker__time-group + .aui-date-picker__time-group {
         padding-top: 8px;
         padding-left: 0;
-        border-top: 1px solid #eef1f5;
+        border-top: 1px solid var(--aui-date-picker-line, #eef1f5);
         border-left: 0;
     }
 }
@@ -6549,8 +6549,8 @@ aui-checkbox-group {
 
 .aui-checkbox--checked:hover:not(.aui-checkbox--disabled) .aui-checkbox__box,
 .aui-checkbox--indeterminate:hover:not(.aui-checkbox--disabled) .aui-checkbox__box {
-    border-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, #000000);
-    background-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, #000000);
+    border-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, var(--aui-checkbox-hover-mix, #000000));
+    background-color: color-mix(in srgb, var(--aui-control-accent-color) 85%, var(--aui-checkbox-hover-mix, #000000));
 }
 
 .aui-checkbox .aui-checkbox__native:focus-visible + .aui-checkbox__box {
@@ -6582,14 +6582,14 @@ aui-checkbox-group {
 }
 
 .aui-checkbox--disabled .aui-checkbox__box {
-    border-color: #cbd5e1;
-    background-color: #f1f5f9;
+    border-color: var(--aui-checkbox-disabled-border-color, #cbd5e1);
+    background-color: var(--aui-checkbox-disabled-background, #f1f5f9);
 }
 
 .aui-checkbox--disabled.aui-checkbox--checked .aui-checkbox__box,
 .aui-checkbox--disabled.aui-checkbox--indeterminate .aui-checkbox__box {
-    border-color: #b8c2cf;
-    background-color: #b8c2cf;
+    border-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
+    background-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
 }
 
 .aui-checkbox--disabled .aui-checkbox__native {
@@ -6604,16 +6604,16 @@ aui-checkbox-group {
 
 .aui-checkbox:has(> .aui-checkbox__control > .aui-checkbox__native:disabled) .aui-checkbox__box,
 .aui-checkbox:has(> .aui-checkbox__control > .aui-checkbox__native:disabled):hover .aui-checkbox__box {
-    border-color: #cbd5e1;
-    background-color: #f1f5f9;
+    border-color: var(--aui-checkbox-disabled-border-color, #cbd5e1);
+    background-color: var(--aui-checkbox-disabled-background, #f1f5f9);
 }
 
 .aui-checkbox--checked:has(> .aui-checkbox__control > .aui-checkbox__native:disabled) .aui-checkbox__box,
 .aui-checkbox--indeterminate:has(> .aui-checkbox__control > .aui-checkbox__native:disabled) .aui-checkbox__box,
 .aui-checkbox--checked:has(> .aui-checkbox__control > .aui-checkbox__native:disabled):hover .aui-checkbox__box,
 .aui-checkbox--indeterminate:has(> .aui-checkbox__control > .aui-checkbox__native:disabled):hover .aui-checkbox__box {
-    border-color: #b8c2cf;
-    background-color: #b8c2cf;
+    border-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
+    background-color: var(--aui-checkbox-disabled-checked-color, #b8c2cf);
 }
 
 .aui-checkbox .aui-checkbox__native:disabled {
@@ -6662,7 +6662,7 @@ aui-checkbox-group {
 }
 
 .aui-checkbox--container-border.aui-checkbox--disabled {
-    border-color: #e2e8f0;
+    border-color: var(--aui-checkbox-container-disabled-border-color, #e2e8f0);
     background-color: var(--aui-control-readonly-background-color);
 }
 
@@ -6947,7 +6947,7 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
 }
 
 .aui-pagination--disabled .aui-pagination__page--current {
-    background-color: #b8c2cf;
+    background-color: var(--aui-pagination-disabled-current-background, #b8c2cf);
     color: #ffffff;
 }
 
