@@ -110,9 +110,10 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - `aui-date-picker`: the panel shrank to the room on its side and scrolled (a scrollbar, its bottom out of sight) when
-  the field neared the window's edge while it was open, or when neither side had room for all of it. It is always
-  whole now: it goes to the side where it is whole, and with room on neither side it moves over the field just as far
-  as it must to stay inside the window. Only a window lower than the panel itself (a high zoom) makes it scroll.
+  the field neared the window's edge while it was open, though the other side had room. It is placed as a select's
+  panel now: always joined to the field, never over it, whole on a side with room for all of it (it goes there also
+  while open); only with room for all of it on neither side does it take the side with more room, as tall as that room,
+  and scroll inside, with the lists' slim scrollbar.
 - `aui-date-picker`: the "Next 3 months" / "Next 6 months" shortcuts ended a day early when the month 3 / 6 months on has
   no such date (from Nov 29: Feb 27); they end on that month's last day (Feb 28).
 - `aui-select`, `aui-tree-select` (and the pagination's page-size field): a field at the bottom of a scroll box made the

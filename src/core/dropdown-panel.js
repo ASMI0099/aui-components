@@ -64,7 +64,8 @@ angular.module('aui')
          *       calendar), onPlaced?() (after each placement, the side classes set: a panel of its own width
          *       measures where its edges meet the trigger's), onListLimited?() (the open list was given another
          *       height to fit its side: a short viewport; the field keeps its active row in view), fitPanel?: true (a
-         *       panel without a list - a calendar - is always shown whole: see keepWholeMiddleware)}
+         *       panel without a list - a calendar: joined to the field, whole on a side with room for it, else
+         *       scrolling on the side with more room; see keepWholeMiddleware)}
          *
          * Placement: the side of the trigger (below or above) is chosen when the panel opens, by the height it will
          * need, and kept while it stays open: content that changes (data arriving, a search narrowing the list, nodes
@@ -234,12 +235,11 @@ angular.module('aui')
             }
 
             /**
-             * fitPanel (a calendar): the panel is shown whole, never cut by the screen's edge and never scrolling while
-             * the screen can hold all of it. On its side when it fits there (auiSide finds that side); when neither
-             * side has room for all of it, it moves toward the field only as far as it must to stay whole on the
-             * screen (over the field, no longer joined to it: data.moved). Only a screen lower than the panel itself
-             * (a very short window, a high zoom) makes it as tall as the screen, scrolling, its top on the screen's
-             * top: its header and the focused day stay reachable. Runs after auiSide and shift, before size and hide.
+             * fitPanel (a calendar), placed as the selects' panels are: always joined to the field on its side, never
+             * over it. auiSide puts it on a side where it is whole (also when the page scrolls while it is open). Only
+             * when neither side has room for all of it (a short window, a high zoom) does it take the side with more
+             * room, as tall as that room, and scroll inside, as a select's list does. Runs after auiSide and shift,
+             * before size and hide.
              */
             function keepWholeMiddleware(myToken, boundary) {
                 return {
@@ -247,37 +247,33 @@ angular.module('aui')
                     fn: function (state) {
                         if (myToken !== token) return {};
                         const whole = wholeHeight(state.rects.floating.height);
-                        if (!whole) return {};   // not laid out yet: placed whole at the next position
+                        if (!whole) return {};   // not laid out yet: placed at the next position
                         const isTop = state.placement.indexOf('top') === 0;
-                        // where its whole height starts on its side (above: from the field's top edge up)
-                        const y = isTop ? state.rects.reference.y - whole : state.y;
+                        const ref = state.rects.reference;
+                        // its whole height on its side, joined to the field (above: from the field's top edge up)
+                        const wholeY = isTop ? ref.y - whole : ref.y + ref.height;
                         const probe = Object.assign({}, state, {
-                            y: y,
-                            rects: {reference: state.rects.reference, floating: {x: state.x, y: y, width: state.rects.floating.width, height: whole}}
+                            y: wholeY,
+                            rects: {reference: ref, floating: {x: state.x, y: wholeY, width: state.rects.floating.width, height: whole}}
                         });
                         return Promise.resolve(floating.detectOverflow(probe, {
                             boundary: boundary, rootBoundary: 'viewport', padding: VIEWPORT_PADDING_PX
                         })).then(function (overflow) {
                             if (myToken !== token) return {};
-                            const screen = whole - overflow.top - overflow.bottom;   // the height the boundary holds
-                            let moveBy = 0;
-                            if (whole > screen) {
-                                limitPanel(Math.max(MIN_LIST_PX, Math.floor(screen)));
-                                moveBy = overflow.top;   // its top on the boundary's top
-                            } else {
+                            const room = whole - (isTop ? overflow.top : overflow.bottom);   // on its side
+                            if (whole <= room) {
                                 limitPanel(0);
-                                // only its far edge is brought in: a field scrolled past the near edge is hidden
-                                // (hide), the panel does not stay pinned to the screen without it
-                                if (!isTop && overflow.bottom > 0) moveBy = -overflow.bottom;
-                                if (isTop && overflow.top > 0) moveBy = overflow.top;
+                                return {y: wholeY};
                             }
-                            return {y: y + moveBy, data: {moved: moveBy !== 0}};
+                            const height = Math.max(MIN_LIST_PX, Math.floor(room));
+                            limitPanel(height);
+                            return {y: isTop ? ref.y - height : wholeY};
                         });
                     }
                 };
             }
 
-            /** fitPanel: the panel's height cap (a screen lower than the panel; it scrolls), or none (0). */
+            /** fitPanel: the panel's height cap (no room for all of it on either side; it scrolls), or none (0). */
             function limitPanel(px) {
                 const value = px ? px + 'px' : '';
                 if (panel.style.maxHeight === value) return;
@@ -342,9 +338,6 @@ angular.module('aui')
                     trigger.classList.add(cls.triggerBottom);
                     panel.classList.add(cls.panelBottom);
                     panel.style.transformOrigin = 'top center';
-                } else {
-                    // 'over': moved over the field to stay whole (keepWholeMiddleware), joined on neither side
-                    panel.style.transformOrigin = 'center center';
                 }
             }
 
@@ -413,8 +406,7 @@ angular.module('aui')
                         position: strategy,
                         visibility: referenceHidden ? 'hidden' : ''
                     });
-                    const isOver = !!(pos.middlewareData.auiKeepWhole && pos.middlewareData.auiKeepWhole.moved);
-                    setPlacement(isOver ? 'over' : (pos.placement.indexOf('top') === 0 ? 'top' : 'bottom'));
+                    setPlacement(pos.placement.indexOf('top') === 0 ? 'top' : 'bottom');
                     if (cfg.onPlaced) cfg.onPlaced();
                     if (entering) reveal();
                 }, function () {

@@ -1106,10 +1106,10 @@
             };
         });
 
-    T('D50 the panel is always whole, never a scrolling box while the window can hold it: the field moved toward the window\'s edge while open -> the panel goes to the side where it is whole (it shrank and scrolled); room for it on neither side -> over the field, whole, inside the window; only a window lower than the panel makes it scroll, as tall as the window',
-        {moved: {side: 'top', capped: false, scrolls: false, inside: true},
-            neither: {side: 'over', capped: false, scrolls: false, inside: true},
-            lower: {capped: true, scrolls: true, top: 8, bottom: true}},
+    T('D50 the panel is placed as a select\'s: always joined to the field, never over it; whole on a side with room for it - also when the field nears the window\'s edge while it is open (it shrank and scrolled there); with room for all of it on neither side it takes the side with more room, as tall as that room, and scrolls (it was moved over the field)',
+        {moved: {side: 'top', joined: true, covers: false, capped: false, scrolls: false, inside: true},
+            neither: {side: 'top', joined: true, covers: false, capped: true, scrolls: true, inside: true},
+            lower: {side: 'top', joined: true, covers: false, capped: true, scrolls: true, inside: true}},
         async () => {
             const inj = angular.element(document.body).injector();
             const sc = scope().$new(true);
@@ -1127,10 +1127,14 @@
             const state = () => {
                 const p = panel('p-whole');
                 const r = p.getBoundingClientRect();
+                const t = host('p-whole').querySelector('.aui-date-picker__trigger').getBoundingClientRect();
                 const side = p.classList.contains('aui-date-picker__panel--top') ? 'top'
-                    : (p.classList.contains('aui-date-picker__panel--bottom') ? 'bottom' : 'over');
-                return {side, capped: !!p.style.maxHeight, scrolls: p.scrollHeight > p.clientHeight + 1,
-                    inside: r.top >= 0 && r.bottom <= window.innerHeight, top: Math.round(r.top), bottom: Math.round(r.bottom)};
+                    : (p.classList.contains('aui-date-picker__panel--bottom') ? 'bottom' : 'none');
+                return {side,
+                    joined: side === 'top' ? Math.abs(r.bottom - t.top) <= 1 : Math.abs(r.top - t.bottom) <= 1,
+                    covers: Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 1,
+                    capped: !!p.style.maxHeight, scrolls: p.scrollHeight > p.clientHeight + 1,
+                    inside: r.top >= 0 && r.bottom <= window.innerHeight};
             };
             // taller content (a stand-in for a short window): the panel's whole height becomes `whole`
             const makeWhole = async whole => {
@@ -1145,22 +1149,17 @@
             await press('p-whole');
             await moveField(window.innerHeight - 8 - 200 - fieldHeight);
             const moved = state();
-            delete moved.top;
-            delete moved.bottom;
             await close('p-whole');
-            // the field in the middle, the panel taller than either side but lower than the window
-            await moveField(Math.round(window.innerHeight / 2 - fieldHeight / 2));
+            // the field below the middle (more room above), the panel taller than either side but lower than the window
+            await moveField(Math.round(window.innerHeight * 0.6));
             await press('p-whole');
             let extra = await makeWhole(window.innerHeight - 100);
             const neither = state();
-            delete neither.top;
-            delete neither.bottom;
             extra.remove();
             await sleep(200);
-            // the panel lower than the window can hold: as tall as the window (less its 8px edges), scrolling
+            // the panel taller than the whole window
             extra = await makeWhole(window.innerHeight + 200);
-            const s = state();
-            const lower = {capped: s.capped, scrolls: s.scrolls, top: s.top, bottom: s.bottom === window.innerHeight - 8};
+            const lower = state();
             extra.remove();
             await close('p-whole');
             sc.$destroy();

@@ -5163,6 +5163,40 @@ aui-button {
     line-height: normal;
 }
 
+/* A window with room for the whole panel on neither side: the panel scrolls on the side with more room (as a
+   select's list), with the lists' slim scrollbar - 4px, no arrow buttons; Firefox its thin one. */
+.aui-select__panel.aui-date-picker__panel::-webkit-scrollbar {
+    width: 4px !important;
+    height: 4px !important;
+}
+
+.aui-select__panel.aui-date-picker__panel::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.aui-select__panel.aui-date-picker__panel::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 8px 0;
+}
+
+.aui-select__panel.aui-date-picker__panel::-webkit-scrollbar-thumb {
+    background: var(--aui-select-scroll-thumb, rgba(15, 23, 42, 0.18));
+    border-radius: 3px;
+}
+
+.aui-select__panel.aui-date-picker__panel::-webkit-scrollbar-thumb:hover {
+    background: var(--aui-select-scroll-thumb-hover, rgba(15, 23, 42, 0.32));
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .aui-select__panel.aui-date-picker__panel {
+        scrollbar-width: thin;
+        scrollbar-color: var(--aui-select-scroll-thumb, rgba(15, 23, 42, 0.18)) transparent;
+    }
+}
+
 /* Joined to the field, as the selects' panels: no gap, square where the two meet, the panel's shadow away from the
    field. The panel has its own width (a range's months wider than the field, one month often narrower): a corner of
    either past the other's edge stays round (--wide-start / --wide-end, measured after each placement). */

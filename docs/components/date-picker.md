@@ -324,9 +324,9 @@ page's language chosen once; a group (`shortcuts`, `length`, `unitNames`) is mer
 `set({date: {length: {days: '{n} d'}}})` changes one text of it. A 12-hour value shows and reads the `am` / `pm` texts.
 
 On a window under 640px wide the panel stays inside it (a time range's two sets of columns stand one under the
-other). The panel is always shown whole: below the field, or above it when it is whole only there (also when the page
-scrolls while it is open); with room for all of it on neither side it moves over the field just as far as it must to
-stay inside the window. Only a window lower than the panel itself (a high zoom) makes it scroll, as tall as the window.
+other). The panel is placed as a select's: always joined to the field, never over it; below the field, or above it when
+it is whole only there (also when the page scrolls while it is open). Only with room for all of it on neither side does
+it take the side with more room, as tall as that room, and scroll inside, with the lists' slim scrollbar.
 
 Values are to the whole second (a timestamp's milliseconds are kept while the value is not changed, never shown or
 set). As the other fields, the field is laid out left to right and follows the browser's zoom, not a CSS `zoom` on
