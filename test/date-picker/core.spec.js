@@ -1108,6 +1108,7 @@
 
     T('D50 the panel is placed as a select\'s: always joined to the field, never over it; whole on a side with room for it - also when the field nears the window\'s edge while it is open (it shrank and scrolled there); with room for all of it on neither side it takes the side with more room, as tall as that room, and scrolls (it was moved over the field)',
         {moved: {side: 'top', joined: true, covers: false, capped: false, scrolls: false, inside: true},
+            nearly: {side: 'top', joined: true, covers: false, capped: false, scrolls: false, pastEdge: true},
             neither: {side: 'top', joined: true, covers: false, capped: true, scrolls: true, inside: true},
             lower: {side: 'top', joined: true, covers: false, capped: true, scrolls: true, inside: true}},
         async () => {
@@ -1150,10 +1151,20 @@
             await moveField(window.innerHeight - 8 - 200 - fieldHeight);
             const moved = state();
             await close('p-whole');
-            // the field below the middle (more room above), the panel taller than either side but lower than the window
-            await moveField(Math.round(window.innerHeight * 0.6));
+            // the field below the middle (more room above); the panel 12px taller than the room above (less the 8px
+            // margin): whole, only its empty edge past the window's top (it scrolled to hide 12px of padding)
+            const fieldTop = Math.round(window.innerHeight * 0.6);
+            await moveField(fieldTop);
             await press('p-whole');
-            let extra = await makeWhole(window.innerHeight - 100);
+            let extra = await makeWhole(fieldTop - 8 + 12);
+            const n = state();
+            const nearlyTop = panel('p-whole').getBoundingClientRect().top;
+            const nearly = {side: n.side, joined: n.joined, covers: n.covers, capped: n.capped, scrolls: n.scrolls,
+                pastEdge: nearlyTop < 0 && nearlyTop >= -8};
+            extra.remove();
+            await sleep(200);
+            // the panel taller than either side but lower than the window
+            extra = await makeWhole(window.innerHeight - 100);
             const neither = state();
             extra.remove();
             await sleep(200);
@@ -1164,7 +1175,7 @@
             await close('p-whole');
             sc.$destroy();
             wrap.remove();
-            return {moved, neither, lower};
+            return {moved, nearly, neither, lower};
         });
 
     T('D18 no Angular errors on the page',

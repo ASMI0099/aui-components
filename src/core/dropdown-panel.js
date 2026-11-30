@@ -12,6 +12,8 @@ angular.module('aui')
         const VIEWPORT_PADDING_PX = 8;      // the panel keeps this far from the edges of the screen
         const SWITCH_BELOW_PX = 160;        // an open panel moves to the other side only when its side has less room
         const MIN_LIST_PX = 96;             // the list is never made shorter than this (about three rows)
+        const FIT_EDGE_PX = 8;              // a fitPanel panel's own empty edge (the calendar: 9px above its first
+                                            // content and below its last): it may go past the window's edge
         const DEFAULT_LIST_MAX_PX = 300;    // .aui-select__options max-height, when no list is rendered yet
         const SEARCH_ALLOWANCE_PX = 56;     // the search box, counted while content is coming and it is not shown yet
         const LIST_MAX_VAR = '--aui-panel-list-max';
@@ -238,8 +240,10 @@ angular.module('aui')
              * fitPanel (a calendar), placed as the selects' panels are: always joined to the field on its side, never
              * over it. auiSide puts it on a side where it is whole (also when the page scrolls while it is open). Only
              * when neither side has room for all of it (a short window, a high zoom) does it take the side with more
-             * room, as tall as that room, and scroll inside, as a select's list does. Runs after auiSide and shift,
-             * before size and hide.
+             * room. Short by no more than the window margin and its own empty edge, it is shown whole: only that empty
+             * edge reaches the window's border (a scrollbar there would hide nothing but padding). Shorter still, it is
+             * as tall as the room and scrolls inside, as a select's list does: no part is out of reach. Runs after
+             * auiSide and shift, before size and hide.
              */
             function keepWholeMiddleware(myToken, boundary) {
                 return {
@@ -261,7 +265,7 @@ angular.module('aui')
                         })).then(function (overflow) {
                             if (myToken !== token) return {};
                             const room = whole - (isTop ? overflow.top : overflow.bottom);   // on its side
-                            if (whole <= room) {
+                            if (whole <= room + VIEWPORT_PADDING_PX + FIT_EDGE_PX) {
                                 limitPanel(0);
                                 return {y: wholeY};
                             }
