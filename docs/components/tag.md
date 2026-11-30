@@ -53,6 +53,28 @@ vm.removeLabel = label => api.remove(label).then(() => {
 When a tag is removed while the keyboard focus is in it, the focus moves to the next tag's remove button (else the
 previous one's), among the tags of the same list (`ul`, `ol`, `role="list"`, or the same parent).
 
+## A group of tags
+
+`<aui-tag-group>` holds tags in a row that wraps (active filters and the like): its tags are the page's, the page's
+data removes them.
+
+```html
+<aui-tag-group max="3" size="sm" aria-label="Active filters" on-clear="vm.clearFilters()">
+    <aui-tag ng-repeat="f in vm.filters track by f.id" closable on-close="vm.remove(f)">{{ f.name }}</aui-tag>
+</aui-tag-group>
+```
+
+| Attribute | |
+|---|---|
+| `max` | Tags shown; the rest behind "+N more", a button that shows them all (then "Show less"; `aria-expanded`). |
+| `on-clear` | A "Clear all" link after the tags (aui-button), called with `$event`; a promise it returns keeps it loading. Shown while there is a tag. |
+| `size` | Its tags' size (a tag's own `size` wins), its "+N more"'s and its link's. |
+
+It is a `role="group"` (name it with `aria-label`). When its last tag is removed, or "Clear all" empties it, while the
+keyboard's focus is in it, the focus moves to the group itself (no tag is left to take it). Put the tags directly
+inside it (an `ng-repeat` on the tag): the group counts its children. It follows them with one observer, no watcher.
+Texts: `auiTexts.tag.more` (`{n}`), `less`, `clear`.
+
 ## A tag that links or acts
 
 The class on a page's own element gives the same look, with the element's own behaviour:

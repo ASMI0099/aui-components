@@ -111,6 +111,16 @@
         </div>
     </section>
 
+    <section class="ex-example" id="ex-group">
+        <h2>Tag group</h2>
+        <p class="ex-example__text">Active filters: three shown, the rest behind "+N more". Clear all asks the server (a moment), then the page empties
+            the list; the keyboard's focus stays in the group.</p>
+        <aui-tag-group max="3" aria-label="Active filters" on-clear="vm.clearActive()">
+            <aui-tag ng-repeat="f in vm.active track by f" closable on-close="vm.dropActive(f)">{{ f }}</aui-tag>
+        </aui-tag-group>
+        <p class="ex-example__text" style="margin-top: 14px;"><aui-button size="sm" variant="outline" intent="neutral" on-click="vm.resetActive()">Reset filters</aui-button></p>
+    </section>
+
     <section class="ex-example" id="ex-toggles">
         <h2>Filter toggles</h2>
         <div class="tg-row" role="group" aria-label="Payment status">

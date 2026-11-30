@@ -83,23 +83,29 @@ aui-tag,
 }
 
 /* sizes: aui-button's (xs, the default, 26px; sm 30; md 34; lg 40; xl 48), each as high as the button of its size, with
-   its text size, corners and side room; and 2xs (20px), below the buttons' */
-:is(aui-tag, .aui-tag)[size="2xs"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; }
-:is(aui-tag, .aui-tag)[size="sm"] {
+   its text size, corners and side room; and 2xs (20px), below the buttons'. A group's size reaches its tags that have
+   none of their own (and its "+N more"). */
+:is(aui-tag, .aui-tag)[size="2xs"],
+aui-tag-group[size="2xs"] :is(aui-tag, .aui-tag):not([size]) { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; }
+:is(aui-tag, .aui-tag)[size="sm"],
+aui-tag-group[size="sm"] :is(aui-tag, .aui-tag):not([size]) {
     --aui-tag-height: 30px; --aui-tag-pad: 11px; --aui-tag-gap: 5px; --aui-tag-icon-size: 13px; --aui-tag-radius: 3px;
     font-size: calc(var(--aui-font-13) * 1px);
 }
-:is(aui-tag, .aui-tag)[size="md"] {
+:is(aui-tag, .aui-tag)[size="md"],
+aui-tag-group[size="md"] :is(aui-tag, .aui-tag):not([size]) {
     --aui-tag-height: 34px; --aui-tag-pad: 14px; --aui-tag-gap: 6px; --aui-tag-icon-size: 14px; --aui-tag-dot-size: 7px;
     --aui-tag-remove-size: 18px; --aui-tag-radius: 4px;
     font-size: calc(var(--aui-font-14) * 1px);
 }
-:is(aui-tag, .aui-tag)[size="lg"] {
+:is(aui-tag, .aui-tag)[size="lg"],
+aui-tag-group[size="lg"] :is(aui-tag, .aui-tag):not([size]) {
     --aui-tag-height: 40px; --aui-tag-pad: 18px; --aui-tag-gap: 7px; --aui-tag-icon-size: 16px; --aui-tag-dot-size: 7px;
     --aui-tag-remove-size: 20px; --aui-tag-radius: 5px;
     font-size: calc(var(--aui-font-15) * 1px);
 }
-:is(aui-tag, .aui-tag)[size="xl"] {
+:is(aui-tag, .aui-tag)[size="xl"],
+aui-tag-group[size="xl"] :is(aui-tag, .aui-tag):not([size]) {
     --aui-tag-height: 48px; --aui-tag-pad: 24px; --aui-tag-gap: 8px; --aui-tag-icon-size: 18px; --aui-tag-dot-size: 8px;
     --aui-tag-remove-size: 22px; --aui-tag-radius: 6px;
     font-size: calc(var(--aui-font-16) * 1px);
@@ -331,6 +337,30 @@ aui-tag[aria-busy="true"] .aui-tag__remove::before {
     aui-tag[aria-busy="true"] .aui-tag__remove::before {
         animation-duration: 1.8s;
     }
+}
+
+/* aui-tag-group: its tags in a row that wraps, then "+N more" (a tag's look) and "Clear all" (aui-button's link) */
+aui-tag-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.aui-tag-group__items {
+    display: contents;
+}
+.aui-tag-group__items > [data-aui-over],
+aui-tag-group > [hidden] {
+    display: none !important;
+}
+/* the focus lands on the group when it empties: aui-button's ring, around the group */
+aui-tag-group:focus {
+    outline: none;
+}
+aui-tag-group:focus-visible {
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--aui-control-background-color), 0 0 0 4px var(--aui-control-accent-color);
 }
 
 @media (forced-colors: active) {

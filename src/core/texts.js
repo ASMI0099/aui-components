@@ -79,8 +79,9 @@ angular.module('aui')
                 collapse: 'Collapse'},
             // aui-button: what copy-text says for a moment after a click (shown, and announced to screen readers)
             button: {copied: 'Copied', copyFailed: 'Copy failed'},
-            // aui-tag: the name of a closable tag's remove button ({label}: the tag's text, read from the tag)
-            tag: {remove: 'Remove {label}'},
+            // aui-tag: the name of a closable tag's remove button ({label}: the tag's text, read from the tag);
+            // aui-tag-group: its "+N more" ({n}: the tags behind it), "Show less", "Clear all"
+            tag: {remove: 'Remove {label}', more: '+{n} more', less: 'Show less', clear: 'Clear all'},
             // aui-pagination: {total}, {size}, {page}, {pages}, {count}, {from}, {to} are filled in; range: total-text
             // "range"; pageOf: told to screen readers after a change; thousands: the separator of item counts ("60,000";
             // empty: none)

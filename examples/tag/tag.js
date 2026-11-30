@@ -1,5 +1,5 @@
 // aui-tag examples: intents and variants, every size beside aui-button's, shapes, icons and custom colours, long labels, removable tags
-// (one that waits for the server), filter toggles, a table of 10,000 rows with a tag each.
+// (one that waits for the server), a tag group of active filters, filter toggles, a table of 10,000 rows with a tag each.
 (function () {
     'use strict';
     window.angular.module('auiExamples').controller('TagCtrl', ['$q', '$timeout', function ($q, $timeout) {
@@ -30,6 +30,19 @@
             vm.labels = vm.labels.filter(l => l !== label);
             vm.note('removed ' + label + ' on the server');
         }, 900);
+
+        // a tag group of active filters; Clear all waits for the server
+        const ACTIVE = ['In stock', 'On sale', 'Free shipping', 'Rated 4+', 'Under $50', 'Ships today', 'Gift wrap'];
+        vm.active = ACTIVE.slice();
+        vm.dropActive = name => {
+            vm.active = vm.active.filter(f => f !== name);
+            vm.note('removed ' + name);
+        };
+        vm.clearActive = () => $timeout(() => {
+            vm.active = [];
+            vm.note('cleared every filter');
+        }, 600);
+        vm.resetActive = () => { vm.active = ACTIVE.slice(); };
 
         vm.picked = {paid: true, unpaid: false, refunded: false};
         vm.pickedText = () => Object.keys(vm.picked).filter(k => vm.picked[k]).join(', ') || 'none';

@@ -297,6 +297,56 @@
             return {cap: marks('t-w-cap'), short: marks('t-w-short'), tail: marks('t-w-tail') + ' ' + tailPad, shortTail: marks('t-w-short-tail'), follow};
         });
 
+    T('TG14 aui-tag-group: max 3 of 6 shown, "+3 more" (aria-expanded false); it shows all ("Show less"), then 3 again; its size reaches its tags, its +N and Clear all (aui-button md); role group',
+        {shown: [3, 6, 3], more: ['+3 more', 'Show less', '+3 more'], expanded: ['false', 'true', 'false'], heights: [34, 34], clearSize: 'md', role: 'group'},
+        async () => {
+            const group = host('g-main');
+            const more = group.querySelector('.aui-tag-group__more');
+            const shown = () => Array.from(group.querySelectorAll('aui-tag')).filter(t => t.getClientRects().length).length;
+            const seen = {shown: [shown()], more: [more.textContent.trim()], expanded: [more.getAttribute('aria-expanded')]};
+            for (let i = 0; i < 2; i++) {
+                click(more);
+                await sleep(10);
+                seen.shown.push(shown());
+                seen.more.push(more.textContent.trim());
+                seen.expanded.push(more.getAttribute('aria-expanded'));
+            }
+            const clear = group.querySelector('.aui-tag-group__clear .aui-button');
+            return Object.assign(seen, {
+                heights: [Math.round(rect(group.querySelector('aui-tag')).height), Math.round(rect(more).height)],
+                clearSize: clear && clear.getAttribute('data-size'),
+                role: group.getAttribute('role')
+            });
+        });
+
+    T('TG15 aui-tag-group: down to max, no "+N"; the last tag removed with the focus: the focus goes to the group; Clear all calls on-clear with $event, the page empties it, the focus (on Clear all) goes to the group and Clear all hides',
+        {moreHidden: true, lastFocus: 'g-main', log: ['clear click'], clearFocus: 'g-main', clearHidden: true},
+        async () => {
+            const group = host('g-main');
+            apply(s => { s.groupTags = ['Alpha', 'Bravo', 'Delta']; });
+            await sleep(10);
+            const moreHidden = group.querySelector('.aui-tag-group__more').hidden;
+            // remove the tags one by one from the keyboard's focus: the last one hands the focus to the group
+            apply(s => { s.groupTags = ['Alpha']; });
+            await sleep(10);
+            const remove = removeOf(group.querySelector('aui-tag'));
+            remove.focus();
+            click(remove);
+            await sleep(20);
+            const lastFocus = document.activeElement && document.activeElement.id;
+            // Clear all
+            apply(s => { s.groupTags = ['Alpha', 'Bravo']; s.log.length = 0; });
+            await sleep(10);
+            const clearButton = group.querySelector('.aui-tag-group__clear .aui-button');
+            clearButton.focus();
+            click(clearButton);
+            await sleep(20);
+            const result = {moreHidden, lastFocus, log: scope().log.slice(), clearFocus: document.activeElement && document.activeElement.id,
+                clearHidden: group.querySelector('.aui-tag-group__clear').hidden};
+            apply(s => { s.groupTags = ['Alpha', 'Bravo', 'Delta', 'Echo', 'Kilo', 'Lima']; });
+            return result;
+        });
+
     T('TG0 no Angular errors on the page',
         {errors: []},
         async () => ({errors: AuiTest.angularErrors()}));

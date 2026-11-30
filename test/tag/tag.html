@@ -86,6 +86,12 @@
 
 <div class="row hostile"><aui-tag id="t-hostile">Hostile</aui-tag></div>
 
+<div class="row">
+    <aui-tag-group id="g-main" max="3" size="md" aria-label="Active filters" on-clear="clearGroup($event)">
+        <aui-tag ng-repeat="f in groupTags track by f" closable on-close="dropGroup(f)">{{ f }}</aui-tag>
+    </aui-tag-group>
+</div>
+
 <div class="row" id="contrast"></div>
 </body>
 </html>

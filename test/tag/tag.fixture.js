@@ -32,4 +32,8 @@ angular.module('auiTest', ['aui'])
         $scope.off = true;
         $scope.rowClicks = 0;
         $scope.word = 'news';
+        // a tag group: six filters, three shown; the page removes them (one, or all with Clear all)
+        $scope.groupTags = ['Alpha', 'Bravo', 'Delta', 'Echo', 'Kilo', 'Lima'];
+        $scope.dropGroup = name => { $scope.groupTags = $scope.groupTags.filter(f => f !== name); };
+        $scope.clearGroup = $event => { $scope.log.push('clear ' + ($event && $event.type)); $scope.groupTags = []; };
     }]);

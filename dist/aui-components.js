@@ -1216,8 +1216,9 @@ angular.module('aui')
                 collapse: 'Collapse'},
             // aui-button: what copy-text says for a moment after a click (shown, and announced to screen readers)
             button: {copied: 'Copied', copyFailed: 'Copy failed'},
-            // aui-tag: the name of a closable tag's remove button ({label}: the tag's text, read from the tag)
-            tag: {remove: 'Remove {label}'},
+            // aui-tag: the name of a closable tag's remove button ({label}: the tag's text, read from the tag);
+            // aui-tag-group: its "+N more" ({n}: the tags behind it), "Show less", "Clear all"
+            tag: {remove: 'Remove {label}', more: '+{n} more', less: 'Show less', clear: 'Clear all'},
             // aui-pagination: {total}, {size}, {page}, {pages}, {count}, {from}, {to} are filled in; range: total-text
             // "range"; pageOf: told to screen readers after a change; thousands: the separator of item counts ("60,000";
             // empty: none)
@@ -9146,6 +9147,9 @@ angular.module('aui')
      *   checkable    with ng-model (true / false): a toggle (role button, aria-pressed); a click, Enter or Space flips it
      *   disabled     (or ng-disabled): no remove, no toggle
      *
+     * When a tag is removed while the focus is in it, the focus moves to the next tag's remove button (else the
+     * previous one's) - in an aui-tag-group, when none is left, to the group.
+     *
      * A tag that links or acts is the page's own element with the tag's class: <a class="aui-tag" href>,
      * <button type="button" class="aui-tag" ng-click>.
      */
@@ -9282,8 +9286,10 @@ angular.module('aui')
                         const at = tags.indexOf(host);
                         const nearby = tags.slice(at + 1).concat(tags.slice(0, at).reverse())
                             .map(tag => tag.querySelector('.aui-tag__remove'))
-                            .find(button => button && !isOn(button.closest('aui-tag').getAttribute('disabled')));
+                            .find(button => button && !isOn(button.closest('aui-tag').getAttribute('disabled')) && button.getClientRects().length);
+                        const group = host.closest('aui-tag-group');
                         if (nearby) nearby.focus();
+                        else if (group) group.focus();   // the last of a group: the group itself
                     });
                 }
 
@@ -9309,6 +9315,63 @@ angular.module('aui')
                         if (!event.repeat) flip();
                     });
                 }
+            }
+        };
+    }])
+    /**
+     * aui-tag-group: tags in a row that wraps - active filters and the like. Its tags are the page's (ng-repeat inside
+     * it); the group never removes one, the page's data does.
+     *
+     *   max        tags shown; the rest behind "+N more", a button that shows them all (then "Show less")
+     *   on-clear   a "Clear all" link after them (aui-button), called with $event; a promise keeps it loading
+     *   size       its tags' size (a tag's own size wins) and its buttons'
+     *
+     * role="group" (name it with aria-label). When its last tag goes, or "Clear all" empties it, while the keyboard's
+     * focus is in it, the focus moves to the group itself. No watcher follows its tags: one observer of its children.
+     */
+    .directive('auiTagGroup', ['auiTexts', function (texts) {
+        return {
+            restrict: 'E',
+            transclude: true,
+            scope: {onClear: '&?', size: '@?'},
+            template:
+                '<div class="aui-tag-group__items" ng-transclude></div>' +
+                '<button type="button" class="aui-tag aui-tag-group__more" aria-expanded="false" hidden><span class="aui-tag__label"></span></button>' +
+                '<aui-button class="aui-tag-group__clear" variant="link" size="{{ size || \'xs\' }}" on-click="clear($event)" hidden>{{ ::clearText }}</aui-button>',
+            link: function (scope, element, attrs) {
+                const host = element[0];
+                const items = host.querySelector('.aui-tag-group__items');
+                const more = host.querySelector('.aui-tag-group__more');
+                const clear = host.querySelector('.aui-tag-group__clear');
+                let open = false;
+                scope.clearText = texts.tag.clear;
+                scope.clear = $event => scope.onClear({$event});
+                host.setAttribute('role', 'group');
+                host.tabIndex = -1;   // where the focus goes when the group empties
+
+                function update() {
+                    const list = Array.from(items.children);
+                    const max = parseInt(attrs.max, 10);
+                    const over = max >= 0 && list.length > max;
+                    if (!over) open = false;
+                    const focused = document.activeElement !== host && host.contains(document.activeElement) ? document.activeElement : null;
+                    list.forEach((item, i) => { item.toggleAttribute('data-aui-over', over && !open && i >= max); });
+                    more.hidden = !over;
+                    if (over) {
+                        more.firstChild.textContent = open ? texts.tag.less : texts.tag.more.replace('{n}', list.length - max);
+                        more.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    }
+                    clear.hidden = attrs.onClear === undefined || !list.length;
+                    // its focused part was hidden ("Clear all" emptied it): to the group
+                    if (focused && focused.closest('[hidden], [data-aui-over]')) host.focus();
+                }
+
+                more.addEventListener('click', () => { open = !open; update(); });
+                const watch = new MutationObserver(update);
+                watch.observe(items, {childList: true});
+                element.on('$destroy', () => watch.disconnect());
+                attrs.$observe('max', update);
+                update();
             }
         };
     }]);
