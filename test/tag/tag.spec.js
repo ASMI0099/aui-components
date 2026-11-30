@@ -43,8 +43,8 @@
     const tests = [];
     const T = (name, expect, fn) => tests.push({name, expect, fn});
 
-    T('TG1 the default: aui-select\'s tag (fill, text, border, 24px pill, 12px text), the label wrapped; the class on a page\'s span looks the same',
-        {select: true, height: 24, radius: '12px', font: '12px', label: 'Draft', classAlike: true},
+    T('TG1 the default: aui-select\'s tag colours (fill, text, border), 24px, aui-button\'s 4px corners, 12px text, the label wrapped and centred across (a wider tag too); the class on a page\'s span looks the same',
+        {select: true, height: 24, radius: '4px', font: '12px', label: 'Draft', centred: true, classAlike: true},
         async () => {
             const tag = host('t-plain');
             const st = host('t-select-tag');
@@ -55,17 +55,24 @@
                 radius: css(tag, 'border-top-left-radius'),
                 font: css(tag, 'font-size'),
                 label: tag.querySelector('.aui-tag__label').textContent,
+                centred: (() => {
+                    tag.style.width = '120px';
+                    const t = rect(tag);
+                    const l = rect(tag.querySelector('.aui-tag__label'));
+                    tag.style.width = '';
+                    return Math.abs((l.left - t.left) - (t.right - l.right)) < 1;
+                })(),
                 classAlike: same(tag, host('t-class'), ['background-color', 'color', 'border-top-color', 'height', 'font-size'])
             };
         });
 
-    T('TG2 sizes and shapes: sm 20px, lg 28px (13px text), rounded 6px corners',
-        {sm: 20, lg: 28, lgFont: '13px', rounded: '6px'},
+    T('TG2 sizes and shapes: sm 20px, lg 28px (13px text), shape="pill" round ends',
+        {sm: 20, lg: 28, lgFont: '13px', pill: '12px'},
         async () => ({
             sm: Math.round(rect(host('t-sm')).height),
             lg: Math.round(rect(host('t-lg')).height),
             lgFont: css(host('t-lg'), 'font-size'),
-            rounded: css(host('t-rounded'), 'border-top-left-radius')
+            pill: css(host('t-pill'), 'border-top-left-radius')
         }));
 
     T('TG3 no watchers: 100 repeated tags have as many as 100 spans with the class; a tag costs under 0.1 ms to compile',

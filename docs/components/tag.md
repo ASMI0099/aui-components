@@ -2,7 +2,8 @@
 
 A small label: a status, a category, a filter. Its look is CSS from its attributes, so a page can show thousands of
 tags at the cost of a span: the directive has no template, no scope and no watcher. The default looks like
-aui-select's tags (a neutral pill, 24px, 12px text); the intents take aui-button's colours, in every theme.
+aui-select's tags in colour (24px, 12px text) with aui-button's corners; the intents take aui-button's colours, in
+every theme. Its text is centred across and down, in any font.
 
 ```html
 <aui-tag intent="success">Paid</aui-tag>
@@ -17,7 +18,7 @@ aui-select's tags (a neutral pill, 24px, 12px text); the intents take aui-button
 | `intent` | `neutral` (default), `brand` (the accent), `success`, `warning`, `danger`: aui-button's tints, borders, texts and fills. |
 | `variant` | `soft` (default: a tint), `solid` (a fill), `outline` (a border), `dot` (a neutral tag with the intent's dot before its text: a status that does not rely on colour alone). |
 | `size` | `sm` (20px), `md` (24px, default), `lg` (28px, 13px text). |
-| `shape` | `rounded` (6px corners). Default: a pill. |
+| `shape` | `pill` (round ends). Default: aui-button's corners (4px; 3px small, 5px large). |
 | `icon` | A family icon by name (the names of aui-button's `icon`), or an icon font's classes (`icon="fa fa-tag"`), before the label. |
 | `color` | Any CSS colour (`#7c3aed`, `rgb(...)`, a variable's value written in): its tint, border and fill, and a text drawn toward the theme's text colour (dark on light pages, light on dark ones; 4.5:1 or more). On its fill the text is white or black, whichever reads (white in a browser without relative colours). A colour CSS cannot read is ignored: the intent's look stays. |
 | `max-width` | The label is cut past this width (a number: px; or any CSS length). |

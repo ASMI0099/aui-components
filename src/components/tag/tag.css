@@ -1,6 +1,6 @@
 /* aui-tag: a small label. Its look is CSS from its attributes, so <aui-tag> and a page's own element with the class
-   (<a class="aui-tag">, <button class="aui-tag">) look alike. The default is aui-select's tags: a neutral pill, 24px,
-   12px text. The intents take aui-button's colours (the same in every theme); a custom colour gives its tint, border
+   (<a class="aui-tag">, <button class="aui-tag">) look alike. The default: aui-select's tag colours, 24px, 12px text,
+   aui-button's corners (shape="pill": round ends). The intents take aui-button's colours (the same in every theme); a custom colour gives its tint, border
    and fill, and a text drawn toward the theme's text colour (dark on light pages, light on dark ones). */
 aui-tag,
 .aui-tag {
@@ -15,10 +15,12 @@ aui-tag,
     --aui-tag-height: 24px;
     --aui-tag-pad: 9px;
     --aui-tag-icon-size: 12px;
-    --aui-tag-radius: calc(var(--aui-tag-height) / 2);
+    --aui-tag-radius: 4px;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
+    /* centred across too: a tag a layout stretches (a grid's cell, a flex row) keeps its text in the middle */
+    justify-content: center;
     gap: 4px;
     max-width: 100%;
     height: var(--aui-tag-height);
@@ -53,11 +55,11 @@ aui-tag,
     white-space: nowrap !important;
 }
 
-/* Its letters in the middle of the tag, in any font. A font's line box is uneven (Windows' UI fonts: a tall ascent, a
-   short descent), so a centred line sat its letters low - a lowercase word 2px. Where supported, the label is
-   trimmed to the capitals and the baseline, and the middle between the capitals' middle and the lowercase letters'
-   is centred: either sits a quarter of their difference from the centre (about half a pixel). The padding keeps
-   room for accents and descenders (none is clipped). */
+/* Its letters in the middle of the tag, across (justify-content above) and down, in any font. A font's line box is
+   uneven (Windows' UI fonts: a tall ascent, a short descent). Where supported, the label is trimmed to the capitals
+   and the baseline, and the middle between the capitals' middle and the lowercase letters' is centred: "Draft",
+   "success" and "NEW" each within about a third of a pixel of the centre (checked against a guide line). The padding
+   keeps room for accents and descenders (none is clipped). */
 @supports (text-box: trim-both cap alphabetic) {
     .aui-tag__label {
         text-box: trim-both cap alphabetic !important;
@@ -65,14 +67,15 @@ aui-tag,
     }
 }
 
-:is(aui-tag, .aui-tag)[size="sm"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; }
+:is(aui-tag, .aui-tag)[size="sm"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; --aui-tag-radius: 3px; }
 :is(aui-tag, .aui-tag)[size="lg"] {
     --aui-tag-height: 28px;
     --aui-tag-pad: 11px;
     --aui-tag-icon-size: 14px;
+    --aui-tag-radius: 5px;
     font-size: calc(var(--aui-font-13) * 1px);
 }
-:is(aui-tag, .aui-tag)[shape="rounded"] { --aui-tag-radius: 6px; }
+:is(aui-tag, .aui-tag)[shape="pill"] { --aui-tag-radius: calc(var(--aui-tag-height) / 2); }
 
 /* the intents: aui-button's tints, borders, texts and fills (each text 4.5:1 on its tint) */
 :is(aui-tag, .aui-tag)[intent="brand"] {
