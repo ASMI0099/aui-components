@@ -7189,14 +7189,15 @@ aui-tag,
 }
 
 /* Its letters in the middle of the tag, across (justify-content above) and down, in any font. A font's line box is
-   uneven (Windows' UI fonts: a tall ascent, a short descent). Where supported, the label is trimmed to the capitals
-   and the baseline, and the middle between the capitals' middle and the lowercase letters' is centred: "Draft",
-   "success" and "NEW" each within about a third of a pixel of the centre (checked against a guide line). The padding
-   keeps room for accents and descenders (none is clipped). */
+   uneven (Windows' UI fonts: a tall ascent, a short descent), so where supported the label is trimmed to the capitals'
+   height and the baseline, and that box is centred with equal room above and below (as design tools centre text):
+   capitals, digits and tall letters ("Draft", "NEW", "brand") sit within half a screen pixel of the middle in Segoe UI,
+   YaHei UI and Arial, at 100% and 125% (measured on rendered pixels; half a pixel is the least when the letters' and
+   the tag's pixel rows differ by an odd count). The padding keeps room for accents and descenders (none is clipped). */
 @supports (text-box: trim-both cap alphabetic) {
     .aui-tag__label {
         text-box: trim-both cap alphabetic !important;
-        padding: 0.3em 0 calc(0.3em + (1cap - 1ex) / 2) !important;
+        padding: 0.3em 0 !important;
     }
 }
 

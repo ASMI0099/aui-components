@@ -3,7 +3,7 @@
 A small label: a status, a category, a filter. Its look is CSS from its attributes, so a page can show thousands of
 tags at the cost of a span: the directive has no template, no scope and no watcher. The default looks like
 aui-select's tags in colour (24px, 12px text) with aui-button's corners; the intents take aui-button's colours, in
-every theme. Its text is centred across and down, in any font.
+every theme. Its text is centred across, and its capitals' height down (as design tools centre text), in any font.
 
 ```html
 <aui-tag intent="success">Paid</aui-tag>

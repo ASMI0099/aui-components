@@ -43,8 +43,8 @@
     const tests = [];
     const T = (name, expect, fn) => tests.push({name, expect, fn});
 
-    T('TG1 the default: aui-select\'s tag colours (fill, text, border), 24px, aui-button\'s 4px corners, 12px text, the label wrapped and centred across (a wider tag too); the class on a page\'s span looks the same',
-        {select: true, height: 24, radius: '4px', font: '12px', label: 'Draft', centred: true, classAlike: true},
+    T('TG1 the default: aui-select\'s tag colours (fill, text, border), 24px, aui-button\'s 4px corners, 12px text, the label wrapped and centred across (a wider tag too) and down (its capitals\' box: equal room above and below, every size); the class on a page\'s span looks the same',
+        {select: true, height: 24, radius: '4px', font: '12px', label: 'Draft', centred: true, down: true, classAlike: true},
         async () => {
             const tag = host('t-plain');
             const st = host('t-select-tag');
@@ -62,6 +62,13 @@
                     tag.style.width = '';
                     return Math.abs((l.left - t.left) - (t.right - l.right)) < 1;
                 })(),
+                // where text-box is supported the label is the capitals' box plus equal padding: its middle is the tag's
+                down: !CSS.supports('text-box', 'trim-both cap alphabetic') || ['t-plain', 't-sm', 't-lg', 't-pill'].every(id => {
+                    const t = rect(host(id));
+                    const label = host(id).querySelector('.aui-tag__label');
+                    const l = rect(label);
+                    return css(label, 'padding-top') === css(label, 'padding-bottom') && Math.abs((l.top - t.top) - (t.bottom - l.bottom)) < 0.1;
+                }),
                 classAlike: same(tag, host('t-class'), ['background-color', 'color', 'border-top-color', 'height', 'font-size'])
             };
         });
