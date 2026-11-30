@@ -7186,6 +7186,18 @@ aui-tag,
     white-space: nowrap !important;
 }
 
+/* Its letters in the middle of the tag, in any font. A font's line box is uneven (Windows' UI fonts: a tall ascent, a
+   short descent), so a centred line sat its letters low - a lowercase word 2px. Where supported, the label is
+   trimmed to the capitals and the baseline, and the middle between the capitals' middle and the lowercase letters'
+   is centred: either sits a quarter of their difference from the centre (about half a pixel). The padding keeps
+   room for accents and descenders (none is clipped). */
+@supports (text-box: trim-both cap alphabetic) {
+    .aui-tag__label {
+        text-box: trim-both cap alphabetic !important;
+        padding: 0.3em 0 calc(0.3em + (1cap - 1ex) / 2) !important;
+    }
+}
+
 :is(aui-tag, .aui-tag)[size="sm"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; }
 :is(aui-tag, .aui-tag)[size="lg"] {
     --aui-tag-height: 28px;
