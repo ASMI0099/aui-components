@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>aui-* family: aui-tag</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 14px; margin: 16px; background: #ffffff; color: #222; }
+        h1 { font-size: 18px; margin: 0 0 12px; }
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+        .narrow { width: 120px; }
+        .tags { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+        /* a page's general span rules (padding, size, weight, colour) */
+        .hostile span { padding: 0 10px; font-size: 20px; font-weight: 700; color: red; line-height: 30px; }
+        .clickable-row { padding: 6px; background: #f1f5f9; cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.min.js"></script>
+    <script src="tag.fixture.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="../kit/aui-test-kit.js"></script>
+    <script src="tag.spec.js"></script>
+</head>
+<body ng-app="auiTest" ng-controller="TagCtrl">
+<h1>aui-tag</h1>
+
+<div class="row">
+    <aui-tag id="t-plain">Draft</aui-tag>
+    <span id="t-class" class="aui-tag">Draft</span>
+    <div class="aui-select__tag" id="t-select-tag"><span class="aui-select__tag-text">Draft</span></div>
+    <aui-tag id="t-sm" size="sm">Small</aui-tag>
+    <aui-tag id="t-lg" size="lg">Large</aui-tag>
+    <aui-tag id="t-rounded" shape="rounded">Rounded</aui-tag>
+</div>
+
+<div class="row" id="many-tags"><aui-tag ng-repeat="x in many track by $index" intent="success">Paid</aui-tag></div>
+<div class="row" id="many-spans"><span ng-repeat="x in many track by $index" class="aui-tag" intent="success">Paid</span></div>
+
+<div class="row">
+    <aui-tag id="t-follow" intent="{{ look.intent }}" icon="{{ look.icon }}" color="{{ look.color }}">Follows</aui-tag>
+    <aui-tag id="t-icon-class" icon="fa fa-tag">Icon font</aui-tag>
+    <aui-tag id="t-bad-color" color="not-a-colour">Bad colour</aui-tag>
+</div>
+
+<div class="row narrow"><aui-tag id="t-long">A category name far longer than its room</aui-tag></div>
+<div class="row"><aui-tag id="t-short">Short</aui-tag><aui-tag id="t-max" max-width="80">Shipping address: 12 Harbour Road</aui-tag></div>
+
+<div class="clickable-row" ng-click="rowClicks = rowClicks + 1">
+    <ul class="tags" id="removable">
+        <li ng-repeat="f in filters track by f"><aui-tag closable on-close="remove(f, $event)">{{ f }}</aui-tag></li>
+    </ul>
+</div>
+<div class="row">
+    <aui-tag id="t-later" closable intent="brand" on-close="removeLater()">Later</aui-tag>
+    <aui-tag id="t-closed-off" closable disabled on-close="onlyNote('closed a disabled tag')">Off</aui-tag>
+</div>
+
+<div class="row">
+    <aui-tag id="t-check-a" checkable ng-model="picked.a">Paid</aui-tag>
+    <aui-tag id="t-check-b" checkable ng-model="picked.b">Unpaid</aui-tag>
+    <aui-tag id="t-check-off" checkable ng-model="picked.b" ng-disabled="off">Refunded</aui-tag>
+</div>
+
+<div class="row">
+    <a id="t-link" class="aui-tag" intent="brand" href="#docs">Docs</a>
+    <button id="t-button" type="button" class="aui-tag" intent="brand" ng-click="onlyNote('button tag')">Filter</button>
+</div>
+
+<div class="row hostile"><aui-tag id="t-hostile">Hostile</aui-tag></div>
+
+<div class="row" id="contrast"></div>
+</body>
+</html>

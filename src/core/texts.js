@@ -17,7 +17,7 @@ angular.module('aui')
      * (aui-modal, AuiModal, AuiMessageBox, AuiMessage; aui-popover's Cancel and Confirm), icons (the names of the
      * icons, which name an icon shown alone), field (the message line under a field: {length}, {min}, {max},
      * {precision} are the field's limits), date (aui-date-picker: weekdays begin with Sunday, months with January;
-     * header is the day view's title, {month} (monthsLong) and {year}).
+     * header is the day view's title, {month} (monthsLong) and {year}), tag (aui-tag).
      */
     .provider('auiTexts', function () {
         const texts = {
@@ -79,6 +79,8 @@ angular.module('aui')
                 collapse: 'Collapse'},
             // aui-button: what copy-text says for a moment after a click (shown, and announced to screen readers)
             button: {copied: 'Copied', copyFailed: 'Copy failed'},
+            // aui-tag: the name of a closable tag's remove button ({label}: the tag's text, read from the tag)
+            tag: {remove: 'Remove {label}'},
             // aui-pagination: {total}, {size}, {page}, {pages}, {count}, {from}, {to} are filled in; range: total-text
             // "range"; pageOf: told to screen readers after a change; thousands: the separator of item counts ("60,000";
             // empty: none)

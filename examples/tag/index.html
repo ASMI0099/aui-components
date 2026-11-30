@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:,"/>
+    <title>aui-tag</title>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../assets/examples.css"/>
+    <style>
+        .tg-grid { display: grid; grid-template-columns: 70px repeat(5, max-content); gap: 10px 12px; align-items: center; max-width: 100%; overflow-x: auto; }
+        .tg-head { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--ex-label); }
+        .tg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .tg-row + .tg-row { margin-top: 12px; }
+        .tg-narrow { width: 220px; padding: 8px; border: 1px dashed var(--ex-line-strong); }
+        .tg-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+        .tg-log { max-height: 140px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ex-code-text);
+                  background: var(--ex-code-bg); border: 1px solid var(--ex-line); border-radius: 6px; padding: 6px 10px; }
+        .tg-table { height: 320px; overflow: auto; border: 1px solid var(--ex-line); border-radius: 6px; }
+        .tg-table table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        .tg-table td { padding: 6px 12px; border-bottom: 1px solid var(--ex-line); }
+    </style>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="../assets/examples.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="tag.js"></script>
+</head>
+<body class="ex" ng-app="auiExamples" ng-controller="TagCtrl as vm">
+<ex-page heading="aui-tag"
+         lead="A small label: a status, a category, a filter. Its look is CSS from its attributes, so a page can show thousands at the cost of a span.">
+    <section class="ex-example" id="ex-looks">
+        <h2>Intents and variants</h2>
+        <div class="tg-grid">
+            <span class="tg-head"></span>
+            <span class="tg-head" ng-repeat="intent in vm.intents">{{ intent }}</span>
+            <div style="display: contents;" ng-repeat="variant in vm.variants">
+                <span class="tg-head">{{ variant }}</span>
+                <aui-tag ng-repeat="intent in vm.intents" intent="{{ intent }}" variant="{{ variant }}">{{ intent === 'neutral' ? 'Draft' : intent }}</aui-tag>
+            </div>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-sizes">
+        <h2>Sizes, shapes, icons, colours</h2>
+        <div class="tg-row">
+            <aui-tag size="sm">Small</aui-tag>
+            <aui-tag>Medium</aui-tag>
+            <aui-tag size="lg">Large</aui-tag>
+            <aui-tag shape="rounded" intent="brand">Rounded</aui-tag>
+            <aui-tag icon="check" intent="success">Approved</aui-tag>
+            <aui-tag icon="info" intent="brand" variant="outline">Beta</aui-tag>
+        </div>
+        <div class="tg-row">
+            <aui-tag ng-repeat="color in vm.colors" color="{{ color }}">{{ color }}</aui-tag>
+        </div>
+        <div class="tg-row">
+            <aui-tag ng-repeat="color in vm.colors" color="{{ color }}" variant="solid">{{ color }}</aui-tag>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-long">
+        <h2>Long labels</h2>
+        <p class="ex-example__text">Cut with an ellipsis past their room or max-width; the whole text shows on hover.</p>
+        <div class="tg-row tg-narrow">
+            <aui-tag intent="brand">A category name far longer than its room</aui-tag>
+            <aui-tag max-width="120">Shipping address: 12 Harbour Road</aui-tag>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-remove">
+        <h2>Removable</h2>
+        <p class="ex-example__text">The tag never removes itself: the page's data does, and the focus moves to the next tag.</p>
+        <ul class="tg-list">
+            <li ng-repeat="filter in vm.filters track by filter.id">
+                <aui-tag closable on-close="vm.remove(filter)">{{ filter.name }}</aui-tag>
+            </li>
+        </ul>
+        <p class="ex-example__text">Removed on the server: busy until it answers; Archived is refused and stays.</p>
+        <div class="tg-row">
+            <aui-tag ng-repeat="label in vm.labels track by label" closable intent="brand" on-close="vm.removeLater(label)">{{ label }}</aui-tag>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-toggles">
+        <h2>Filter toggles</h2>
+        <div class="tg-row" role="group" aria-label="Payment status">
+            <aui-tag checkable ng-model="vm.picked.paid">Paid</aui-tag>
+            <aui-tag checkable ng-model="vm.picked.unpaid">Unpaid</aui-tag>
+            <aui-tag checkable ng-model="vm.picked.refunded">Refunded</aui-tag>
+            <aui-tag checkable ng-model="vm.picked.refunded" disabled>Disabled</aui-tag>
+        </div>
+        <p class="ex-example__text">Picked: {{ vm.pickedText() }}</p>
+    </section>
+
+    <section class="ex-example" id="ex-many">
+        <h2>10,000 rows</h2>
+        <p class="ex-example__text"><aui-button size="sm" variant="outline" on-click="vm.showOrders()">Show 10,000 orders</aui-button>
+            <span ng-if="vm.drawn">drawn in {{ vm.drawn }}</span></p>
+        <div class="tg-table" ng-if="vm.orders.length">
+            <table><tbody>
+                <tr ng-repeat="order in vm.orders track by order.no"><td>{{ ::order.no }}</td>
+                    <td><aui-tag intent="{{ ::order.status.intent }}" variant="dot">{{ ::order.status.text }}</aui-tag></td></tr>
+            </tbody></table>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-log">
+        <h2>Log</h2>
+        <div class="tg-log"><div ng-repeat="line in vm.lines track by $index">{{ line }}</div><div ng-if="!vm.lines.length">Nothing yet</div></div>
+    </section>
+</ex-page>
+</body>
+</html>

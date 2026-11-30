@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `aui-tag`: a small label - a status, a category, a filter. Its look is CSS from its attributes (`intent`, `variant`
+  soft / solid / outline / dot, `size`, `shape`), so thousands cost no watcher; the default is aui-select's tag, the
+  intents aui-button's colours, in every theme. `icon`, `color` (any CSS colour: tint, border, fill, and a readable
+  text drawn from it), `max-width` (the label cut with an ellipsis, its whole text a tooltip while cut), `closable`
+  with `on-close` (a promise: busy until it settles; the tag never removes itself, the page's data does, and the focus
+  moves to the next tag), `checkable` with `ng-model` (a toggle, aria-pressed), `disabled`. The class on a page's own
+  `<a>` or `<button>` gives the same look. Text: `auiTexts.tag.remove`.
 - Themes: `data-aui-theme="dark"` (charcoal: `#252525` panels and dialogs, `#1f1f1f` fields, light text, the family
   blue), `"black"` (the same on a pure black page, for OLED screens and night use), `"auto"` (dark while the system is)
   and `"light"` (light again inside a dark part), on `<html>` or a container; Bootstrap's `data-bs-theme="dark"` counts

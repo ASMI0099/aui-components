@@ -1,0 +1,155 @@
+/**
+ * aui-tag: a small label - a status, a category, a filter.
+ */
+angular.module('aui')
+    /**
+     * aui-tag: its look is CSS from its attributes (intent, variant, size, shape; written with {{ }} too: Angular's own
+     * interpolation updates the attribute, the CSS follows), so a page may show thousands at the cost of a span. The
+     * directive has no template, no scope and no watcher; it wraps the content in a label (cut with an ellipsis, its
+     * whole text as a tooltip while cut) and adds what an attribute asks for:
+     *
+     *   icon         a family icon by name (auiIcons) or an icon font's classes, before the label
+     *   color        any CSS colour: tint, border, text and fill drawn from it (a colour CSS cannot read is ignored)
+     *   max-width    the label cut past this width (a number: px)
+     *   closable     a remove button (named "Remove {label}", a 24px target); on-close="fn($event)" is called, and a
+     *                promise it returns shows the tag busy until it settles. The tag never removes itself: the page's
+     *                data does (ng-if, ng-repeat), and the focus then moves to the next tag (else the previous one)
+     *   checkable    with ng-model (true / false): a toggle (role button, aria-pressed); a click, Enter or Space flips it
+     *   disabled     (or ng-disabled): no remove, no toggle
+     *
+     * A tag that links or acts is the page's own element with the tag's class: <a class="aui-tag" href>,
+     * <button type="button" class="aui-tag" ng-click>.
+     */
+    .directive('auiTag', ['$parse', '$q', 'auiControlKit', 'auiIcons', 'auiTexts', function ($parse, $q, kit, icons, texts) {
+        let uid = 0;
+        let tipsOn = false;
+
+        // one listener for every tag: a cut label shows its whole text as a tooltip, a whole one none
+        function showWholeLabel(event) {
+            const label = event.target && event.target.closest ? event.target.closest('.aui-tag__label') : null;
+            if (!label) return;
+            const text = kit.isCutOff(label) ? label.textContent.trim() : '';
+            if (text) label.setAttribute('title', text);
+            else label.removeAttribute('title');
+        }
+
+        const isOn = value => value !== undefined && value !== null && value !== false && value !== 'false';
+
+        return {
+            restrict: 'E',
+            require: '?ngModel',
+            link: function (scope, element, attrs, ngModel) {
+                const host = element[0];
+                if (!tipsOn) {
+                    tipsOn = true;
+                    document.addEventListener('pointerover', showWholeLabel, {passive: true});
+                }
+
+                const label = document.createElement('span');
+                label.className = 'aui-tag__label';
+                while (host.firstChild) label.appendChild(host.firstChild);
+                host.appendChild(label);
+
+                const disabled = () => isOn(attrs.disabled);
+                if (attrs.icon !== undefined) followIcon();
+                if (attrs.color !== undefined) followColor();
+                if (attrs.maxWidth !== undefined) {
+                    attrs.$observe('maxWidth', value => {
+                        host.style.maxWidth = /^\d+(\.\d+)?$/.test(value || '') ? value + 'px' : (value || '');
+                    });
+                }
+                if (isOn(attrs.checkable) && ngModel) makeToggle();
+                else if (isOn(attrs.closable)) addRemove();
+
+                function followIcon() {
+                    let drawn = null;
+                    attrs.$observe('icon', name => {
+                        const word = (name || '').trim();
+                        let next = null;
+                        if (icons.has(word)) {
+                            next = icons.draw(word, 'aui-tag__icon');
+                        } else if (word) {
+                            next = document.createElement('i');
+                            next.className = 'aui-tag__icon ' + word;
+                            next.setAttribute('aria-hidden', 'true');
+                        }
+                        if (drawn) drawn.remove();
+                        drawn = next;
+                        if (next) host.insertBefore(next, label);
+                    });
+                }
+
+                function followColor() {
+                    attrs.$observe('color', value => {
+                        const color = (value || '').trim();
+                        const usable = color !== '' && window.CSS && CSS.supports('color', color);
+                        if (usable) host.style.setProperty('--aui-tag-custom', color);
+                        else host.style.removeProperty('--aui-tag-custom');
+                        host.toggleAttribute('data-color', !!usable);
+                    });
+                }
+
+                function addRemove() {
+                    const onClose = attrs.onClose ? $parse(attrs.onClose) : null;
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'aui-tag__remove';
+                    label.id = 'aui-tag-' + (uid += 1);
+                    remove.id = label.id + '-remove';
+                    // its name: "Remove {label}" in the language's order, the label read from the tag itself
+                    const [before, after] = texts.tag.remove.split('{label}');
+                    const word = document.createElement('span');
+                    word.className = 'aui-tag__remove-word';
+                    word.textContent = (before + (after || '')).trim();
+                    remove.appendChild(word);
+                    remove.appendChild(icons.draw('close', 'aui-tag__remove-icon'));
+                    remove.setAttribute('aria-labelledby', before.trim() ? remove.id + ' ' + label.id : label.id + ' ' + remove.id);
+                    host.appendChild(remove);
+
+                    remove.addEventListener('click', event => {
+                        event.stopPropagation();   // a row or a card behind the tag does not take the click
+                        if (disabled() || host.getAttribute('aria-busy') === 'true' || !onClose) return;
+                        let result;
+                        scope.$apply(() => { result = onClose(scope, {$event: event}); });
+                        if (!result || typeof result.then !== 'function') return;
+                        host.setAttribute('aria-busy', 'true');
+                        $q.when(result).finally(() => host.removeAttribute('aria-busy'));
+                    });
+
+                    // removed while the focus was in it (the page's data let it go): to the next tag, else the previous
+                    element.on('$destroy', () => {
+                        if (!host.contains(document.activeElement)) return;
+                        const tags = Array.from((host.closest('ul, ol, [role="list"]') || host.parentNode).querySelectorAll('aui-tag'));
+                        const at = tags.indexOf(host);
+                        const nearby = tags.slice(at + 1).concat(tags.slice(0, at).reverse())
+                            .map(tag => tag.querySelector('.aui-tag__remove'))
+                            .find(button => button && !isOn(button.closest('aui-tag').getAttribute('disabled')));
+                        if (nearby) nearby.focus();
+                    });
+                }
+
+                function makeToggle() {
+                    host.setAttribute('role', 'button');
+                    const flip = () => {
+                        if (disabled()) return;
+                        scope.$apply(() => ngModel.$setViewValue(!ngModel.$viewValue));
+                        ngModel.$render();
+                    };
+                    ngModel.$render = () => host.setAttribute('aria-pressed', ngModel.$viewValue ? 'true' : 'false');
+                    // (an observer is not called for an attribute the tag does not have: the first state set here)
+                    const syncDisabled = () => {
+                        host.tabIndex = disabled() ? -1 : 0;
+                        host.setAttribute('aria-disabled', disabled() ? 'true' : 'false');
+                    };
+                    syncDisabled();
+                    attrs.$observe('disabled', syncDisabled);
+                    host.addEventListener('click', flip);
+                    host.addEventListener('keydown', event => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        event.preventDefault();   // Space would scroll the page
+                        if (!event.repeat) flip();
+                    });
+                }
+            }
+        };
+    }]);

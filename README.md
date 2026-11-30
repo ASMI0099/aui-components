@@ -26,6 +26,7 @@ modal and messages. Built for large data, keyboard use and pages with CSS of the
 | [`aui-checkbox`, `aui-checkbox-group`](docs/components/checkbox.md) | Checkboxes, with select-all and limits for groups |
 | [`aui-pagination`](docs/components/pagination.md) | The pages of a list: total, page size, pager, a page to go to |
 | [`aui-button`](docs/components/button.md) | Buttons in seven variants and five intents, with icons and a loading state |
+| [`aui-tag`](docs/components/tag.md) | Small labels: statuses, categories, removable filters, toggles; thousands at the cost of a span |
 | [`aui-popover`](docs/components/popover.md) | A card next to a trigger: a note, a confirmation, a small form |
 | [`aui-modal`, `AuiModal`](docs/components/modal.md) | Dialogs in templates and from code |
 | [`AuiMessage`, `AuiMessageBox`](docs/components/message.md) | Notices that go away by themselves; alert and confirm boxes |

@@ -1,0 +1,41 @@
+// aui-tag examples: intents and variants, sizes and shapes, icons and custom colours, long labels, removable tags
+// (one that waits for the server), filter toggles, a table of 10,000 rows with a tag each.
+(function () {
+    'use strict';
+    window.angular.module('auiExamples').controller('TagCtrl', ['$q', '$timeout', function ($q, $timeout) {
+        const vm = this;
+        vm.intents = ['neutral', 'brand', 'success', 'warning', 'danger'];
+        vm.variants = ['soft', 'solid', 'outline', 'dot'];
+        vm.colors = ['#7c3aed', '#0891b2', '#db2777', '#65a30d', '#facc15', '#334155'];
+        vm.lines = [];
+        vm.note = line => vm.lines.unshift(new Date().toTimeString().slice(0, 8) + '  ' + line);
+
+        vm.filters = [{id: 1, name: 'In stock'}, {id: 2, name: 'On sale'}, {id: 3, name: 'New'}, {id: 4, name: 'Free shipping'}];
+        vm.remove = filter => {
+            vm.filters = vm.filters.filter(f => f !== filter);
+            vm.note('removed ' + filter.name);
+        };
+        // the server takes a moment; Archived is refused
+        vm.labels = ['Urgent', 'Wholesale', 'Archived', 'Gift'];
+        vm.removeLater = label => $timeout(() => {
+            if (label === 'Archived') {
+                vm.note('the server refused to remove ' + label);
+                return $q.reject();
+            }
+            vm.labels = vm.labels.filter(l => l !== label);
+            vm.note('removed ' + label + ' on the server');
+        }, 900);
+
+        vm.picked = {paid: true, unpaid: false, refunded: false};
+        vm.pickedText = () => Object.keys(vm.picked).filter(k => vm.picked[k]).join(', ') || 'none';
+
+        const STATUSES = [{text: 'Paid', intent: 'success'}, {text: 'Pending', intent: 'warning'}, {text: 'Refunded', intent: 'neutral'},
+            {text: 'Failed', intent: 'danger'}, {text: 'Shipped', intent: 'brand'}];
+        vm.orders = [];
+        vm.showOrders = () => {
+            const started = performance.now();
+            vm.orders = Array.from({length: 10000}, (_, i) => ({no: 100001 + i, status: STATUSES[i % STATUSES.length]}));
+            $timeout(() => { vm.drawn = Math.round(performance.now() - started) + ' ms'; });
+        };
+    }]);
+})();

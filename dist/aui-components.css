@@ -7130,6 +7130,308 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
     }
 }
 
+/* ---- src/components/tag/tag.css ---- */
+/* aui-tag: a small label. Its look is CSS from its attributes, so <aui-tag> and a page's own element with the class
+   (<a class="aui-tag">, <button class="aui-tag">) look alike. The default is aui-select's tags: a neutral pill, 24px,
+   12px text. The intents take aui-button's colours (the same in every theme); a custom colour gives its tint, border
+   and fill, and a text drawn toward the theme's text colour (dark on light pages, light on dark ones). */
+aui-tag,
+.aui-tag {
+    --aui-tag-fg: var(--aui-tag-color, #4b5563);
+    --aui-tag-soft: var(--aui-tag-background, rgba(15, 23, 42, 0.05));
+    --aui-tag-soft-hover: var(--aui-tag-background-hover, rgba(15, 23, 42, 0.08));
+    --aui-tag-line: var(--aui-tag-border-color, rgba(15, 23, 42, 0.08));
+    --aui-tag-edge: var(--aui-control-border-color);
+    --aui-tag-solid: var(--aui-neutral-solid, #4b5563);
+    --aui-tag-on-solid: var(--aui-solid-text, #ffffff);
+    --aui-tag-dot: var(--aui-control-muted-color);
+    --aui-tag-height: 24px;
+    --aui-tag-pad: 9px;
+    --aui-tag-icon-size: 12px;
+    --aui-tag-radius: calc(var(--aui-tag-height) / 2);
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    height: var(--aui-tag-height);
+    margin: 0;
+    padding: 0 var(--aui-tag-pad);
+    border: 1px solid var(--aui-tag-line);
+    border-radius: var(--aui-tag-radius);
+    background: var(--aui-tag-soft);
+    color: var(--aui-tag-fg);
+    font-family: inherit;
+    font-size: calc(var(--aui-font-12) * 1px);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    vertical-align: middle;
+    overflow: hidden;
+}
+
+/* the label: cut with an ellipsis past the tag's room; a page's span rules do not reach it */
+.aui-tag__label {
+    display: block !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    color: inherit !important;
+    font: inherit !important;
+    line-height: normal !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+:is(aui-tag, .aui-tag)[size="sm"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; }
+:is(aui-tag, .aui-tag)[size="lg"] {
+    --aui-tag-height: 28px;
+    --aui-tag-pad: 11px;
+    --aui-tag-icon-size: 14px;
+    font-size: calc(var(--aui-font-13) * 1px);
+}
+:is(aui-tag, .aui-tag)[shape="rounded"] { --aui-tag-radius: 6px; }
+
+/* the intents: aui-button's tints, borders, texts and fills (each text 4.5:1 on its tint) */
+:is(aui-tag, .aui-tag)[intent="brand"] {
+    --aui-tag-fg: var(--aui-control-accent-text);
+    --aui-tag-soft: var(--aui-control-accent-a08);
+    --aui-tag-soft-hover: var(--aui-control-accent-a15);
+    --aui-tag-line: var(--aui-control-accent-soft);
+    --aui-tag-edge: var(--aui-control-accent-soft);
+    --aui-tag-solid: var(--aui-brand-solid, var(--aui-control-accent-color));
+    --aui-tag-dot: var(--aui-tag-solid);
+}
+:is(aui-tag, .aui-tag)[intent="success"] {
+    --aui-tag-fg: var(--aui-success-text, #146c43);
+    --aui-tag-soft: var(--aui-success-soft, #dcf3e5);
+    --aui-tag-soft-hover: var(--aui-success-soft-hover, #c6ead4);
+    --aui-tag-line: var(--aui-success-border, #a3cfbb);
+    --aui-tag-edge: var(--aui-success-border, #a3cfbb);
+    --aui-tag-solid: var(--aui-success-solid, #198754);
+    --aui-tag-dot: var(--aui-tag-solid);
+}
+:is(aui-tag, .aui-tag)[intent="warning"] {
+    --aui-tag-fg: var(--aui-warning-text, #a34a08);
+    --aui-tag-soft: var(--aui-warning-soft, #fef3c7);
+    --aui-tag-soft-hover: var(--aui-warning-soft-hover, #fde68a);
+    --aui-tag-line: var(--aui-warning-border, #fcd34d);
+    --aui-tag-edge: var(--aui-warning-border, #fcd34d);
+    --aui-tag-solid: var(--aui-warning-solid, #f59e0b);
+    --aui-tag-on-solid: var(--aui-warning-solid-text, #11151a);
+    --aui-tag-dot: var(--aui-tag-solid);
+}
+:is(aui-tag, .aui-tag)[intent="danger"] {
+    --aui-tag-fg: var(--aui-danger-text, #b02a37);
+    --aui-tag-soft: var(--aui-danger-soft, #fde7e9);
+    --aui-tag-soft-hover: var(--aui-danger-soft-hover, #f9d0d4);
+    --aui-tag-line: var(--aui-danger-border, #f1aeb5);
+    --aui-tag-edge: var(--aui-danger-border, #f1aeb5);
+    --aui-tag-solid: var(--aui-danger-solid, var(--aui-control-invalid-color));
+    --aui-tag-dot: var(--aui-tag-solid);
+}
+
+/* a custom colour (set by the directive as --aui-tag-custom, with data-color) */
+:is(aui-tag, .aui-tag)[data-color] {
+    --aui-tag-fg: color-mix(in oklab, var(--aui-tag-custom) 40%, var(--aui-control-value-color));
+    --aui-tag-soft: color-mix(in srgb, var(--aui-tag-custom) 12%, transparent);
+    --aui-tag-soft-hover: color-mix(in srgb, var(--aui-tag-custom) 20%, transparent);
+    /* its lines mixed with the neutral tag's border: seen on a page of its own colour too (a dark colour on a dark page) */
+    --aui-tag-line: color-mix(in oklab, var(--aui-tag-custom) 35%, var(--aui-tag-border-color, rgba(15, 23, 42, 0.08)));
+    --aui-tag-edge: color-mix(in oklab, var(--aui-tag-custom) 55%, var(--aui-control-border-color));
+    --aui-tag-solid: var(--aui-tag-custom);
+    --aui-tag-dot: var(--aui-tag-custom);
+}
+/* on its fill, white below the lightness where white text keeps 4.5:1, else black (white without this CSS) */
+@supports (color: oklch(from red l c h)) {
+    :is(aui-tag, .aui-tag)[data-color] {
+        --aui-tag-on-solid: oklch(from var(--aui-tag-custom) clamp(0, (0.57 - l) * 1000, 1) 0 0);
+    }
+}
+
+/* the variants: soft (the default), solid, outline, dot (a neutral tag with the intent's dot: a status that does not
+   rely on colour alone, its text says it) */
+:is(aui-tag, .aui-tag)[variant="solid"] {
+    border-color: transparent;
+    background: var(--aui-tag-solid);
+    color: var(--aui-tag-on-solid);
+}
+:is(aui-tag, .aui-tag)[variant="outline"] {
+    border-color: var(--aui-tag-edge);
+    background: transparent;
+}
+:is(aui-tag, .aui-tag)[variant="dot"] {
+    border-color: var(--aui-tag-border-color, rgba(15, 23, 42, 0.08));
+    background: var(--aui-tag-background, rgba(15, 23, 42, 0.05));
+    color: var(--aui-tag-color, #4b5563);
+}
+:is(aui-tag, .aui-tag)[variant="dot"]::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--aui-tag-dot);
+}
+
+.aui-tag__icon {
+    flex: none;
+    width: var(--aui-tag-icon-size);
+    height: var(--aui-tag-icon-size);
+    font-size: var(--aui-tag-icon-size);
+    line-height: 1;
+}
+svg.aui-tag__icon,
+.aui-tag__remove-icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* a tag that links or acts (the page's own a / button), a toggle: its tint deepens on hover at once (a colour fade
+   repainted the page on every frame) */
+a.aui-tag,
+button.aui-tag,
+aui-tag[role="button"] {
+    cursor: pointer;
+}
+a.aui-tag:hover,
+button.aui-tag:hover:not(:disabled),
+aui-tag[role="button"]:hover:not([aria-disabled="true"]) {
+    background: var(--aui-tag-soft-hover);
+}
+:is(a.aui-tag, button.aui-tag)[variant="solid"]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--aui-tag-solid) 88%, #000000);
+}
+
+/* a toggle (checkable): off, an outline in the tag's colours; on, its tint and border (brand unless an intent or a
+   colour is given). Only colours change: its width stays. */
+aui-tag[role="button"] {
+    border-color: var(--aui-tag-edge);
+    background: transparent;
+}
+aui-tag[role="button"]:not([intent]):not([data-color]) {
+    --aui-tag-fg: var(--aui-control-value-color);
+    --aui-tag-soft: var(--aui-control-accent-a08);
+    --aui-tag-soft-hover: var(--aui-control-accent-a15);
+    --aui-tag-edge: var(--aui-control-border-color);
+}
+aui-tag[role="button"][aria-pressed="true"] {
+    border-color: var(--aui-tag-solid);
+    background: var(--aui-tag-soft);
+}
+aui-tag[role="button"][aria-pressed="true"]:not([intent]):not([data-color]) {
+    --aui-tag-solid: var(--aui-control-accent-color);
+    color: var(--aui-control-accent-text);
+}
+
+/* the keyboard's focus: aui-button's ring (2px in the accent around a 2px gap) */
+aui-tag[role="button"]:focus-visible,
+a.aui-tag:focus-visible,
+button.aui-tag:focus-visible,
+.aui-tag__remove:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--aui-control-background-color), 0 0 0 4px var(--aui-control-accent-color);
+}
+/* the ring of the remove button is drawn by the tag (its own would be cut by the tag's edge) */
+:is(aui-tag, .aui-tag):has(.aui-tag__remove:focus-visible) {
+    box-shadow: 0 0 0 2px var(--aui-control-background-color), 0 0 0 4px var(--aui-control-accent-color);
+}
+
+aui-tag[disabled],
+aui-tag[aria-disabled="true"],
+button.aui-tag:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* the remove button: a 14px circle at the tag's end, its target 24px (an invisible frame around it) */
+.aui-tag__remove {
+    position: relative !important;
+    flex: none !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 calc(5px - var(--aui-tag-pad)) 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: none !important;
+    color: inherit !important;
+    opacity: 0.7;
+    cursor: pointer;
+    overflow: visible !important;
+}
+.aui-tag__remove::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+}
+.aui-tag__remove:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 14%, transparent) !important;
+}
+aui-tag[disabled] .aui-tag__remove {
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.aui-tag__remove-icon {
+    width: 10px;
+    height: 10px;
+    stroke-width: 2.4;
+}
+.aui-tag__remove-word {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+}
+
+/* busy (on-close's promise): a spinner in the remove button's place; the tag keeps its width */
+aui-tag[aria-busy="true"] .aui-tag__remove {
+    cursor: progress;
+}
+aui-tag[aria-busy="true"] .aui-tag__remove-icon {
+    visibility: hidden;
+}
+aui-tag[aria-busy="true"] .aui-tag__remove::before {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: aui-button-spin 0.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    aui-tag[aria-busy="true"] .aui-tag__remove::before {
+        animation-duration: 1.8s;
+    }
+}
+
+@media (forced-colors: active) {
+    aui-tag,
+    .aui-tag {
+        border-color: CanvasText;
+    }
+    aui-tag[role="button"]:focus-visible,
+    a.aui-tag:focus-visible,
+    button.aui-tag:focus-visible,
+    :is(aui-tag, .aui-tag):has(.aui-tag__remove:focus-visible) {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}
+
 /* ---- src/styles/theme.css ---- */
 /*
  * The themes. A page chooses one with data-aui-theme on <html> (the whole page: the notices and the message boxes are
