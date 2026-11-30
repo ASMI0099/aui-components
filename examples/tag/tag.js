@@ -1,4 +1,4 @@
-// aui-tag examples: intents and variants, sizes and shapes, icons and custom colours, long labels, removable tags
+// aui-tag examples: intents and variants, every size beside aui-button's, shapes, icons and custom colours, long labels, removable tags
 // (one that waits for the server), filter toggles, a table of 10,000 rows with a tag each.
 (function () {
     'use strict';
@@ -6,6 +6,11 @@
         const vm = this;
         vm.intents = ['neutral', 'brand', 'success', 'warning', 'danger'];
         vm.variants = ['soft', 'solid', 'outline', 'dot'];
+        // every size, with the button of the same size (2xs has none: the buttons start at xs)
+        vm.sizes = [
+            {name: '2xs', px: 20}, {name: 'xs', px: 26, note: 'default', button: true}, {name: 'sm', px: 30, button: true},
+            {name: 'md', px: 34, button: true}, {name: 'lg', px: 40, button: true}, {name: 'xl', px: 48, button: true}
+        ];
         vm.colors = ['#7c3aed', '#0891b2', '#db2777', '#65a30d', '#facc15', '#334155'];
         vm.lines = [];
         vm.note = line => vm.lines.unshift(new Date().toTimeString().slice(0, 8) + '  ' + line);

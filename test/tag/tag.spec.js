@@ -43,8 +43,8 @@
     const tests = [];
     const T = (name, expect, fn) => tests.push({name, expect, fn});
 
-    T('TG1 the default: aui-select\'s tag colours (fill, text, border), 24px, aui-button\'s 4px corners, 12px text, the label wrapped and centred across (a wider tag too) and down (its capitals\' box: equal room above and below, every size); the class on a page\'s span looks the same',
-        {select: true, height: 24, radius: '4px', font: '12px', label: 'Draft', centred: true, down: true, classAlike: true},
+    T('TG1 the default: aui-select\'s tag colours (fill, text, border), aui-button\'s xs size (26px, 2px corners, 12px text), the label wrapped and centred across (a wider tag too) and down (its capitals\' box: equal room above and below, every size); the class on a page\'s span looks the same',
+        {select: true, height: 26, radius: '2px', font: '12px', label: 'Draft', centred: true, down: true, classAlike: true},
         async () => {
             const tag = host('t-plain');
             const st = host('t-select-tag');
@@ -63,7 +63,7 @@
                     return Math.abs((l.left - t.left) - (t.right - l.right)) < 1;
                 })(),
                 // where text-box is supported the label is the capitals' box plus equal padding: its middle is the tag's
-                down: !CSS.supports('text-box', 'trim-both cap alphabetic') || ['t-plain', 't-sm', 't-lg', 't-pill'].every(id => {
+                down: !CSS.supports('text-box', 'trim-both cap alphabetic') || ['t-plain', 't-2xs', 't-sm', 't-md', 't-lg', 't-xl', 't-pill'].every(id => {
                     const t = rect(host(id));
                     const label = host(id).querySelector('.aui-tag__label');
                     const l = rect(label);
@@ -73,14 +73,20 @@
             };
         });
 
-    T('TG2 sizes and shapes: sm 20px, lg 28px (13px text), shape="pill" round ends',
-        {sm: 20, lg: 28, lgFont: '13px', pill: '12px'},
-        async () => ({
-            sm: Math.round(rect(host('t-sm')).height),
-            lg: Math.round(rect(host('t-lg')).height),
-            lgFont: css(host('t-lg'), 'font-size'),
-            pill: css(host('t-pill'), 'border-top-left-radius')
-        }));
+    T('TG2 sizes: 2xs 20px; xs (the default), sm, md, lg, xl as high as aui-button of the size, with its text size and corners; shape="pill" round ends',
+        {tiny: 20, sameAsButtons: ['xs 26 12px 2px', 'sm 30 13px 3px', 'md 34 14px 4px', 'lg 40 15px 5px', 'xl 48 16px 6px'], pill: '13px'},
+        async () => {
+            const box = id => host(id).querySelector('.aui-button') || host(id);
+            const look = el => Math.round(rect(el).height) + ' ' + css(el, 'font-size') + ' ' + css(el, 'border-top-left-radius');
+            return {
+                tiny: Math.round(rect(host('t-2xs')).height),
+                sameAsButtons: ['xs', 'sm', 'md', 'lg', 'xl'].map(size => {
+                    const tag = host(size === 'xs' ? 't-plain' : 't-' + size), button = box('b-' + size);
+                    return look(tag) === look(button) ? size + ' ' + look(tag) : size + ' differs: tag ' + look(tag) + ', button ' + look(button);
+                }),
+                pill: css(host('t-pill'), 'border-top-left-radius')
+            };
+        });
 
     T('TG3 no watchers: 100 repeated tags have as many as 100 spans with the class; a tag costs under 0.1 ms to compile',
         {sameWatchers: true, fast: true},
@@ -109,12 +115,19 @@
             const box = host('contrast');
             const intents = ['neutral', 'brand', 'success', 'warning', 'danger'];
             const variants = ['soft', 'solid', 'outline', 'dot'];
-            const colours = ['#7c3aed', '#0891b2', '#db2777', '#65a30d', '#facc15', '#334155', '#ff4d4f', '#a3e635'];
+            // and colours near the white / black turn (#777777 and its neighbours)
+            const colours = ['#7c3aed', '#0891b2', '#db2777', '#65a30d', '#facc15', '#334155', '#ff4d4f', '#a3e635',
+                '#737373', '#767676', '#777777', '#787878', '#7a7a7a', '#3b82f6', '#e05d44'];
             let html = '';
             intents.forEach(i => variants.forEach(v => { html += `<aui-tag intent="${i}" variant="${v}">${i} ${v}</aui-tag>`; }));
             colours.forEach(c => ['soft', 'solid'].forEach(v => { html += `<aui-tag color="${c}" variant="${v}">${c} ${v}</aui-tag>`; }));
+            // toggles of every intent and variant, on and off (a variant does not change a toggle's look)
+            intents.forEach(i => variants.forEach(v => [true, false].forEach(on => {
+                html += `<aui-tag checkable ng-model="toggles['${i}${v}${on}']" ng-init="toggles['${i}${v}${on}'] = ${on}" intent="${i}" variant="${v}">toggle ${i} ${v} ${on ? 'on' : 'off'}</aui-tag>`;
+            })));
             box.innerHTML = html;
             const s = scope().$new();
+            s.toggles = {};
             $compile(box)(s);
             s.$digest();
             const failing = [];
@@ -152,7 +165,7 @@
         });
 
     T('TG6 a long label is cut with an ellipsis, its whole text a tooltip while cut (none on a whole one); max-width in px',
-        {withinRoom: true, cut: true, tip: 'A category name far longer than its room', shortTip: null, maxWidth: '80px'},
+        {withinRoom: true, cut: true, tip: 'A category name far longer than its room', shortTip: null, maxWidth: 80, narrowRoom: true},
         async () => {
             const long = host('t-long');
             const label = long.querySelector('.aui-tag__label');
@@ -164,7 +177,9 @@
                 cut: label.scrollWidth > label.clientWidth,
                 tip: label.getAttribute('title'),
                 shortTip: shortLabel.getAttribute('title'),
-                maxWidth: host('t-max').style.maxWidth
+                maxWidth: Math.round(rect(host('t-max')).width),
+                // max-width="200" in a 100px box: within the box still
+                narrowRoom: rect(host('t-max-narrow')).width <= 100.5
             };
         });
 
@@ -202,13 +217,20 @@
             return {busy, calls: scope().log.filter(l => l === 'close later').length, sameWidth, after: tag.getAttribute('aria-busy'), stays: document.body.contains(tag)};
         });
 
-    T('TG9 a disabled closable tag: its remove button does nothing',
-        {log: []},
+    T('TG9 a disabled closable tag: its remove button is disabled (out of the tab order) and does nothing; a 2xs tag\'s remove target is still 24px (past the tag\'s edge)',
+        {disabled: true, log: [], target: [true, true, true, true]},
         async () => {
             scope().log.length = 0;
-            click(removeOf(host('t-closed-off')));
+            const off = removeOf(host('t-closed-off'));
+            click(off);
             await sleep(20);
-            return {log: scope().log.slice()};
+            const r = rect(removeOf(host('t-close-2xs')));
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const hits = [[0, -11.5], [0, 11.5], [-11.5, 0], [11.5, 0]].map(([dx, dy]) => {
+                const el = document.elementFromPoint(cx + dx, cy + dy);
+                return !!el && el.closest('.aui-tag__remove') === removeOf(host('t-close-2xs'));
+            });
+            return {disabled: off.disabled, log: scope().log.slice(), target: hits};
         });
 
     T('TG10 checkable: a toggle button (aria-pressed) in the tab order; click, Enter and Space flip the model; the page\'s change shows; the width stays; ng-disabled: out of the tab order, nothing',
@@ -257,6 +279,22 @@
             const tag = host('t-hostile');
             const label = tag.querySelector('.aui-tag__label');
             return {padding: css(label, 'padding-left'), size: css(label, 'font-size'), weight: css(label, 'font-weight'), sameColor: css(label, 'color') === css(tag, 'color')};
+        });
+
+    T('TG13 the label is marked by what its letters reach: capitals / digits / tall letters none, short letters only "short", a tail (g, p, y) "tail" (its padding below 0.5em); a {{ }} label by its written text, and again when it changes',
+        {cap: '', short: 'short', tail: 'tail 6px', shortTail: 'short tail', follow: ['short', '']},
+        async () => {
+            const marks = id => {
+                const label = host(id).querySelector('.aui-tag__label');
+                return ['short', 'tail'].filter(m => label.classList.contains('aui-tag__label--' + m)).join(' ');
+            };
+            const follow = [marks('t-w-follow')];
+            const scope = angular.element(host('t-w-follow')).scope();
+            scope.$apply(() => { scope.word = 'Draft'; });
+            await new Promise(resolve => setTimeout(resolve, 0));
+            follow.push(marks('t-w-follow'));
+            const tailPad = CSS.supports('text-box', 'trim-both cap alphabetic') ? css(host('t-w-tail').querySelector('.aui-tag__label'), 'padding-bottom') : '6px';
+            return {cap: marks('t-w-cap'), short: marks('t-w-short'), tail: marks('t-w-tail') + ' ' + tailPad, shortTail: marks('t-w-short-tail'), follow};
         });
 
     T('TG0 no Angular errors on the page',

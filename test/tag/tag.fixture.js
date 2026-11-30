@@ -31,4 +31,5 @@ angular.module('auiTest', ['aui'])
         $scope.picked = {a: true, b: false};
         $scope.off = true;
         $scope.rowClicks = 0;
+        $scope.word = 'news';
     }]);

@@ -9,8 +9,10 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `aui-tag`: a small label - a status, a category, a filter. Its look is CSS from its attributes (`intent`, `variant`
-  soft / solid / outline / dot, `size`, `shape` pill), so thousands cost no watcher; the default has aui-select's tag
-  colours and aui-button's corners, the intents aui-button's colours, in every theme; its text centred in any font. `icon`, `color` (any CSS colour: tint, border, fill, and a readable
+  soft / solid / outline / dot, `size` 2xs / xs / sm / md / lg / xl, `shape` pill), so thousands cost no watcher; the
+  default has aui-select's tag colours and aui-button's xs size, every size is aui-button's (as high as the button of
+  the size), the intents aui-button's colours, in every theme; its text centred in any font, down by what its letters
+  reach. `icon`, `color` (any CSS colour: tint, border, fill, and a readable
   text drawn from it), `max-width` (the label cut with an ellipsis, its whole text a tooltip while cut), `closable`
   with `on-close` (a promise: busy until it settles; the tag never removes itself, the page's data does, and the focus
   moves to the next tag), `checkable` with `ng-model` (a toggle, aria-pressed), `disabled`. The class on a page's own

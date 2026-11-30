@@ -9134,7 +9134,8 @@ angular.module('aui')
      * aui-tag: its look is CSS from its attributes (intent, variant, size, shape; written with {{ }} too: Angular's own
      * interpolation updates the attribute, the CSS follows), so a page may show thousands at the cost of a span. The
      * directive has no template, no scope and no watcher; it wraps the content in a label (cut with an ellipsis, its
-     * whole text as a tooltip while cut) and adds what an attribute asks for:
+     * whole text as a tooltip while cut; marked by what its letters reach, for centring them) and adds what an attribute
+     * asks for:
      *
      *   icon         a family icon by name (auiIcons) or an icon font's classes, before the label
      *   color        any CSS colour: tint, border, text and fill drawn from it (a colour CSS cannot read is ignored)
@@ -9163,6 +9164,28 @@ angular.module('aui')
 
         const isOn = value => value !== undefined && value !== null && value !== false && value !== 'false';
 
+        // What its letters reach, for centring them down (tag.css): short letters only ("success": no capital, digit,
+        // tall letter or other mark) are centred by the lowercase height; a tail below the line (g, p, y) is counted.
+        const TALL = /[^acegmnopqrsuvwxyz\s.,:;_~=+<>-]/;
+        const TAIL = /[gjpqy()[\]{}|]/;
+        function fitLetters(label) {
+            const text = label.textContent;
+            label.classList.toggle('aui-tag__label--short', /\S/.test(text) && !TALL.test(text));
+            label.classList.toggle('aui-tag__label--tail', TAIL.test(text));
+        }
+        // one observer for every label: Angular writes a {{ }} text after the link, and a page may change it later
+        let letters = null;
+        function followLetters(label) {
+            fitLetters(label);
+            if (!window.MutationObserver) return;
+            letters = letters || new MutationObserver(records => records.forEach(record => {
+                const node = record.target.nodeType === 1 ? record.target : record.target.parentNode;
+                const changed = node && node.closest('.aui-tag__label');
+                if (changed) fitLetters(changed);
+            }));
+            letters.observe(label, {childList: true, characterData: true, subtree: true});
+        }
+
         return {
             restrict: 'E',
             require: '?ngModel',
@@ -9177,13 +9200,17 @@ angular.module('aui')
                 label.className = 'aui-tag__label';
                 while (host.firstChild) label.appendChild(host.firstChild);
                 host.appendChild(label);
+                followLetters(label);
 
                 const disabled = () => isOn(attrs.disabled);
                 if (attrs.icon !== undefined) followIcon();
                 if (attrs.color !== undefined) followColor();
                 if (attrs.maxWidth !== undefined) {
+                    // within its room still (tag.css: the smaller of the two)
                     attrs.$observe('maxWidth', value => {
-                        host.style.maxWidth = /^\d+(\.\d+)?$/.test(value || '') ? value + 'px' : (value || '');
+                        const width = /^\d+(\.\d+)?$/.test(value || '') ? value + 'px' : (value || '');
+                        if (width) host.style.setProperty('--aui-tag-max-width', width);
+                        else host.style.removeProperty('--aui-tag-max-width');
                     });
                 }
                 if (isOn(attrs.checkable) && ngModel) makeToggle();
@@ -9233,6 +9260,10 @@ angular.module('aui')
                     remove.appendChild(icons.draw('close', 'aui-tag__remove-icon'));
                     remove.setAttribute('aria-labelledby', before.trim() ? remove.id + ' ' + label.id : label.id + ' ' + remove.id);
                     host.appendChild(remove);
+                    // a disabled tag's button is disabled too: out of the tab order, not offered as a button that acts
+                    const syncRemove = () => { remove.disabled = disabled(); };
+                    syncRemove();
+                    attrs.$observe('disabled', syncRemove);
 
                     remove.addEventListener('click', event => {
                         event.stopPropagation();   // a row or a card behind the tag does not take the click

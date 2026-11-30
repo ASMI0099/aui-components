@@ -7132,8 +7132,8 @@ nav.aui-pagination--no-sizes .aui-pagination__sizes {
 
 /* ---- src/components/tag/tag.css ---- */
 /* aui-tag: a small label. Its look is CSS from its attributes, so <aui-tag> and a page's own element with the class
-   (<a class="aui-tag">, <button class="aui-tag">) look alike. The default: aui-select's tag colours, 24px, 12px text,
-   aui-button's corners (shape="pill": round ends). The intents take aui-button's colours (the same in every theme); a custom colour gives its tint, border
+   (<a class="aui-tag">, <button class="aui-tag">) look alike. The default: aui-select's tag colours, aui-button's xs
+   size (26px, 12px text, its corners; shape="pill": round ends). The intents take aui-button's colours (the same in every theme); a custom colour gives its tint, border
    and fill, and a text drawn toward the theme's text colour (dark on light pages, light on dark ones). */
 aui-tag,
 .aui-tag {
@@ -7145,17 +7145,21 @@ aui-tag,
     --aui-tag-solid: var(--aui-neutral-solid, #4b5563);
     --aui-tag-on-solid: var(--aui-solid-text, #ffffff);
     --aui-tag-dot: var(--aui-control-muted-color);
-    --aui-tag-height: 24px;
+    --aui-tag-height: 26px;
     --aui-tag-pad: 9px;
+    --aui-tag-gap: 4px;
     --aui-tag-icon-size: 12px;
-    --aui-tag-radius: 4px;
+    --aui-tag-dot-size: 6px;
+    --aui-tag-remove-size: 16px;
+    --aui-tag-radius: 2px;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     /* centred across too: a tag a layout stretches (a grid's cell, a flex row) keeps its text in the middle */
     justify-content: center;
-    gap: 4px;
-    max-width: 100%;
+    gap: var(--aui-tag-gap);
+    /* its room, or less (max-width="...": the directive sets the variable) */
+    max-width: min(100%, var(--aui-tag-max-width, 100%));
     height: var(--aui-tag-height);
     margin: 0;
     padding: 0 var(--aui-tag-pad);
@@ -7170,6 +7174,9 @@ aui-tag,
     text-decoration: none;
     vertical-align: middle;
     overflow: hidden;
+    /* the remove button's target (4px around it) reaches past a small tag's edge: cut 4px further out */
+    overflow: clip;
+    overflow-clip-margin: 4px;
 }
 
 /* the label: cut with an ellipsis past the tag's room; a page's span rules do not reach it */
@@ -7189,25 +7196,46 @@ aui-tag,
 }
 
 /* Its letters in the middle of the tag, across (justify-content above) and down, in any font. A font's line box is
-   uneven (Windows' UI fonts: a tall ascent, a short descent), so where supported the label is trimmed to the capitals'
-   height and the baseline, and that box is centred with equal room above and below (as design tools centre text):
-   capitals, digits and tall letters ("Draft", "NEW", "brand") sit within half a screen pixel of the middle in Segoe UI,
-   YaHei UI and Arial, at 100% and 125% (measured on rendered pixels; half a pixel is the least when the letters' and
-   the tag's pixel rows differ by an odd count). The padding keeps room for accents and descenders (none is clipped). */
+   uneven (Windows' UI fonts: a tall ascent, a short descent), so where supported the label is trimmed to what its
+   letters reach and that box is centred with equal room above and below: from the capitals' height (capitals, digits,
+   tall letters) or, for short letters only ("success"), the lowercase height; down to the baseline, or with a tail
+   below the line (g, p, y) a g's depth. The directive marks the label by its text (tag.js); a page's own label is
+   centred by the capitals. Measured on rendered pixels (Segoe UI, YaHei UI, Arial; 100% and 125%; every size, 8
+   places a fraction of a pixel apart): each kind of word within about 0.3 screen px of the middle on average. A
+   browser draws letters on whole screen pixels and a tag where the page puts it, so one place may show half a pixel
+   to a pixel more on one side; no fixed nudge helps everywhere (measured). The padding keeps room for accents and
+   tails (none is clipped). */
 @supports (text-box: trim-both cap alphabetic) {
     .aui-tag__label {
         text-box: trim-both cap alphabetic !important;
         padding: 0.3em 0 !important;
     }
+    .aui-tag__label--short { text-box-edge: ex alphabetic !important; }
+    /* a tail: a g's depth (about 0.2em in UI fonts; the font's own descent reaches further) counted below */
+    .aui-tag__label--tail { padding-bottom: 0.5em !important; }
 }
 
-:is(aui-tag, .aui-tag)[size="sm"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; --aui-tag-radius: 3px; }
-:is(aui-tag, .aui-tag)[size="lg"] {
-    --aui-tag-height: 28px;
-    --aui-tag-pad: 11px;
-    --aui-tag-icon-size: 14px;
-    --aui-tag-radius: 5px;
+/* sizes: aui-button's (xs, the default, 26px; sm 30; md 34; lg 40; xl 48), each as high as the button of its size, with
+   its text size, corners and side room; and 2xs (20px), below the buttons' */
+:is(aui-tag, .aui-tag)[size="2xs"] { --aui-tag-height: 20px; --aui-tag-pad: 7px; --aui-tag-icon-size: 11px; }
+:is(aui-tag, .aui-tag)[size="sm"] {
+    --aui-tag-height: 30px; --aui-tag-pad: 11px; --aui-tag-gap: 5px; --aui-tag-icon-size: 13px; --aui-tag-radius: 3px;
     font-size: calc(var(--aui-font-13) * 1px);
+}
+:is(aui-tag, .aui-tag)[size="md"] {
+    --aui-tag-height: 34px; --aui-tag-pad: 14px; --aui-tag-gap: 6px; --aui-tag-icon-size: 14px; --aui-tag-dot-size: 7px;
+    --aui-tag-remove-size: 18px; --aui-tag-radius: 4px;
+    font-size: calc(var(--aui-font-14) * 1px);
+}
+:is(aui-tag, .aui-tag)[size="lg"] {
+    --aui-tag-height: 40px; --aui-tag-pad: 18px; --aui-tag-gap: 7px; --aui-tag-icon-size: 16px; --aui-tag-dot-size: 7px;
+    --aui-tag-remove-size: 20px; --aui-tag-radius: 5px;
+    font-size: calc(var(--aui-font-15) * 1px);
+}
+:is(aui-tag, .aui-tag)[size="xl"] {
+    --aui-tag-height: 48px; --aui-tag-pad: 24px; --aui-tag-gap: 8px; --aui-tag-icon-size: 18px; --aui-tag-dot-size: 8px;
+    --aui-tag-remove-size: 22px; --aui-tag-radius: 6px;
+    font-size: calc(var(--aui-font-16) * 1px);
 }
 :is(aui-tag, .aui-tag)[shape="pill"] { --aui-tag-radius: calc(var(--aui-tag-height) / 2); }
 
@@ -7261,10 +7289,11 @@ aui-tag,
     --aui-tag-solid: var(--aui-tag-custom);
     --aui-tag-dot: var(--aui-tag-custom);
 }
-/* on its fill, white below the lightness where white text keeps 4.5:1, else black (white without this CSS) */
-@supports (color: oklch(from red l c h)) {
+/* on its fill, white or black: white below the lightness where both read alike (0.5636: about 4.6:1 each), else black;
+   a step (rounded), never a grey between them (white without this CSS) */
+@supports (color: oklch(from red clamp(0, round(up, (0.5636 - l) * 1000, 1), 1) 0 0)) {
     :is(aui-tag, .aui-tag)[data-color] {
-        --aui-tag-on-solid: oklch(from var(--aui-tag-custom) clamp(0, (0.57 - l) * 1000, 1) 0 0);
+        --aui-tag-on-solid: oklch(from var(--aui-tag-custom) clamp(0, round(up, (0.5636 - l) * 1000, 1), 1) 0 0);
     }
 }
 
@@ -7287,8 +7316,8 @@ aui-tag,
 :is(aui-tag, .aui-tag)[variant="dot"]::before {
     content: "";
     flex: none;
-    width: 6px;
-    height: 6px;
+    width: var(--aui-tag-dot-size);
+    height: var(--aui-tag-dot-size);
     border-radius: 50%;
     background: var(--aui-tag-dot);
 }
@@ -7326,10 +7355,12 @@ aui-tag[role="button"]:hover:not([aria-disabled="true"]) {
 }
 
 /* a toggle (checkable): off, an outline in the tag's colours; on, its tint and border (brand unless an intent or a
-   colour is given). Only colours change: its width stays. */
-aui-tag[role="button"] {
+   colour is given), whatever its variant (a solid toggle's white text would sit on the tint). Only colours change:
+   its width stays. */
+aui-tag[role="button"][aria-pressed] {
     border-color: var(--aui-tag-edge);
     background: transparent;
+    color: var(--aui-tag-fg);
 }
 aui-tag[role="button"]:not([intent]):not([data-color]) {
     --aui-tag-fg: var(--aui-control-value-color);
@@ -7366,15 +7397,16 @@ button.aui-tag:disabled {
     opacity: 0.5;
 }
 
-/* the remove button: a 14px circle at the tag's end, its target 24px (an invisible frame around it) */
+/* the remove button: a circle at the tag's end (16px; 18-22px in md-xl), as far from its end as from its top and
+   bottom, its target 8px larger (an invisible frame around it) */
 .aui-tag__remove {
     position: relative !important;
     flex: none !important;
     display: inline-grid !important;
     place-items: center !important;
-    width: 16px !important;
-    height: 16px !important;
-    margin: 0 calc(5px - var(--aui-tag-pad)) 0 0 !important;
+    width: var(--aui-tag-remove-size) !important;
+    height: var(--aui-tag-remove-size) !important;
+    margin: 0 calc((var(--aui-tag-height) - var(--aui-tag-remove-size)) / 2 - 1px - var(--aui-tag-pad)) 0 0 !important;
     padding: 0 !important;
     border: 0 !important;
     border-radius: 50% !important;
@@ -7398,8 +7430,8 @@ aui-tag[disabled] .aui-tag__remove {
     pointer-events: none;
 }
 .aui-tag__remove-icon {
-    width: 10px;
-    height: 10px;
+    width: calc(var(--aui-tag-remove-size) * 0.625);
+    height: calc(var(--aui-tag-remove-size) * 0.625);
     stroke-width: 2.4;
 }
 .aui-tag__remove-word {
@@ -7421,8 +7453,8 @@ aui-tag[aria-busy="true"] .aui-tag__remove-icon {
 aui-tag[aria-busy="true"] .aui-tag__remove::before {
     content: "";
     position: absolute;
-    width: 10px;
-    height: 10px;
+    width: calc(var(--aui-tag-remove-size) * 0.625);
+    height: calc(var(--aui-tag-remove-size) * 0.625);
     border: 1.5px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;

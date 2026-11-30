@@ -29,9 +29,24 @@
     <aui-tag id="t-plain">Draft</aui-tag>
     <span id="t-class" class="aui-tag">Draft</span>
     <div class="aui-select__tag" id="t-select-tag"><span class="aui-select__tag-text">Draft</span></div>
-    <aui-tag id="t-sm" size="sm">Small</aui-tag>
-    <aui-tag id="t-lg" size="lg">Large</aui-tag>
     <aui-tag id="t-pill" shape="pill">Pill</aui-tag>
+</div>
+
+<div class="row">
+    <aui-tag id="t-2xs" size="2xs">Draft</aui-tag>
+    <aui-tag id="t-sm" size="sm">Draft</aui-tag><aui-button id="b-sm" size="sm">Draft</aui-button>
+    <aui-tag id="t-md" size="md">Draft</aui-tag><aui-button id="b-md" size="md">Draft</aui-button>
+    <aui-tag id="t-lg" size="lg">Draft</aui-tag><aui-button id="b-lg" size="lg">Draft</aui-button>
+    <aui-tag id="t-xl" size="xl">Draft</aui-tag><aui-button id="b-xl" size="xl">Draft</aui-button>
+    <aui-button id="b-xs" size="xs">Draft</aui-button>
+</div>
+
+<div class="row">
+    <aui-tag id="t-w-cap">Draft 2026</aui-tag>
+    <aui-tag id="t-w-short">success</aui-tag>
+    <aui-tag id="t-w-tail">Paying</aui-tag>
+    <aui-tag id="t-w-short-tail">query</aui-tag>
+    <aui-tag id="t-w-follow">{{ word }}</aui-tag>
 </div>
 
 <div class="row" id="many-tags"><aui-tag ng-repeat="x in many track by $index" intent="success">Paid</aui-tag></div>
@@ -45,6 +60,7 @@
 
 <div class="row narrow"><aui-tag id="t-long">A category name far longer than its room</aui-tag></div>
 <div class="row"><aui-tag id="t-short">Short</aui-tag><aui-tag id="t-max" max-width="80">Shipping address: 12 Harbour Road</aui-tag></div>
+<div style="width: 100px;"><aui-tag id="t-max-narrow" max-width="200">Shipping address: 12 Harbour Road</aui-tag></div>
 
 <div class="clickable-row" ng-click="rowClicks = rowClicks + 1">
     <ul class="tags" id="removable">
@@ -54,6 +70,7 @@
 <div class="row">
     <aui-tag id="t-later" closable intent="brand" on-close="removeLater()">Later</aui-tag>
     <aui-tag id="t-closed-off" closable disabled on-close="onlyNote('closed a disabled tag')">Off</aui-tag>
+    <aui-tag id="t-close-2xs" size="2xs" closable on-close="onlyNote('closed 2xs')">Tiny</aui-tag>
 </div>
 
 <div class="row">

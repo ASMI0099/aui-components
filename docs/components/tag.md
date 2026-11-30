@@ -1,9 +1,12 @@
 # aui-tag
 
 A small label: a status, a category, a filter. Its look is CSS from its attributes, so a page can show thousands of
-tags at the cost of a span: the directive has no template, no scope and no watcher. The default looks like
-aui-select's tags in colour (24px, 12px text) with aui-button's corners; the intents take aui-button's colours, in
-every theme. Its text is centred across, and its capitals' height down (as design tools centre text), in any font.
+tags at the cost of a span: the directive has no template, no scope and no watcher. The default has aui-select's tag
+colours and aui-button's xs size (26px, 12px text, its corners); every size is aui-button's, so a tag is as high as the
+button of its size; the intents take aui-button's colours, in every theme. Its text is centred across and down, in
+any font: down by what its letters reach (capitals and tall letters, or short letters only like "success"; a tail
+below the line, g / p / y, counted). A browser draws letters on whole screen pixels, so at some places a tag may show
+up to about a pixel more on one side.
 
 ```html
 <aui-tag intent="success">Paid</aui-tag>
@@ -17,15 +20,15 @@ every theme. Its text is centred across, and its capitals' height down (as desig
 |---|---|
 | `intent` | `neutral` (default), `brand` (the accent), `success`, `warning`, `danger`: aui-button's tints, borders, texts and fills. |
 | `variant` | `soft` (default: a tint), `solid` (a fill), `outline` (a border), `dot` (a neutral tag with the intent's dot before its text: a status that does not rely on colour alone). |
-| `size` | `sm` (20px), `md` (24px, default), `lg` (28px, 13px text). |
-| `shape` | `pill` (round ends). Default: aui-button's corners (4px; 3px small, 5px large). |
+| `size` | aui-button's: `xs` (26px, 12px text; the default), `sm` (30px, 13px), `md` (34px, 14px), `lg` (40px, 15px), `xl` (48px, 16px), each with that button's corners and side room; and `2xs` (20px, 12px) below them, for dense tables and running text. |
+| `shape` | `pill` (round ends). Default: the corners of aui-button of the size (2px at xs to 6px at xl). |
 | `icon` | A family icon by name (the names of aui-button's `icon`), or an icon font's classes (`icon="fa fa-tag"`), before the label. |
-| `color` | Any CSS colour (`#7c3aed`, `rgb(...)`, a variable's value written in): its tint, border and fill, and a text drawn toward the theme's text colour (dark on light pages, light on dark ones; 4.5:1 or more). On its fill the text is white or black, whichever reads (white in a browser without relative colours). A colour CSS cannot read is ignored: the intent's look stays. |
-| `max-width` | The label is cut past this width (a number: px; or any CSS length). |
-| `closable` | A remove button at the end, named "Remove {label}" (`auiTexts.tag.remove`), its target 24px. |
+| `color` | Any CSS colour (`#7c3aed`, `rgb(...)`, a variable's value written in): its tint, border and fill, and a text drawn toward the theme's text colour (dark on light pages, light on dark ones; 4.5:1 or more). On its fill the text is white or black, whichever reads better (never a grey between; white in a browser without relative colours). A colour CSS cannot read is ignored: the intent's look stays. |
+| `max-width` | The label is cut past this width (a number: px; or any CSS length), and within the tag's room still. |
+| `closable` | A remove button at the end, named "Remove {label}" (`auiTexts.tag.remove`), its target 8px larger than the button (24px at the smaller sizes, past a 2xs tag's edge). |
 | `on-close` | Called with `$event` when the remove button is clicked; the click goes no further (a row behind does not get it). A promise it returns shows the tag busy (a spinner in the button's place, `aria-busy`) until it settles: no second call meanwhile. |
-| `checkable` | With `ng-model` (true / false): a toggle (`role="button"`, `aria-pressed`) in the tab order; a click, Enter or Space flips the model. Off: an outline; on: its tint and border (brand unless an intent or a colour is given). Only colours change: its width stays. |
-| `disabled` | Also `ng-disabled`. Dimmed; a closable tag's button and a toggle do nothing, a toggle leaves the tab order (`aria-disabled`). |
+| `checkable` | With `ng-model` (true / false): a toggle (`role="button"`, `aria-pressed`) in the tab order; a click, Enter or Space flips the model. Off: an outline; on: its tint and border (brand unless an intent or a colour is given), whatever its `variant`. Only colours change: its width stays. |
+| `disabled` | Also `ng-disabled`. Dimmed; a closable tag's button is disabled (out of the tab order), a toggle does nothing and leaves the tab order (`aria-disabled`). |
 
 Any text inside is its label: static, `{{ }}`, `ng-bind`. Attributes written with `{{ }}` are followed (Angular's own
 interpolation updates them; one-time `::` costs nothing afterwards). The label is cut with an ellipsis past the tag's

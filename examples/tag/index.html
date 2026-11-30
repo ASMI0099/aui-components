@@ -10,6 +10,15 @@
     <style>
         .tg-grid { display: grid; grid-template-columns: 70px repeat(5, max-content); gap: 10px 12px; align-items: center; max-width: 100%; overflow-x: auto; }
         .tg-head { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--ex-label); }
+        .tg-sizes { display: grid; grid-template-columns: 76px max-content minmax(0, 1fr); align-items: center; overflow-x: auto; }
+        .tg-sizes > div { display: contents; }
+        .tg-sizes__head, .tg-sizes__button, .tg-sizes__tags { padding: 10px 20px 10px 0; border-top: 1px solid var(--ex-line); }
+        .tg-sizes__none { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ex-label); }
+        .tg-sizes > div:first-child > * { border-top: 0; }
+        .tg-sizes__head { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ex-label); align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+        .tg-sizes__head b { font-weight: 600; color: var(--ex-text, inherit); }
+        .tg-sizes__button { align-self: stretch; display: flex; align-items: center; }
+        .tg-sizes__tags { align-self: stretch; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
         .tg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .tg-row + .tg-row { margin-top: 12px; }
         .tg-narrow { width: 220px; padding: 8px; border: 1px dashed var(--ex-line-strong); }
@@ -43,12 +52,30 @@
         </div>
     </section>
 
+    <section class="ex-example" id="ex-size-scale">
+        <h2>Sizes</h2>
+        <p class="ex-example__text">aui-button's sizes: a tag is as high as the button of its size, with its text size and corners
+            (no size: xs). 2xs is smaller than any button, for dense tables and running text.</p>
+        <div class="tg-sizes">
+            <div ng-repeat="size in vm.sizes">
+                <div class="tg-sizes__head"><b>{{ size.name }}</b><span>{{ size.px }}px</span><span ng-if="size.note">{{ size.note }}</span></div>
+                <div class="tg-sizes__button">
+                    <aui-button ng-if="size.button" size="{{ size.name }}" variant="outline" intent="neutral">Button</aui-button>
+                    <span ng-if="!size.button" class="tg-sizes__none">no button</span>
+                </div>
+                <div class="tg-sizes__tags">
+                    <aui-tag size="{{ size.name }}">Draft</aui-tag>
+                    <aui-tag size="{{ size.name }}" intent="success" variant="solid">Paid</aui-tag>
+                    <aui-tag size="{{ size.name }}" intent="warning" variant="dot">Pending</aui-tag>
+                    <aui-tag size="{{ size.name }}" closable on-close="vm.note('close pressed (' + size.name + ')')">Filter</aui-tag>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="ex-example" id="ex-sizes">
-        <h2>Sizes, shapes, icons, colours</h2>
+        <h2>Shapes, icons, colours</h2>
         <div class="tg-row">
-            <aui-tag size="sm">Small</aui-tag>
-            <aui-tag>Medium</aui-tag>
-            <aui-tag size="lg">Large</aui-tag>
             <aui-tag shape="pill" intent="brand">Pill</aui-tag>
             <aui-tag icon="check" intent="success">Approved</aui-tag>
             <aui-tag icon="info" intent="brand" variant="outline">Beta</aui-tag>
