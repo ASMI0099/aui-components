@@ -28,7 +28,7 @@ The model holds the values (`value-field`, `id` by default): one value, or an ar
 | `disabled-field` | A field that marks an option as not pickable (for example `disabled`). |
 | `disabled-values` | An array of values that cannot be picked. |
 | `multiple` | Several values; the model is an array. |
-| `max-tag-count` | With `multiple`: at most this many tags, then one "+N" tag; `responsive` fits one line of tags. |
+| `max-tag-count` | With `multiple`: at most this many tags, then one "+N" tag; `responsive` fits one line of tags: the ones that fit whole, then the next one cut with an ellipsis in the room left (when at least two letters of it show), then "+N" (its tooltip lists the rest). aui-tree-select alike. |
 | `searchable` | The search box of the panel; shown by default when there are more than 5 options. |
 | `search-placeholder`, `empty-text` | The search box's placeholder and the text when nothing matches. |
 | `clearable` | A clear button in the field. |

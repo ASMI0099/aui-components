@@ -3740,7 +3740,7 @@ angular.module('aui')
                                      ng-class="{'aui-select__tags--responsive': $ctrl.tagsResponsive()}">
                                     <div class="aui-select__tag"
                                          ng-repeat="tag in $ctrl.tags | limitTo: $ctrl.visibleTagLimit() track by tag.id"
-                                         ng-class="{'aui-select__tag--locked': !tag.removable || $ctrl.opt.disabled || $ctrl.opt.readonly}"
+                                         ng-class="{'aui-select__tag--locked': !tag.removable || $ctrl.opt.disabled || $ctrl.opt.readonly, 'aui-select__tag--last': $last}"
                                          title="{{ tag.title }}">
                                         <span class="aui-select__tag-text" aui-if="!tag.pending">{{ tag.label }}</span>
                                         <span class="aui-select__tag-text aui-select__pending" aui-if="tag.pending" aria-label="{{ ::$ctrl.t.loading }}"></span>

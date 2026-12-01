@@ -3731,9 +3731,10 @@ aui-button {
     flex-shrink: 0;
 }
 
-/* When even the first tag does not fit, it is cut with an ellipsis, as long as a readable part of its text is left
-   (else only the count tag shows: kit.createTagFit) */
-.aui-select__tags--responsive > .aui-select__tag:first-child:not(.aui-select__tag--count) {
+/* The last tag shown is cut with an ellipsis when only part of it has room (the first one too, when none fits whole),
+   as long as a readable part of its text is left (else the count tag follows the whole ones: kit.createTagFit). Only
+   it shrinks: the tags before it stay whole, the count tag too. */
+.aui-select__tags--responsive > .aui-select__tag--last {
     flex-shrink: 1;
     min-width: 0;
 }

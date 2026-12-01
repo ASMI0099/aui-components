@@ -70,6 +70,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- aui-select and aui-tree-select, `max-tag-count="responsive"`: the room left after the tags that fit whole shows the
+  next tag cut with an ellipsis (at least two letters of it), before the "+N" tag. A line no longer leaves room
+  empty that could show a tag, and one more pick (a wider "+N") no longer drops a tag for a gap.
+
 - `aui-button`: a button with `loading-text` holds that text's room from the start (as `done-text`), so it neither
   grows nor shrinks when it starts loading and the buttons beside it stay put (a longer loading text widened it).
 

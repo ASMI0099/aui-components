@@ -157,8 +157,8 @@ angular.module('aui')
         const TAG_RENDER_CAP = 100;
         // Labels listed in the "+N" tag's tooltip; the rest are only counted.
         const TAG_TITLE_LIMIT = 50;
-        // max-tag-count="responsive": a tag cut with an ellipsis keeps at least this much of its text (about two
-        // letters), or it is not shown (see createTagFit)
+        // max-tag-count="responsive": the last tag shown, cut with an ellipsis, keeps at least this much of its text
+        // (about two letters), or it is not shown (see createTagFit)
         const TAG_MIN_TEXT_PX = 24;
 
         /** True while an input method (e.g. pinyin) is composing: Enter, arrows and Escape belong to it then. */
@@ -346,14 +346,18 @@ angular.module('aui')
                     used = next;
                     fit = i + 1;
                 }
-                // When even the first tag does not fit, it shows cut with an ellipsis, as long as a readable part of
-                // its text is left (TAG_MIN_TEXT_PX); else only the count tag shows ("+N", its tooltip lists them).
-                if (fit === 0 && texts.length > 0) {
-                    const textEl = tags[0].firstChild;
+                // The first tag that does not fit whole (the first of all, when none does) shows cut with an ellipsis
+                // in the room left before the count tag, as long as a readable part of its text is left
+                // (TAG_MIN_TEXT_PX); else the count tag follows the whole ones ("+N", its tooltip lists them). So no
+                // room that could show a tag is left empty, and one more pick (a wider count) never drops a tag for a
+                // gap. Only that last tag shrinks (aui-select__tag--last); the count is measured at its widest.
+                if (fit < texts.length) {
+                    const tag = tags[fit];
+                    const textEl = tag.firstChild;
                     const textWidth = textEl ? textEl.getBoundingClientRect().width : 0;
-                    const frame = tags[0].getBoundingClientRect().width - textWidth;
-                    const rest = total > 1 ? gap + countWidth : 0;
-                    if (frame + TAG_MIN_TEXT_PX + rest <= available + 0.5) fit = 1;
+                    const frame = tag.getBoundingClientRect().width - textWidth;
+                    const rest = fit + 1 < total ? gap + countWidth : 0;
+                    if (used + (fit > 0 ? gap : 0) + frame + TAG_MIN_TEXT_PX + rest <= available + 0.5) fit += 1;
                 }
                 if (fit !== fitted) {
                     fitted = fit;
@@ -12514,7 +12518,7 @@ angular.module('aui')
                                 <div class="aui-select__tags" aui-if="$ctrl.multiple && $ctrl.selectedItems.length > 0"
                                      ng-class="{'aui-select__tags--responsive': $ctrl.tagsResponsive()}">
                                     <div class="aui-select__tag" ng-repeat="item in $ctrl.selectedItems | limitTo: $ctrl.visibleTagLimit() track by $index"
-                                         ng-class="{'aui-select__tag--locked': $ctrl.isItemLocked(item)}"
+                                         ng-class="{'aui-select__tag--locked': $ctrl.isItemLocked(item), 'aui-select__tag--last': $last}"
                                          title="{{ $ctrl.isPendingItem(item) ? '' : $ctrl.itemLabel(item) }}">
                                         <span class="aui-select__tag-text" aui-if="!$ctrl.isPendingItem(item)">{{ $ctrl.itemLabel(item) }}</span>
                                         <span class="aui-select__tag-text aui-select__pending" aui-if="$ctrl.isPendingItem(item)" aria-label="{{ ::$ctrl.t.loading }}"></span>
@@ -16895,7 +16899,7 @@ angular.module('aui')
                                      ng-class="{'aui-select__tags--responsive': $ctrl.tagsResponsive()}">
                                     <div class="aui-select__tag"
                                          ng-repeat="tag in $ctrl.tags | limitTo: $ctrl.visibleTagLimit() track by tag.id"
-                                         ng-class="{'aui-select__tag--locked': !tag.removable || $ctrl.opt.disabled || $ctrl.opt.readonly}"
+                                         ng-class="{'aui-select__tag--locked': !tag.removable || $ctrl.opt.disabled || $ctrl.opt.readonly, 'aui-select__tag--last': $last}"
                                          title="{{ tag.title }}">
                                         <span class="aui-select__tag-text" aui-if="!tag.pending">{{ tag.label }}</span>
                                         <span class="aui-select__tag-text aui-select__pending" aui-if="tag.pending" aria-label="{{ ::$ctrl.t.loading }}"></span>

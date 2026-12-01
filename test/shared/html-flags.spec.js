@@ -142,12 +142,15 @@
             return out;
         });
 
-    T('H16b a disabled box shows no caret (input, textarea, date-picker); an enabled one keeps it',
-        {disabled: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], enabledVisible: true},
+    T('H16b a disabled box shows no caret (input, textarea, date-picker); an enabled one shows it while it has the focus (none without: field.css)',
+        {disabled: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'], enabledFocused: true},
         async () => {
             const caret = el => getComputedStyle(el).caretColor;
-            return {disabled: [caret(box('in-d')), caret(box('ta-d')), caret(host('dp-d', 'input'))],
-                enabledVisible: caret(box('in-f')) !== 'rgba(0, 0, 0, 0)'};
+            const disabled = [caret(box('in-d')), caret(box('ta-d')), caret(host('dp-d', 'input'))];
+            box('in-f').focus();
+            const enabledFocused = document.activeElement === box('in-f') && caret(box('in-f')) !== 'rgba(0, 0, 0, 0)';
+            box('in-f').blur();
+            return {disabled, enabledFocused};
         });
 
     T('H16 no Angular errors in the whole suite',

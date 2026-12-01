@@ -50,7 +50,46 @@
             used = next;
             fit = i + 1;
         }
-        return fit === 0 && total > 0 ? 1 : fit;
+        // the next tag, cut, when a readable part of it (24px of text) has room before the count
+        if (fit < tags.length) {
+            const text = tags[fit].querySelector('.aui-select__tag-text');
+            const frame = tags[fit].getBoundingClientRect().width - (text ? text.getBoundingClientRect().width : 0);
+            if (used + (fit > 0 ? gap : 0) + frame + 24 + (fit + 1 < total ? gap + countWidth : 0) <= box.clientWidth + 0.5) fit += 1;
+        }
+        return fit;
+    }
+
+    /**
+     * Across field widths (every 6px), with `n` values: the tags follow the fit's rule (expectedFit), stay on one line,
+     * the count tag whole and in view; only the last tag shown may be cut, and a cut keeps a readable part (24px of
+     * text); the room left after the count could not show the next tag even cut (no unused room).
+     */
+    async function sweepWidths(id, n, from, to) {
+        const hostEl = document.getElementById('h-' + id);
+        const bad = [];
+        let cuts = 0;
+        for (let width = from; width <= to; width += 6) {
+            hostEl.style.width = width + 'px';
+            await sleep(120);
+            const s = tagState(id);
+            const box = visibleTags(id);
+            const shown = Array.from(box.children).filter(el => el.classList.contains('aui-select__tag') && !el.classList.contains('aui-select__tag--count'));
+            const cut = shown.map(t => t.querySelector('.aui-select__tag-text')).map(t => !!t && t.scrollWidth > t.clientWidth + 0.5);
+            const lastCut = cut.length > 0 && cut[cut.length - 1];
+            if (lastCut) cuts += 1;
+            const count = box.querySelector('.aui-select__tag--count');
+            const problems = [];
+            if (s.k !== expectedFit(id)) problems.push('k ' + s.k + ' expected ' + expectedFit(id));
+            if (!s.fits || !s.oneLine) problems.push('not on its line');
+            if (s.count !== (s.k < n ? '+' + (n - s.k) : '')) problems.push('count ' + s.count);
+            if (cut.slice(0, -1).some(Boolean)) problems.push('a tag before the last is cut');
+            if (lastCut && shown[shown.length - 1].querySelector('.aui-select__tag-text').getBoundingClientRect().width < 23.5) problems.push('cut unreadable');
+            if (count && count.scrollWidth > count.clientWidth + 0.5) problems.push('count cut');
+            if (problems.length) bad.push(width + 'px: ' + problems.join(', '));
+        }
+        hostEl.style.width = '';
+        await sleep(150);
+        return {bad, cuts};
     }
 
     const tests = [
@@ -336,6 +375,27 @@
             return {plainCopy: !!copy && !copy.classList.contains('ng-scope') && !copy.querySelector('.ng-scope, .ng-binding')
                     && copy.querySelectorAll('.aui-select__tag').length === 91,
                 flat: (w90 - w20) <= Math.abs(k90 - k20) * 8 + 4};
+        }],
+        ['U12 responsive, every width from 130 to 700px (20, 10 and 11 values): the room left after the whole tags shows the next tag cut, readable, before the count; only that last tag is cut; the count whole and in view; no room left that could show a tag; one more pick never drops a tag for a gap',
+            {twenty: [], ten: [], eleven: [], cutSeen: true}, async () => {
+            const many = window.unifyScope.many;
+            apply(() => { window.unifyScope.m.s4 = many.slice(0, 20).map(o => o.id); });
+            await frames(3);
+            const twenty = await sweepWidths('s4', 20, 130, 700);
+            apply(() => { window.unifyScope.m.s4 = many.slice(0, 10).map(o => o.id); });
+            await frames(3);
+            const ten = await sweepWidths('s4', 10, 130, 700);
+            apply(() => { window.unifyScope.m.s4 = many.slice(0, 11).map(o => o.id); });
+            await frames(3);
+            const eleven = await sweepWidths('s4', 11, 130, 700);
+            return {twenty: twenty.bad, ten: ten.bad, eleven: eleven.bad, cutSeen: twenty.cuts + ten.cuts + eleven.cuts > 0};
+        }],
+        ['T5 tree: the same rule across widths (20 values): only the last tag shown is cut, readable; the count whole; no room left that could show a tag',
+            {bad: [], cutSeen: true}, async () => {
+            apply(() => { window.unifyScope.m.t2 = storeIds.slice(0, 20); });
+            await frames(3);
+            const r = await sweepWidths('t2', 20, 130, 700);
+            return {bad: r.bad, cutSeen: r.cuts > 0};
         }]
     ];
 

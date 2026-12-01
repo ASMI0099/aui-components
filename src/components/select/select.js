@@ -2451,7 +2451,7 @@ angular.module('aui')
                                 <div class="aui-select__tags" aui-if="$ctrl.multiple && $ctrl.selectedItems.length > 0"
                                      ng-class="{'aui-select__tags--responsive': $ctrl.tagsResponsive()}">
                                     <div class="aui-select__tag" ng-repeat="item in $ctrl.selectedItems | limitTo: $ctrl.visibleTagLimit() track by $index"
-                                         ng-class="{'aui-select__tag--locked': $ctrl.isItemLocked(item)}"
+                                         ng-class="{'aui-select__tag--locked': $ctrl.isItemLocked(item), 'aui-select__tag--last': $last}"
                                          title="{{ $ctrl.isPendingItem(item) ? '' : $ctrl.itemLabel(item) }}">
                                         <span class="aui-select__tag-text" aui-if="!$ctrl.isPendingItem(item)">{{ $ctrl.itemLabel(item) }}</span>
                                         <span class="aui-select__tag-text aui-select__pending" aui-if="$ctrl.isPendingItem(item)" aria-label="{{ ::$ctrl.t.loading }}"></span>
