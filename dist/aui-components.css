@@ -639,11 +639,19 @@ aui-textarea {
     color: var(--aui-control-disabled-color) !important;
 }
 
-/* A disabled box shows no caret (every style, the textarea too). A press on its text puts the caret at that character
-   while a focusable container around it (a dialog, tabindex="-1") takes the focus, and it blinks there although
-   nothing can be typed. (cursor sets the pointer only; the caret is caret-color's.) */
-.aui-input input:disabled,
-.aui-input textarea:disabled {
+/* A box without the focus shows no caret: every text box of the family (aui-input's box and textarea, the date picker's
+   boxes, a select's search box), enabled or disabled. A press on something that cannot take the focus - a table cell
+   beside the field, the frame's edge, a fraction of a pixel outside it - gives the focus to the nearest focusable
+   container (a dialog, tabindex="-1"), while the browser puts the page's selection at the nearest text: in the box.
+   With the focused container around the box, Chrome draws the box's blinking caret there (after the placeholder, or at
+   its start) although nothing can be typed. Such a press never reaches the field's own listeners, so the box itself
+   hides its caret until it has the focus. Measured with real presses around the frame (inside it, on its border, 0.25
+   to 6px outside on every side; 100% and 125%): no caret now; a focused box keeps its own. (cursor sets the pointer
+   only; the caret is caret-color's.) */
+.aui-input input:not(:focus),
+.aui-input textarea:not(:focus),
+.aui-date-picker input.aui-date-picker__input:not(:focus),
+input.aui-select__search-input:not(:focus) {
     caret-color: transparent !important;
 }
 

@@ -528,5 +528,37 @@
             return {padding, clear, disabled};
         });
 
+    T('IF34 a box without the focus draws no caret (caret-color transparent), every family text box: aui-input form and basic, aui-textarea, the date picker\'s box; with the focus each shows its own caret again (a press beside a field, which no listener of the field hears, can put the page\'s selection in its box while a dialog around keeps the focus: Chrome drew a blinking caret there)',
+        {unfocused: [true, true, true, true], focused: [true, true, true, true]},
+        async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const wrap = document.createElement('div');
+            wrap.setAttribute('tabindex', '-1');   // a dialog's way: a focusable container around the fields
+            wrap.innerHTML = '<aui-input ng-model="c.a" input-style-type="form" placeholder="Name"></aui-input>' +
+                '<aui-input ng-model="c.b" placeholder="Code"></aui-input>' +
+                '<aui-textarea ng-model="c.c" placeholder="Note"></aui-textarea>' +
+                '<aui-date-picker ng-model="c.d"></aui-date-picker>';
+            document.body.appendChild(wrap);
+            const s = scope().$new();
+            s.c = {};
+            $compile(wrap)(s);
+            s.$digest();
+            await sleep(50);
+            const inputs = wrap.querySelectorAll('aui-input input');
+            const boxes = [inputs[0], inputs[1], wrap.querySelector('aui-textarea textarea'), wrap.querySelector('input.aui-date-picker__input')];
+            const hidden = el => getComputedStyle(el).caretColor === 'rgba(0, 0, 0, 0)';
+            wrap.focus();
+            const unfocused = boxes.map(el => !!el && hidden(el));
+            const focused = [];
+            for (const el of boxes) {
+                if (el) el.focus();
+                focused.push(!!el && document.activeElement === el && !hidden(el));
+                wrap.focus();
+            }
+            s.$destroy();
+            wrap.remove();
+            return {unfocused, focused};
+        });
+
     AuiTest.run('aui-input: the page form, options, show-count', tests, {delay: 0});
 })();
