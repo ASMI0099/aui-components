@@ -2,6 +2,13 @@
 // of the whole page is counted (window.__digests).
 window.__ngErrors = [];
 window.__digests = [];
+// The checks pick days of November 2026 in a panel that opens on today's month: the page's today is 27 November 2026,
+// 10:00 (the clock still runs from there, so timers and waits are unchanged).
+(function () {
+    const realNow = Date.now.bind(Date);
+    const shift = new Date(2026, 10, 27, 10, 0, 0).getTime() - realNow();
+    Date.now = () => realNow() + shift;
+})();
 angular.module('auiTest', ['aui'])
     .config(['$provide', function ($provide) {
         $provide.decorator('$exceptionHandler', ['$delegate', function ($delegate) {

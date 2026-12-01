@@ -803,7 +803,7 @@
             const el = inj.get('$compile')('<div><aui-date-picker type="datetimerange" start-model="m.s" end-model="m.e" shortcuts="[\'next3Months\', \'next6Months\']"></aui-date-picker></div>')(sc)[0];
             document.body.appendChild(el);
             sc.$digest();
-            const today = new Date();
+            const today = new Date(Date.now());   // the page's today (the fixture's), as the picker reads it
             // the day before the same date n months on; a month without that date: its last day
             const want = n => {
                 const last = new Date(today.getFullYear(), today.getMonth() + n + 1, 0);
