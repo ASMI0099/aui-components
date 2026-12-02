@@ -311,6 +311,8 @@
 /* Tags that cannot be removed (disabled nodes) have no remove button. Without it, the aui-select text cap
    (max-width: 92% of the tag's own width) would cut even short names, so the text may use the whole tag instead
    and still ends in an ellipsis when the tag reaches its own max-width. */
+/* (a small field's tags have no padding above and below - field-extras.css; the rule after this one keeps it so for
+   the locked ones too: their 2px made a small field 32px high instead of 28px) */
 .aui-select__tag.aui-select__tag--locked {
     padding: 2px 10px;
     color: var(--aui-control-muted-color);
@@ -319,6 +321,11 @@
 .aui-select__tag.aui-select__tag--locked .aui-select__tag-text {
     max-width: none;
     min-width: 0;
+}
+
+.aui-select--small .aui-select__tag.aui-select__tag--locked {
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 /* Server-side search: spinner in place of the search icon, "Searching..." row, note when the server found more */

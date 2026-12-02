@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:,"/>
+    <title>aui-field-group</title>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../assets/examples.css"/>
+    <style>
+        .fg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px 32px; }
+        .fg-label { display: block; margin: 0 0 6px; font-size: 13px; color: var(--ex-label); }
+        .fg-note { margin: 6px 0 0; font-size: 12px; color: var(--ex-label); }
+        .fg-bar { max-width: 460px; }
+        .fg-log { max-height: 120px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ex-code-text);
+                  background: var(--ex-code-bg); border: 1px solid var(--ex-line); border-radius: 6px; padding: 6px 10px; }
+    </style>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="../assets/examples.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="field-group.js"></script>
+</head>
+<body class="ex" ng-app="auiExamples" ng-controller="FieldGroupCtrl as vm">
+<ex-page heading="aui-field-group"
+         lead="Two or more fields shown as one control: a condition and its value, a value and its unit, a field and its button. Each part keeps its own model, keys, checks and list.">
+    <section class="ex-example" id="ex-filter">
+        <h2>A condition and its value</h2>
+        <div class="fg-grid">
+            <div>
+                <span class="fg-label" id="price-label">Price</span>
+                <aui-field-group aria-labelledby="price-label">
+                    <aui-select group-width="35%" ng-model="vm.price.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                    <aui-input ng-model="vm.price.value" input-type="number" prefix-text="$" placeholder="Price" ng-disabled="vm.price.op === 'empty'"></aui-input>
+                </aui-field-group>
+                <p class="fg-note">{{ vm.describe(vm.price) }}</p>
+            </div>
+            <div>
+                <span class="fg-label" id="range-label">Price</span>
+                <aui-field-group aria-labelledby="range-label">
+                    <aui-select group-width="35%" ng-model="vm.range.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                    <aui-input ng-model="vm.range.from" input-type="number" placeholder="From"></aui-input>
+                    <span class="aui-field-group__text" ng-if="vm.range.op === 'between'">–</span>
+                    <aui-input ng-if="vm.range.op === 'between'" ng-model="vm.range.to" input-type="number" placeholder="To"></aui-input>
+                </aui-field-group>
+                <p class="fg-note">"Between" adds a second value; the other conditions take one</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-more">
+        <h2>Other pairs</h2>
+        <div class="fg-grid">
+            <div>
+                <span class="fg-label" id="find-label">Find goods</span>
+                <aui-field-group aria-labelledby="find-label">
+                    <aui-select group-width="30%" ng-model="vm.find.field" options="vm.fields" label-field="label" value-field="value" aria-label="Search in"></aui-select>
+                    <aui-input ng-model="vm.find.text" placeholder="Keyword" clearable></aui-input>
+                    <aui-button intent="brand" on-click="vm.search()">Search</aui-button>
+                </aui-field-group>
+            </div>
+            <div>
+                <span class="fg-label" id="weight-label">Weight</span>
+                <aui-field-group aria-labelledby="weight-label">
+                    <aui-input ng-model="vm.weight.value" input-type="number" placeholder="Weight"></aui-input>
+                    <aui-select group-width="100px" ng-model="vm.weight.unit" options="vm.units" label-field="label" value-field="value" aria-label="Unit"></aui-select>
+                </aui-field-group>
+            </div>
+            <div>
+                <span class="fg-label" id="date-label">Date</span>
+                <aui-field-group aria-labelledby="date-label">
+                    <aui-select group-width="35%" ng-model="vm.date.kind" options="vm.dates" label-field="label" value-field="value" aria-label="Which date"></aui-select>
+                    <aui-date-picker ng-model="vm.date.day"></aui-date-picker>
+                </aui-field-group>
+            </div>
+            <div>
+                <span class="fg-label" id="cat-label">Category</span>
+                <aui-field-group aria-labelledby="cat-label">
+                    <span class="aui-field-group__text">In</span>
+                    <aui-tree-select ng-model="vm.category" options="vm.tree" label-field="name" placeholder="Any category"></aui-tree-select>
+                </aui-field-group>
+            </div>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-buttons">
+        <h2>Buttons side by side</h2>
+        <p class="ex-example__text">Solid and soft buttons get a faint line where they meet; outline ones show their own borders.</p>
+        <div class="fg-grid">
+            <aui-field-group aria-label="Save">
+                <aui-button intent="brand" on-click="vm.note('save')">Save</aui-button>
+                <aui-button intent="brand" on-click="vm.note('save and new')">Save and new</aui-button>
+            </aui-field-group>
+            <aui-field-group aria-label="Period">
+                <aui-button variant="soft" intent="neutral" on-click="vm.note('day')">Day</aui-button>
+                <aui-button variant="soft" intent="neutral" on-click="vm.note('week')">Week</aui-button>
+                <aui-button variant="soft" intent="neutral" on-click="vm.note('month')">Month</aui-button>
+            </aui-field-group>
+            <aui-field-group aria-label="Edit">
+                <aui-button variant="outline" intent="neutral" on-click="vm.note('edit')">Edit</aui-button>
+                <aui-button variant="outline" intent="neutral" on-click="vm.note('copy')">Copy</aui-button>
+                <aui-button variant="outline" intent="danger" on-click="vm.note('delete')">Delete</aui-button>
+            </aui-field-group>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-sizes">
+        <h2>Sizes</h2>
+        <p class="ex-example__text">The group's size reaches its fields that have none of their own, and is the height of its buttons and texts.</p>
+        <div class="fg-grid">
+            <aui-field-group size="small" aria-label="Price, small">
+                <aui-select group-width="35%" ng-model="vm.price.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                <aui-input ng-model="vm.price.value" input-type="number" placeholder="Price"></aui-input>
+                <aui-button variant="outline" intent="neutral">Apply</aui-button>
+            </aui-field-group>
+            <aui-field-group aria-label="Price">
+                <aui-select group-width="35%" ng-model="vm.price.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                <aui-input ng-model="vm.price.value" input-type="number" placeholder="Price"></aui-input>
+                <aui-button variant="outline" intent="neutral">Apply</aui-button>
+            </aui-field-group>
+            <aui-field-group size="large" aria-label="Price, large">
+                <aui-select group-width="35%" ng-model="vm.price.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                <aui-input ng-model="vm.price.value" input-type="number" placeholder="Price"></aui-input>
+                <aui-button variant="outline" intent="neutral">Apply</aui-button>
+            </aui-field-group>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-checks">
+        <h2>Checks and a filter bar</h2>
+        <div class="fg-grid">
+            <div>
+                <span class="fg-label" id="req-label">Price (required)</span>
+                <aui-field-group aria-labelledby="req-label">
+                    <aui-select group-width="35%" ng-model="vm.req.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                    <aui-input ng-model="vm.req.value" input-type="number" placeholder="Price" ng-required="true" error-text="Enter a price"></aui-input>
+                </aui-field-group>
+            </div>
+            <div class="fg-bar">
+                <span class="fg-label" id="bar-label">Filter</span>
+                <aui-field-group aria-labelledby="bar-label">
+                    <aui-select group-width="35%" ng-model="vm.price.op" options="vm.ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+                    <aui-input ng-model="vm.price.value" input-type="number" placeholder="Price"></aui-input>
+                    <aui-button variant="outline" intent="neutral" on-click="vm.reset()">Reset</aui-button>
+                </aui-field-group>
+            </div>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-log">
+        <h2>Log</h2>
+        <div class="fg-log"><div ng-repeat="line in vm.lines track by $index">{{ line }}</div><div ng-if="!vm.lines.length">Nothing yet</div></div>
+    </section>
+</ex-page>
+</body>
+</html>

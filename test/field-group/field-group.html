@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>aui-* family: aui-field-group</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 14px; margin: 16px; background: #ffffff; color: #222; }
+        h1 { font-size: 18px; margin: 0 0 12px; }
+        .row { width: 460px; margin: 0 0 14px; }
+    </style>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.min.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="field-group.fixture.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="../kit/aui-test-kit.js"></script>
+    <script src="field-group.spec.js"></script>
+</head>
+<body ng-app="auiTest" ng-controller="GroupCtrl">
+<h1>aui-field-group</h1>
+
+<div class="row">
+    <aui-field-group id="g-price" aria-label="Price">
+        <aui-select group-width="150px" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.price" input-type="number" placeholder="Price"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-shares" aria-label="Shares">
+        <aui-select group-width="30%" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input group-width="2" ng-model="m.from" input-type="number"></aui-input>
+        <aui-input ng-model="m.to" input-type="number"></aui-input>
+        <aui-button group-width="60px" variant="outline" intent="neutral">Go</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-under" aria-label="Price, another">
+        <aui-select group-width="150px" ng-model="m.low" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.lowPrice" input-type="number" placeholder="Price"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-search" aria-label="Search">
+        <aui-input ng-model="m.q" placeholder="Keyword" clearable></aui-input>
+        <aui-button intent="brand" size="sm" on-click="searches = searches + 1">Search</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-range" aria-label="Price range">
+        <aui-select group-width="130px" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.from" input-type="number" placeholder="From"></aui-input>
+        <span class="aui-field-group__text" ng-if="showTo">–</span>
+        <aui-input ng-if="showTo" group-width="2" ng-model="m.to" input-type="number" placeholder="To"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-x" aria-label="Widths written by the page">
+        <aui-select group-width="{{ w.sel }}" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input group-width="{{ w.inp }}" ng-model="m.price" input-type="number"></aui-input>
+        <aui-button group-width="{{ w.btn }}" variant="outline" intent="neutral">Search</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-dyn" size="{{ gsize }}" aria-label="Size from the page">
+        <aui-select ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.price" input-type="number"></aui-input>
+        <aui-button variant="outline" intent="neutral">Go</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-multi" aria-label="Several values">
+        <span class="aui-field-group__text">In</span>
+        <aui-select ng-model="m.many" options="manyOptions" label-field="label" value-field="value" multiple aria-label="Values"></aui-select>
+        <aui-select ng-model="m.two" options="manyOptions" label-field="label" value-field="value" multiple max-tag-count="2" aria-label="Two values"></aui-select>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-btn-solid" aria-label="Save">
+        <aui-button intent="brand">Save</aui-button>
+        <aui-button intent="brand">Save and new</aui-button>
+        <aui-button intent="brand" aria-label="More">v</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-btn-soft" aria-label="Period">
+        <aui-button variant="soft" intent="neutral">Day</aui-button>
+        <aui-button variant="soft" intent="neutral">Week</aui-button>
+    </aui-field-group>
+    <aui-field-group id="g-btn-outline" aria-label="Edit">
+        <aui-button variant="outline" intent="neutral">Edit</aui-button>
+        <aui-button variant="outline" intent="neutral">Copy</aui-button>
+    </aui-field-group>
+    <aui-button id="b-alone" intent="brand">Alone</aui-button>
+</div>
+<div class="row">
+    <aui-field-group id="g-own-width" aria-label="An input with its own width">
+        <aui-input width="280" ng-model="m.price" input-type="number"></aui-input>
+        <aui-select group-width="70%" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-block" aria-label="A block button">
+        <aui-input ng-model="m.q"></aui-input>
+        <aui-button block="true" variant="outline" intent="neutral">Go</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-resp" aria-label="Multiple, written two ways">
+        <aui-select ng-model="m.many" options="manyOptions" label-field="label" value-field="value" multiple aria-label="Values"></aui-select>
+        <aui-select ng-model="m.two" options="manyOptions" label-field="label" value-field="value" data-multiple aria-label="Values too"></aui-select>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-count" aria-label="A count of the page's own">
+        <aui-select group-width="100px" ng-model="m.many" options="manyOptions" label-field="label" value-field="value" multiple max-tag-count="5" aria-label="Values"></aui-select>
+        <aui-input ng-model="m.q"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-once" size="{{ ::onceSize }}" aria-label="One-time size">
+        <aui-select ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-if="showOnce" ng-model="m.price" input-type="number"></aui-input>
+    </aui-field-group>
+    <aui-field-group id="g-attr" ng-attr-size="{{ attrSize }}" aria-label="ng-attr size">
+        <aui-select ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.price" input-type="number"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-select id="s-locked" size="small" ng-model="m.lock" options="manyOptions" label-field="label" value-field="value" multiple max-tag-count="1" disabled="true" aria-label="Locked"></aui-select>
+    <aui-field-group id="g-locked" size="small" aria-label="Locked in a small group">
+        <aui-select ng-model="m.lock" options="manyOptions" label-field="label" value-field="value" multiple disabled="true" aria-label="Locked"></aui-select>
+        <aui-input ng-model="m.q"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-icon" aria-label="Icon buttons">
+        <aui-input ng-model="m.q"></aui-input>
+        <aui-button id="b-icon-wide" group-width="80px" icon="search" aria-label="Search"></aui-button>
+        <aui-button id="b-icon-bad" group-width="abc" icon="search" aria-label="Find"></aui-button>
+        <span id="t-own-flex" class="aui-field-group__text" style="flex: 0 0 50px" group-width="{{ w.txt }}">kg</span>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-small" size="small" aria-label="Small">
+        <aui-select group-width="130px" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.price" input-type="number"></aui-input>
+        <span class="aui-field-group__text">kg</span>
+        <aui-button variant="outline" intent="neutral">Apply</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-large" size="large" aria-label="Large">
+        <aui-select group-width="130px" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.price" input-type="number"></aui-input>
+        <span class="aui-field-group__text">kg</span>
+        <aui-button variant="outline" intent="neutral" size="xs">Apply</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-req" aria-label="Required price">
+        <aui-select group-width="150px" ng-model="m.op" options="ops" label-field="label" value-field="value" aria-label="Condition"></aui-select>
+        <aui-input ng-model="m.req" input-type="number" placeholder="Price" ng-required="true" error-text="Enter a price"></aui-input>
+        <aui-button variant="outline" intent="neutral">Apply</aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-own" size="large" role="presentation" aria-label="Own settings">
+        <aui-input ng-model="m.w" input-style-type="basic" size="small" placeholder="Weight"></aui-input>
+        <aui-select group-width="100px" ng-model="m.unit" options="units" label-field="label" value-field="value" aria-label="Unit"></aui-select>
+    </aui-field-group>
+</div>
+</body>
+</html>

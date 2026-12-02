@@ -19,6 +19,7 @@
     "components/button/button.js",
     "components/checkbox/checkbox.js",
     "components/tag/tag.js",
+    "components/field-group/field-group.js",
     "components/pagination/pagination.js",
     "components/select/select.js",
     "components/tree-select/tree-engine.js",
@@ -46,6 +47,7 @@
     "components/checkbox/checkbox.css",
     "components/pagination/pagination.css",
     "components/tag/tag.css",
+    "components/field-group/field-group.css",
     "styles/theme.css"
   ]
 }

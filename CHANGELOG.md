@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `aui-field-group`: two or more parts shown as one control (a condition and its value, a value and its unit, a field
+  and its button): the family's fields and buttons and plain text, each keeping its model, keys, checks, message and
+  list; one border between parts, square corners where they meet, one height (`size` small / large given to its fields
+  without one), the hovered, invalid or focused part over its neighbours, a list opening over the page as anywhere else.
+  CSS and a compile step, no watcher.
 - `aui-tag`: a small label - a status, a category, a filter. Its look is CSS from its attributes (`intent`, `variant`
   soft / solid / outline / dot, `size` 2xs / xs / sm / md / lg / xl, `shape` pill), so thousands cost no watcher; the
   default has aui-select's tag colours and aui-button's xs size, every size is aui-button's (as high as the button of
@@ -70,6 +75,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- aui-select and aui-tree-select, `size="small"`: a locked tag (a disabled field, a disabled value) keeps the small
+  size's line; its 2px above and below made the field 32px high instead of 28px.
 - aui-select and aui-tree-select, `max-tag-count="responsive"`: the room left after the tags that fit whole shows the
   next tag cut with an ellipsis (at least two letters of it), before the "+N" tag. A line no longer leaves room
   empty that could show a tag, and one more pick (a wider "+N") no longer drops a tag for a gap.

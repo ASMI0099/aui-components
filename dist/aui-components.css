@@ -4315,6 +4315,8 @@ aui-button {
 /* Tags that cannot be removed (disabled nodes) have no remove button. Without it, the aui-select text cap
    (max-width: 92% of the tag's own width) would cut even short names, so the text may use the whole tag instead
    and still ends in an ellipsis when the tag reaches its own max-width. */
+/* (a small field's tags have no padding above and below - field-extras.css; the rule after this one keeps it so for
+   the locked ones too: their 2px made a small field 32px high instead of 28px) */
 .aui-select__tag.aui-select__tag--locked {
     padding: 2px 10px;
     color: var(--aui-control-muted-color);
@@ -4323,6 +4325,11 @@ aui-button {
 .aui-select__tag.aui-select__tag--locked .aui-select__tag-text {
     max-width: none;
     min-width: 0;
+}
+
+.aui-select--small .aui-select__tag.aui-select__tag--locked {
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 /* Server-side search: spinner in place of the search icon, "Searching..." row, note when the server found more */
@@ -7517,6 +7524,204 @@ aui-tag-group:focus-visible {
         outline: 2px solid Highlight;
         outline-offset: 2px;
     }
+}
+
+/* ---- src/components/field-group/field-group.css ---- */
+/* aui-field-group: its parts in one row, joined - one border between two parts (each after the first lies 1px over the
+   one before), square corners where they meet, one height. A part's message line stays under that part: the parts sit
+   at the top, so a message never stretches a neighbour. The hovered or invalid part's frame, and the focused or open
+   one's above it, are drawn over their neighbours by a z-index on the frames alone: the group and its parts make no
+   layer of their own, so a select's panel (a sibling of its frame, z-index 1050) stays above the page as anywhere else.
+   No :is() and no :has(): every rule here holds in older browsers too. */
+aui-field-group {
+    --aui-field-group-height: var(--aui-control-height);
+    --aui-field-group-text-size: var(--aui-control-value-size);
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+aui-field-group[size="small"] {
+    --aui-field-group-height: 28px;
+    --aui-field-group-text-size: calc(var(--aui-font-13) * 1px);
+}
+
+aui-field-group[size="large"] {
+    --aui-field-group-height: 40px;
+    --aui-field-group-text-size: calc(var(--aui-font-15) * 1px);
+}
+
+/* The group's size reaches its fields that have none of their own (a field's own size class wins): the tokens and the
+   small size's rules of field-extras.css, on each part's own root only (> * >: not a field inside a part's panel). From
+   the group's attribute however it is written - fixed, {{ }}, {{ :: }}, ng-attr-size - so the fields always match it. */
+aui-field-group[size="small"] > * > .aui-input:not(.aui-input--large),
+aui-field-group[size="small"] > * > .aui-select:not(.aui-select--large) {
+    --aui-control-height: 28px;
+    --aui-control-inner-height: 20px;
+    --aui-control-value-size: calc(var(--aui-font-13) * 1px);
+    --aui-control-label-size: calc(var(--aui-font-label-12) * 1px);
+}
+
+aui-field-group[size="large"] > * > .aui-input:not(.aui-input--small),
+aui-field-group[size="large"] > * > .aui-select:not(.aui-select--small) {
+    --aui-control-height: 40px;
+    --aui-control-inner-height: 30px;
+    --aui-control-value-size: calc(var(--aui-font-15) * 1px);
+    --aui-control-label-size: calc(var(--aui-font-label-14) * 1px);
+}
+
+aui-field-group[size="small"] > * > .aui-input:not(.aui-input--large) .aui-input__form-trigger,
+aui-field-group[size="small"] > * > .aui-select:not(.aui-select--large) .aui-select__trigger {
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+aui-field-group[size="small"] > * > .aui-select:not(.aui-select--large) .aui-select__tag {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+aui-field-group[size="small"] > * > .aui-input--row:not(.aui-input--large) .aui-control-clear,
+aui-field-group[size="small"] > * > .aui-input:not(.aui-input--large) .aui-input__eye {
+    width: 20px !important;
+    height: 20px !important;
+}
+
+aui-field-group[size="small"] > * > .aui-input--row:not(.aui-input--large) .aui-control-clear-svg,
+aui-field-group[size="small"] > * > .aui-input:not(.aui-input--large) .aui-input__eye-svg {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+/* The fields share the row (a part's group-width gives it a share or a width); buttons and texts take their own width.
+   Every part keeps a least width that no width given to it goes under: a select, tree-select or date picker its own
+   100px, an input five characters (room for a few digits beside its clear button), a button or a text its content.
+   A least width is fixed, never the text chosen: with the text's, a longer value widened the part and moved the
+   others. The group's own least width is theirs together. */
+aui-field-group > * {
+    flex: 1 1 0%;
+    min-width: 0;
+    margin: 0;
+}
+
+aui-field-group > aui-input {
+    min-width: calc(5 * var(--aui-field-group-text-size));
+}
+
+aui-field-group > aui-select,
+aui-field-group > aui-tree-select,
+aui-field-group > aui-date-picker {
+    min-width: 100px;
+}
+
+aui-field-group > * + * {
+    margin-left: -1px;
+}
+
+aui-field-group > aui-button,
+aui-field-group > .aui-field-group__text {
+    flex: none;
+    min-width: auto;
+}
+
+/* a part's width is the group's: an aui-input's own width (written on its root's style: !important) and a block
+   button's whole row are set aside; a button with a group-width fills its part (an icon-only one is square otherwise;
+   min-width, so a natural one keeps its own) */
+aui-field-group > aui-input > .aui-input {
+    width: auto !important;
+}
+
+aui-field-group > aui-button.aui-button-host--block {
+    width: auto;
+}
+
+aui-field-group > aui-button[group-width] .aui-button {
+    min-width: 100%;
+}
+
+/* square where two parts meet (!important: aui-input writes its corners on its frame's own style) */
+aui-field-group > :not(:first-child) .aui-select__trigger,
+aui-field-group > :not(:first-child) .aui-input__form-trigger,
+aui-field-group > :not(:first-child) .aui-button,
+aui-field-group > .aui-field-group__text:not(:first-child) {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+aui-field-group > :not(:last-child) .aui-select__trigger,
+aui-field-group > :not(:last-child) .aui-input__form-trigger,
+aui-field-group > :not(:last-child) .aui-button,
+aui-field-group > .aui-field-group__text:not(:last-child) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+/* the active part over its neighbours. The fields' frames are positioned already; a button's box is made so here (in a
+   group only): its own parts are placed in boxes of their own (its inner box, its host), so none of them moves. */
+aui-field-group .aui-button {
+    position: relative;
+}
+
+aui-field-group .aui-select__trigger:hover,
+aui-field-group .aui-input__form-trigger:hover,
+aui-field-group .aui-button:hover,
+aui-field-group .aui-select__trigger--invalid,
+aui-field-group .aui-input__form-trigger--invalid {
+    z-index: 1;
+}
+
+aui-field-group .aui-select__trigger:focus-within,
+aui-field-group .aui-select--open .aui-select__trigger,
+aui-field-group .aui-input__form-trigger:focus-within {
+    z-index: 2;
+}
+
+/* its own rule: a browser without :focus-visible drops only this one */
+aui-field-group .aui-button:focus-visible {
+    z-index: 2;
+}
+
+/* a button: the group's height, its text size and the fields' corners, whatever its own size */
+aui-field-group .aui-button,
+aui-field-group .aui-button[data-size] {
+    --aui-button-height: var(--aui-field-group-height);
+    --aui-button-font-size: var(--aui-field-group-text-size);
+    --aui-button-radius: var(--aui-control-radius);
+}
+
+/* Two buttons side by side whose borders do not show (solid, soft): a 1px line where they meet, on the second one, in
+   its own text colour, faint - it reads on every intent's fill, in every theme, and fades with a disabled button.
+   Drawn on its ::before (aui-button uses none of its own; not its box-shadow, which is the focus ring), laid over the
+   joint (the button's left border), so nothing moves. Outline, dashed and elevated buttons show their borders: no
+   line. Ghost and link buttons have no box to join (not for a group). */
+aui-field-group > aui-button + aui-button .aui-button[data-variant="solid"]::before,
+aui-field-group > aui-button + aui-button .aui-button[data-variant="soft"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* a plain text between or beside the fields ("-", a unit): a cell of the fields' look */
+.aui-field-group__text {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--aui-field-group-height);
+    padding: 0 10px;
+    border: 1px solid var(--aui-control-border-color);
+    border-radius: var(--aui-control-radius);
+    background: var(--aui-control-background-color);
+    color: var(--aui-control-label-color);
+    font-size: var(--aui-field-group-text-size);
+    line-height: 1;
+    white-space: nowrap;
 }
 
 /* ---- src/styles/theme.css ---- */
