@@ -32,4 +32,10 @@ angular.module('auiTest', ['aui'])
         $scope.m.many = [1, 2, 3, 4, 5, 6, 7, 8];
         $scope.m.two = [1, 2, 3, 4, 5];
         $scope.searches = 0;
+        $scope.w.important = '';
+        // many picked in a narrow group: the "+N" whole (125 and 1250 picked)
+        $scope.lotsOptions = [];
+        for (let i = 1; i <= 1300; i++) $scope.lotsOptions.push({value: i, label: 'Value ' + i});
+        $scope.m.lots125 = $scope.lotsOptions.slice(0, 125).map(o => o.value);
+        $scope.m.lots1250 = $scope.lotsOptions.slice(0, 1250).map(o => o.value);
     }]);

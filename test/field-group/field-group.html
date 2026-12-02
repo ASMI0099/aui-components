@@ -7,6 +7,7 @@
         body { font-family: Arial, sans-serif; font-size: 14px; margin: 16px; background: #ffffff; color: #222; }
         h1 { font-size: 18px; margin: 0 0 12px; }
         .row { width: 460px; margin: 0 0 14px; }
+        .row--narrow { width: 160px; }
     </style>
     <link rel="stylesheet" href="../../dist/aui-components.css"/>
     <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
@@ -171,6 +172,42 @@
     <aui-field-group id="g-own" size="large" role="presentation" aria-label="Own settings">
         <aui-input ng-model="m.w" input-style-type="basic" size="small" placeholder="Weight"></aui-input>
         <aui-select group-width="100px" ng-model="m.unit" options="units" label-field="label" value-field="value" aria-label="Unit"></aui-select>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-data-width" aria-label="Width written as data-group-width">
+        <aui-input ng-model="m.q"></aui-input>
+        <aui-button id="b-data-wide" data-group-width="120px" icon="search" aria-label="Search"></aui-button>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-own-grow" aria-label="The page's own inline flex">
+        <aui-input id="i-grow" ng-model="m.q" style="flex-grow: 3" group-width="abc"></aui-input>
+        <aui-input id="i-important" ng-model="m.q" style="flex: 2 1 0% !important" group-width="{{ w.important }}"></aui-input>
+        <aui-input ng-model="m.q"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row">
+    <aui-field-group id="g-late" aria-label="A part put in later">
+        <aui-input ng-model="m.q"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row row--narrow">
+    <aui-field-group id="g-narrow-125" aria-label="125 picked, narrow">
+        <aui-select ng-model="m.lots125" options="lotsOptions" label-field="label" value-field="value" multiple clearable aria-label="Values"></aui-select>
+        <aui-input ng-model="m.q"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row row--narrow">
+    <aui-field-group id="g-narrow-1250" aria-label="1250 picked, narrow">
+        <aui-select ng-model="m.lots1250" options="lotsOptions" label-field="label" value-field="value" multiple clearable aria-label="Values"></aui-select>
+        <aui-input ng-model="m.q"></aui-input>
+    </aui-field-group>
+</div>
+<div class="row row--narrow">
+    <aui-field-group id="g-narrow-tree" aria-label="125 picked in a tree, narrow">
+        <aui-tree-select ng-model="m.lots125" options="lotsOptions" label-field="label" value-field="value" multiple clearable aria-label="Values"></aui-tree-select>
+        <aui-input ng-model="m.q"></aui-input>
     </aui-field-group>
 </div>
 </body>

@@ -66,7 +66,8 @@ aui-field-group[size="small"] > * > .aui-input:not(.aui-input--large) .aui-input
 
 /* The fields share the row (a part's group-width gives it a share or a width); buttons and texts take their own width.
    Every part keeps a least width that no width given to it goes under: a select, tree-select or date picker its own
-   100px, an input five characters (room for a few digits beside its clear button), a button or a text its content.
+   100px (a multiple one 124px: its clear button, arrow and padding take 67px, and "+9999" 56px; in 100px "+125" read
+   "+12"), an input five characters (room for a few digits beside its clear button), a button or a text its content.
    A least width is fixed, never the text chosen: with the text's, a longer value widened the part and moved the
    others. The group's own least width is theirs together. */
 aui-field-group > * {
@@ -85,6 +86,11 @@ aui-field-group > aui-date-picker {
     min-width: 100px;
 }
 
+aui-field-group > aui-select.aui-field-group__multiple,
+aui-field-group > aui-tree-select.aui-field-group__multiple {
+    min-width: 124px;
+}
+
 aui-field-group > * + * {
     margin-left: -1px;
 }
@@ -93,6 +99,12 @@ aui-field-group > aui-button,
 aui-field-group > .aui-field-group__text {
     flex: none;
     min-width: auto;
+}
+
+/* a part's group-width (kept on the part by field-group.js): over the flex above and the page's own inline one
+   (!important; one the page marked !important itself still wins) */
+aui-field-group > .aui-field-group__sized {
+    flex: var(--aui-group-flex) !important;
 }
 
 /* a part's width is the group's: an aui-input's own width (written on its root's style: !important) and a block
@@ -106,7 +118,7 @@ aui-field-group > aui-button.aui-button-host--block {
     width: auto;
 }
 
-aui-field-group > aui-button[group-width] .aui-button {
+aui-field-group > aui-button.aui-field-group__sized .aui-button {
     min-width: 100%;
 }
 

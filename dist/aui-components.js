@@ -9397,7 +9397,8 @@ angular.module('aui')
      * Before its parts are compiled, the group gives them what being one row needs, each only when the page has not set
      * it (in any of the attribute's forms: name, data-name, x-name, ng-attr-name): an aui-input the boxed style
      * (input-style-type="form": the default style has no box to join); a multiple select or tree-select one line of tags
-     * (max-tag-count, the string 'responsive': written as a word it would be read as the page's variable). Attributes
+     * (max-tag-count, the string 'responsive': written as a word it would be read as the page's variable), and always
+     * the class aui-field-group__multiple: a least width that holds its "+N" (field-group.css). Attributes and a class
      * only, set once: nothing runs afterwards. role="group": name it with aria-label or aria-labelledby. A part's width:
      * group-width (below).
      */
@@ -9412,6 +9413,7 @@ angular.module('aui')
                     if (part.tagName === 'AUI-INPUT') give(part, 'input-style-type', 'form');
                     if ((part.tagName === 'AUI-SELECT' || part.tagName === 'AUI-TREE-SELECT') && has(part, 'multiple')) {
                         give(part, 'max-tag-count', "'responsive'");
+                        part.classList.add('aui-field-group__multiple');
                     }
                 });
                 if (!group.hasAttribute('role')) group.setAttribute('role', 'group');
@@ -9425,8 +9427,11 @@ angular.module('aui')
      * it, and gives way when the row is too narrow. Whatever the value, the part keeps its least width (field-group.css):
      * so "1%" or "2px" gives a small part that still works, and "120%" or "2000px" the room the others leave. Anything
      * else ("80vw", "abc", "-5") is ignored: the part keeps the flex it had (the page's own, else the shared row).
-     * Followed when it changes ({{ }}), on the part itself, so a part that ng-if brings back has it too; applied only
-     * while the part is in a group (elsewhere the page's own layout is left alone).
+     * Followed when it changes ({{ }}), on the part itself, so a part that ng-if brings back has it too.
+     * The part's own flex is never written: the width is kept on the part (--aui-group-flex, and the class
+     * aui-field-group__sized while it is one) and field-group.css applies it whenever the part is in a group - also a
+     * part put into one after it was compiled. Elsewhere nothing changes. Over the page's own inline flex a width wins,
+     * except one the page marked !important; an ignored value leaves the page's flex as it wrote it.
      */
     .directive('groupWidth', function () {
         function flexOf(width) {
@@ -9439,10 +9444,11 @@ angular.module('aui')
             restrict: 'A',
             link: function (scope, element, attrs) {
                 const part = element[0];
-                const own = part.style.flex;   // the page's own inline flex, given back when the width is not one
                 attrs.$observe('groupWidth', value => {
-                    if (!part.parentNode || part.parentNode.tagName !== 'AUI-FIELD-GROUP') return;
-                    part.style.flex = flexOf(value) || own;
+                    const flex = flexOf(value);
+                    if (flex) part.style.setProperty('--aui-group-flex', flex);
+                    else part.style.removeProperty('--aui-group-flex');
+                    part.classList.toggle('aui-field-group__sized', !!flex);
                 });
             }
         };

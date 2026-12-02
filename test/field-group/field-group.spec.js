@@ -297,10 +297,10 @@
             const square = [round(rect(host('b-icon-bad').querySelector('.aui-button')).width), round(rect(host('b-icon-bad').querySelector('.aui-button')).height)];
             apply(s => { s.w.txt = '80px'; });
             await sleep(40);
-            const set = host('t-own-flex').style.flex;
+            const set = css(host('t-own-flex'), 'flex');
             apply(s => { s.w.txt = 'abc'; });
             await sleep(40);
-            return {wide, square, ownFlex: [set, host('t-own-flex').style.flex]};
+            return {wide, square, ownFlex: [set, css(host('t-own-flex'), 'flex')]};
         });
 
     T('FG22 the focus rules: the fields\' in one rule, the button\'s :focus-visible in its own (a browser without it drops only that one)',
@@ -336,6 +336,53 @@
                 alone: line(alone), aloneStatic: css(alone, 'position') === 'static',
                 positioned: solid.every(b => css(b, 'position') === 'relative'), focused
             };
+        });
+
+    T('FG23 group-width written as data-group-width: an icon-only button fills its part (120px) as with group-width',
+        {host: 120, button: 120},
+        async () => {
+            const host = document.getElementById('b-data-wide');
+            return {host: round(rect(host).width), button: round(rect(host.querySelector('.aui-button')).width)};
+        });
+
+    T('FG24 the page\'s own inline flex is never rewritten: an ignored group-width keeps a lone flex-grow (3); the page\'s !important flex wins over a group-width and keeps its !important',
+        {grow: {style: 'flex-grow: 3', grow: '3'}, important: {grow: '2', priority: 'important', after: 'important'}},
+        async () => {
+            const grow = document.getElementById('i-grow');
+            const imp = document.getElementById('i-important');
+            apply(s => { s.w.important = '80px'; });
+            await sleep(40);
+            const withWidth = css(imp, 'flex-grow');
+            const priority = imp.style.getPropertyPriority('flex-grow');
+            apply(s => { s.w.important = 'abc'; });
+            await sleep(40);
+            return {grow: {style: grow.getAttribute('style'), grow: css(grow, 'flex-grow')},
+                important: {grow: withWidth, priority, after: imp.style.getPropertyPriority('flex-grow')}};
+        });
+
+    T('FG25 a part compiled on its own and put into a group after its first digest takes its group-width (160px)',
+        {width: 160},
+        async () => {
+            const injector = angular.element(document.body).injector();
+            const part = injector.get('$compile')('<aui-input ng-model="m.q" group-width="160px"></aui-input>')(scope())[0];
+            apply(() => {});
+            group('g-late').appendChild(part);
+            apply(() => {});
+            await sleep(40);
+            return {width: round(rect(part).width)};
+        });
+
+    T('FG26 a multiple select or tree-select in a narrow group keeps 124px: its "+N" whole beside the clear button and arrow ("+125", "+1250")',
+        {parts: [{width: 124, count: '+125', whole: true}, {width: 124, count: '+1250', whole: true}, {width: 124, count: '+125', whole: true}]},
+        async () => {
+            await sleep(200);
+            const parts = ['g-narrow-125', 'g-narrow-1250', 'g-narrow-tree'].map(id => group(id).children[0]);
+            return {parts: parts.map(part => {
+                const count = part.querySelector('.aui-select__tag--count');
+                const row = count.parentNode;
+                return {width: round(rect(part).width), count: count.textContent.trim(),
+                    whole: count.scrollWidth <= count.clientWidth && rect(count).right <= rect(row).right + 0.5};
+            })};
         });
 
     T('FG0 no Angular errors on the page',
