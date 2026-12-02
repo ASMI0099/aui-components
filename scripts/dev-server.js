@@ -3,6 +3,8 @@
  *
  *   node scripts/dev-server.js [port]        (default 5180; PORT can also come from the environment)
  *
+ * - A port in use (another project's server) is passed over for the next free one, up to 20 further, as Vite does;
+ *   the address it listens on is printed. Port 0 takes any free port (the runners).
  * - Listens on 127.0.0.1 only. Nothing is cached, so a page always runs the current code.
  * - /dist/aui-components.js and .css are built from src/ on every request (scripts/lib/bundle.js). With
  *   {dist: true} (the test runner's --dist) the files in dist/ are served instead, the minified ones under the same
@@ -168,11 +170,25 @@ function start(options) {
         serveFile(req, res, file);
     });
     return new Promise(function (resolve, reject) {
-        server.once('error', reject);
-        server.listen(port, HOST, function () {
+        let tried = port;
+        function onError(error) {
+            // in use: the next port (not for 0, which never is); any other error, or 20 in use, ends the start
+            if (error.code === 'EADDRINUSE' && port !== 0 && tried < port + 20) {
+                tried += 1;
+                server.listen(tried, HOST);
+            } else {
+                server.removeListener('listening', onListening);
+                reject(error);
+            }
+        }
+        function onListening() {
+            server.removeListener('error', onError);   // later errors are the running server's own
             const actual = server.address().port;
-            resolve({server: server, port: actual, url: 'http://' + HOST + ':' + actual});
-        });
+            resolve({server: server, port: actual, url: 'http://' + HOST + ':' + actual, requested: port});
+        }
+        server.on('error', onError);
+        server.once('listening', onListening);
+        server.listen(port, HOST);
     });
 }
 
@@ -181,7 +197,7 @@ module.exports = {start: start};
 if (require.main === module) {
     const port = process.argv[2] ? Number(process.argv[2]) : undefined;
     start({port: port}).then(function (info) {
-        console.log('aui-components dev server: ' + info.url + '/');
+        console.log('aui-components dev server: ' + info.url + '/' + (info.port !== info.requested ? '   (port ' + info.requested + ' was in use)' : ''));
     }, function (error) {
         console.error('dev server failed to start:', error.message);
         process.exit(1);
