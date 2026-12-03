@@ -131,6 +131,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-date-picker`: a page's rules for tables reached its calendar where the field sits in a table or a styled
+  area (a data grid's first-column width, header fonts and fills, cell padding and borders, zebra rows, a phone's
+  stacked cells): its columns were uneven and its header took the page's look. The day grid keeps its own now.
 - `aui-modal` (and the message box): on a page whose CSS reset sets `* { margin: 0 }` (most resets do) the dialog sat in
   the window's top left corner: it centres itself now (`margin: auto`), as the browser's own dialog does.
 - A dropdown's panel (aui-select, aui-tree-select, aui-date-picker) showed a scrollbar over all of it when its

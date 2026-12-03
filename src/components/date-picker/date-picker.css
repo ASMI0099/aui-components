@@ -438,33 +438,62 @@
     white-space: pre;
 }
 
-/* The day grid: always six weeks, so the panel keeps its height from month to month */
+/* The day grid: always six weeks, so the panel keeps its height from month to month. It is a table inside the field,
+   so a page's rules for tables reach it where the field sits in one (a data grid: its first column's width, its header
+   font and fill, cell padding and borders, zebra rows, a phone's stacked cells): what its layout and look rest on is
+   held here (!important), each value the browser's or its own. */
 .aui-date-picker__grid {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 2px;
-    table-layout: fixed;
-    margin: 0;
-    padding: 0;
-    border: 0;
+    display: table !important;
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 2px !important;
+    table-layout: fixed !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.aui-date-picker__grid > thead {
+    display: table-header-group !important;
+}
+
+.aui-date-picker__grid > tbody {
+    display: table-row-group !important;
+}
+
+.aui-date-picker__grid tr {
+    display: table-row !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.aui-date-picker__grid th,
+.aui-date-picker__grid td {
+    display: table-cell !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    font-family: inherit !important;
+    font-style: normal !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
 }
 
 .aui-date-picker__grid th {
     height: 30px;
-    padding: 0;
-    border: 0;
-    text-align: center;
-    font-size: calc(var(--aui-font-12) * 1px);
-    font-weight: 500;
-    color: var(--aui-control-muted-color);
+    font-size: calc(var(--aui-font-12) * 1px) !important;
+    font-weight: 500 !important;
+    color: var(--aui-control-muted-color) !important;
 }
 
 .aui-date-picker__grid td {
     height: 34px;
-    padding: 0;
-    border: 0;
-    text-align: center;
-    background: transparent;
 }
 
 .aui-date-picker__panel .aui-date-picker__day {
@@ -1020,12 +1049,13 @@
     width: 592px;
 }
 
+/* !important as the grid's cells (above): over them, and over a page's table rules */
 .aui-date-picker__grid .aui-date-picker__week-head,
 .aui-date-picker__grid .aui-date-picker__week-no {
-    width: 32px;
-    font-size: calc(var(--aui-font-11) * 1px);
-    font-weight: 500;
-    color: var(--aui-calendar-muted-color, #9aa8b8);
+    width: 32px !important;
+    font-size: calc(var(--aui-font-11) * 1px) !important;
+    font-weight: 500 !important;
+    color: var(--aui-calendar-muted-color, #9aa8b8) !important;
     font-variant-numeric: tabular-nums;
 }
 

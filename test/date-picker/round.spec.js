@@ -341,6 +341,32 @@
             return {day: geo('r-spanrule'), range: geo('r-spanrange')};
         });
 
+    T('DR22 a page\'s table rules (a data grid around the field: its first column\'s width, header fonts and fill, cell padding and borders, zebra rows, stacked cells) do not reach the calendar: seven equal columns, its own header look, no fill',
+        {equal: true, headFont: true, headAlign: 'center', headFill: 'rgba(0, 0, 0, 0)', rowFill: 'rgba(0, 0, 0, 0)', cell: ['table-cell', '0px', '0px']},
+        async () => {
+            const hostile = document.createElement('style');
+            hostile.textContent = 'table th:first-child { width: 9rem; } th { font-family: monospace; white-space: nowrap; text-align: left; background: rgb(230, 230, 230); } ' +
+                'td { padding: 8px; border: 1px solid red; } tr:nth-child(even) { background: rgb(220, 220, 220); } table, thead, tbody, tr, th, td { display: block; }';
+            document.head.appendChild(hostile);
+            await press('r-day');
+            const grid = panel('r-day').querySelector('.aui-date-picker__grid');
+            const heads = Array.from(grid.querySelectorAll('thead th'));
+            const widths = heads.map(th => th.getBoundingClientRect().width);
+            const row = grid.querySelectorAll('tbody tr')[1];
+            const td = row.querySelector('td');
+            const out = {
+                equal: widths.length === 7 && Math.max.apply(null, widths) - Math.min.apply(null, widths) < 1,
+                headFont: getComputedStyle(heads[0]).fontFamily === getComputedStyle(panel('r-day')).fontFamily,
+                headAlign: getComputedStyle(heads[0]).textAlign,
+                headFill: getComputedStyle(heads[0]).backgroundColor,
+                rowFill: getComputedStyle(row).backgroundColor,
+                cell: [getComputedStyle(td).display, getComputedStyle(td).paddingTop, getComputedStyle(td).borderTopWidth]
+            };
+            await close('r-day');
+            hostile.remove();
+            return out;
+        });
+
     T('DR99 no Angular errors other than the ones thrown on purpose',
         {errors: []},
         async () => ({errors: window.__ngErrors.slice()}));
