@@ -112,6 +112,8 @@
     --aui-tag-background-hover: rgba(255, 255, 255, 0.12);
     --aui-tag-border-hover-color: rgba(255, 255, 255, 0.18);
     --aui-tag-remove-color: #9c9c9c;
+    --aui-tag-dot-lightness-min: 0.62;
+    --aui-tag-dot-lightness-max: 1;
     --aui-clear-background: #333333;
     --aui-clear-color: #b3b3b3;
     --aui-clear-hover-background: #6b6b6b;
@@ -336,6 +338,8 @@
         --aui-tag-background-hover: rgba(255, 255, 255, 0.12);
         --aui-tag-border-hover-color: rgba(255, 255, 255, 0.18);
         --aui-tag-remove-color: #9c9c9c;
+        --aui-tag-dot-lightness-min: 0.62;
+        --aui-tag-dot-lightness-max: 1;
         --aui-clear-background: #333333;
         --aui-clear-color: #b3b3b3;
         --aui-clear-hover-background: #6b6b6b;
@@ -509,6 +513,8 @@
     --aui-tag-background-hover: initial;
     --aui-tag-border-hover-color: initial;
     --aui-tag-remove-color: initial;
+    --aui-tag-dot-lightness-min: initial;
+    --aui-tag-dot-lightness-max: initial;
     --aui-clear-background: initial;
     --aui-clear-color: initial;
     --aui-clear-hover-background: initial;

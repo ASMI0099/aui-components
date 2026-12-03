@@ -347,6 +347,41 @@
             return result;
         });
 
+    T('TG16 a custom colour\'s dot (variant="dot") 3:1 or more against its tag in the light, dark and black themes (a slate, black, white or pale one too); a colour in range keeps its own dot',
+        {failing: [], kept: ['light #7c3aed', 'light #0891b2', 'dark #facc15', 'black #65a30d']},
+        async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const box = host('contrast');
+            const colours = ['#334155', '#1e1b4b', '#000000', '#ffffff', '#fde68a', '#facc15', '#7c3aed', '#db2777', '#0891b2', '#65a30d'];
+            box.innerHTML = colours.map(c => `<aui-tag color="${c}" variant="dot">${c}</aui-tag>`).join('');
+            const s = scope().$new();
+            $compile(box)(s);
+            s.$digest();
+            const failing = [];
+            const kept = [];
+            const keep = ['light #7c3aed', 'light #0891b2', 'dark #facc15', 'black #65a30d'];
+            for (const [theme, surface] of [['light', '#ffffff'], ['dark', '#191919'], ['black', '#000000']]) {
+                if (theme === 'light') document.documentElement.removeAttribute('data-aui-theme');
+                else document.documentElement.setAttribute('data-aui-theme', theme);
+                box.style.background = surface;
+                await sleep(30);
+                Array.prototype.forEach.call(box.querySelectorAll('aui-tag'), tag => {
+                    const fill = css(tag, 'background-color');
+                    const dot = paint([surface, fill, getComputedStyle(tag, '::before').backgroundColor]);
+                    const r = ratio(dot, paint([surface, fill]));
+                    const name = theme + ' ' + tag.textContent.trim();
+                    if (r < 3) failing.push(name + ' ' + r.toFixed(2));
+                    const own = paint([surface, fill, tag.textContent.trim()]);
+                    if (keep.indexOf(name) >= 0 && dot.every((v, i) => Math.abs(v - own[i]) <= 1)) kept.push(name);
+                });
+            }
+            document.documentElement.removeAttribute('data-aui-theme');
+            s.$destroy();
+            box.textContent = '';
+            box.style.background = '';
+            return {failing, kept};
+        });
+
     T('TG0 no Angular errors on the page',
         {errors: []},
         async () => ({errors: AuiTest.angularErrors()}));

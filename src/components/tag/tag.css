@@ -163,10 +163,14 @@ aui-tag-group[size="xl"] :is(aui-tag, .aui-tag):not([size]) {
     --aui-tag-dot: var(--aui-tag-custom);
 }
 /* on its fill, white or black: white below the lightness where both read alike (0.5636: about 4.6:1 each), else black;
-   a step (rounded), never a grey between them (white without this CSS) */
+   a step (rounded), never a grey between them (white without this CSS).
+   Its dot (variant="dot") 3:1 or more against the tag, as a status mark should be: only its lightness moves, its hue
+   and chroma stay - at most 0.62 on a light page (a yellow or a white dot read 1.4:1 and 1.1:1), at least 0.62 on a
+   dark one (theme.css; a slate or a black dot read 1.3:1 and 1.6:1). A colour between keeps its own dot. */
 @supports (color: oklch(from red clamp(0, round(up, (0.5636 - l) * 1000, 1), 1) 0 0)) {
     :is(aui-tag, .aui-tag)[data-color] {
         --aui-tag-on-solid: oklch(from var(--aui-tag-custom) clamp(0, round(up, (0.5636 - l) * 1000, 1), 1) 0 0);
+        --aui-tag-dot: oklch(from var(--aui-tag-custom) clamp(var(--aui-tag-dot-lightness-min, 0), l, var(--aui-tag-dot-lightness-max, 0.62)) c h);
     }
 }
 

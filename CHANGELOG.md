@@ -18,7 +18,7 @@ All notable changes to this project are documented here. The format follows
   default has aui-select's tag colours and aui-button's xs size, every size is aui-button's (as high as the button of
   the size), the intents aui-button's colours, in every theme; its text centred in any font, down by what its letters
   reach. `icon`, `color` (any CSS colour: tint, border, fill, and a readable
-  text drawn from it), `max-width` (the label cut with an ellipsis, its whole text a tooltip while cut), `closable`
+  text drawn from it, a dot 3:1 or more in every theme), `max-width` (the label cut with an ellipsis, its whole text a tooltip while cut), `closable`
   with `on-close` (a promise: busy until it settles; the tag never removes itself, the page's data does, and the focus
   moves to the next tag), `checkable` with `ng-model` (a toggle, aria-pressed), `disabled`. The class on a page's own
   `<a>` or `<button>` gives the same look. `aui-tag-group`: tags in a wrapping row with `max` ("+N more" / "Show less"),
