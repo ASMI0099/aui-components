@@ -543,6 +543,24 @@
             return r;
         });
 
+    T('M24 a page\'s reset (* { margin: 0 }, as most resets have) leaves the dialog in the middle of the window: its centring is its own, not the browser\'s default margin',
+        {centredX: true, centredY: true},
+        async () => {
+            const reset = document.createElement('style');
+            reset.textContent = '* { margin: 0; }';
+            document.head.appendChild(reset);
+            apply(s => { s.open.plain = true; });
+            await sleep(600);
+            const r = dialog('m-plain').getBoundingClientRect();
+            // the window's room without its scrollbar: where a fixed box is centred
+            const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+            const out = {centredX: Math.abs(r.left - (w - r.right)) <= 2, centredY: Math.abs(r.top - (h - r.bottom)) <= 14};
+            apply(s => { s.open.plain = false; });
+            await sleep(400);
+            reset.remove();
+            return out;
+        });
+
     T('M11 no Angular errors on the page',
         {errors: []},
         async () => ({errors: AuiTest.angularErrors()}));

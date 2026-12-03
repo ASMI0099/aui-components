@@ -9,6 +9,9 @@
        The browser's own value for a dialog, given here so that a page's reset (dialog { padding: 0 }) does not take it
        away. */
     padding: 1em;
+    /* in the middle of the window: the browser centres a modal dialog by its own margin: auto, which a page's reset
+       (* { margin: 0 }, in most resets) took away - the dialog sat in the window's top left corner */
+    margin: auto;
     background-color: var(--aui-modal-background, #ffffff);
     color: var(--aui-modal-color, rgb(17 24 39));
     /* a white box: what it holds (links, controls, scrollbars) in the light scheme, also on a page that declares a dark
