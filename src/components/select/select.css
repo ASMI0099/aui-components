@@ -80,6 +80,10 @@
 .aui-select__panel {
     display: none;
     padding: 4px 0;
+    /* the panel itself never scrolls, its list does: shown as a popover it got the browser's overflow: auto, and a
+       content a fraction of a pixel taller than the panel (sub-pixel heights) showed a scrollbar over all of it. A date
+       panel too tall for the window is made to scroll by the panel engine (its own overflow-y, on its style). */
+    overflow: visible;
     border: 1px solid var(--aui-panel-border-color, rgba(15, 23, 42, 0.08));
     border-radius: 10px;
     background-color: var(--aui-panel-background, var(--aui-control-background-color));

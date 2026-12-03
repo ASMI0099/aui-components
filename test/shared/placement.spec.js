@@ -142,5 +142,33 @@
             return out;
         });
 
+    T('M10 the panel itself never scrolls (the browser gives a popover overflow: auto): only its list does - a panel a fraction of a pixel short of its content showed a whole scrollbar over it',
+        {tree: {overflow: 'visible', ownBar: 0}, list: {overflow: 'visible', ownBar: 0}, fraction: {overflow: 'visible', ownBar: 0}},
+        async () => {
+            const look = id => {
+                const p = panel(id);
+                const cs = getComputedStyle(p);
+                const borders = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+                return {overflow: cs.overflowY, ownBar: Math.round(p.offsetWidth - p.clientWidth - borders)};
+            };
+            const out = {};
+            for (const [name, id] of [['tree', 'p-tree-low'], ['list', 'p-few']]) {
+                await open(id);
+                await sleep(400);
+                out[name] = look(id);
+                await close();
+            }
+            // content a fraction taller than the panel's height (sub-pixel layout): still no scrollbar of its own
+            await open('p-few');
+            await sleep(300);
+            const p = panel('p-few');
+            p.style.height = (p.getBoundingClientRect().height - 1.5) + 'px';
+            await frames(2);
+            out.fraction = look('p-few');
+            p.style.height = '';
+            await close();
+            return out;
+        });
+
     AuiTest.run('aui-* family: dropdown placement', tests, {delay: 0});
 })();

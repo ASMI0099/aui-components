@@ -131,6 +131,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A dropdown's panel (aui-select, aui-tree-select, aui-date-picker) showed a scrollbar over all of it when its
+  content was a fraction of a pixel taller than the panel (shown as a popover, it had the browser's overflow: auto):
+  the panel itself no longer scrolls, only its list (a date panel too tall for the window still scrolls).
+
 - `aui-date-picker`: the panel shrank to the room on its side and scrolled (a scrollbar, its bottom out of sight) when
   the field neared the window's edge while it was open, though the other side had room. It is placed as a select's
   panel now: always joined to the field, never over it, whole on a side with room for all of it (it goes there also
