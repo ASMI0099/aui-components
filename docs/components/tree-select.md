@@ -37,7 +37,7 @@ Only the rows in view are drawn, so large trees open and search quickly.
 | `check-strictly` | With `multiple`: parents and children are checked independently. |
 | `value-strategy` | With linked checking, what the model holds: `all` (default), `parent` (a fully checked branch as its parent only) or `child` (the leaves only). |
 | `leaf-only` | One value: only leaves can be picked. |
-| `show-path` | The picked node shown as its whole path ("A / B / C"); `path-separator` changes " / " (read when a path is made: set it once; a path already looked up keeps its separator). |
+| `show-path` | The picked node shown as its whole path ("A / B / C"); `path-separator` changes " / " (read when a path is made: set it once; a path already looked up keeps its separator). AngularJS trims an attribute's spaces: a separator with spaces is written as an expression, `path-separator="{{ ' › ' }}"`. |
 | `show-line` | Guide lines between the levels. |
 | `max-tag-count`, `clearable`, `placeholder`, `searchable`, `search-placeholder`, `empty-text`, `panel-min-width`, `selected-labels` | As in [aui-select](select.md). |
 
