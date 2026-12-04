@@ -281,6 +281,12 @@
     cursor: pointer;
 }
 
+/* a page's button { height: 44px } (a touch size) made the title, the ends, the shortcuts and OK as tall: their height
+   is their content's unless a part sets its own (the rules below, which this one gives way to) */
+.aui-date-picker__panel :where(button) {
+    height: auto;
+}
+
 .aui-date-picker__panel button:disabled {
     cursor: not-allowed;
 }
@@ -297,10 +303,13 @@
     align-items: stretch;
 }
 
+/* its least width with its padding: 116px, as it is drawn on pages with a box-sizing reset (Bootstrap's reboot, the
+   examples, the docs); on a page without one it was 13px wider */
 .aui-date-picker__shortcuts {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    box-sizing: border-box;
     padding: 10px 8px;
     border-right: 1px solid var(--aui-date-picker-line, #eef1f5);
     min-width: 116px;
@@ -480,6 +489,8 @@
     text-align: center !important;
     vertical-align: middle !important;
     font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
     font-style: normal !important;
     letter-spacing: normal !important;
     text-transform: none !important;

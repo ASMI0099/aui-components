@@ -1,6 +1,9 @@
-// css-guard suite (page: css-guard.html): the gallery test/perf/page-css.html in two frames, clean and under a page's
+// css-guard suite (page: css-guard.html): the gallery test/perf/page-css.html in three frames: clean; under a page's
 // hostile general rules (test/perf/page-rules.hostile.css, after aui-components.css: span, label, div, ul, li, input,
-// svg paths, [role="button"], [aria-hidden], *:focus with !important, box-sizing, transitions, a root font size). Every
+// svg paths, [role="button"], [aria-hidden], *:focus with !important, box-sizing, transitions, a root font size); and
+// under the same rules as a page writes them for its content area, under its id (#page li, #page button: stronger than
+// any class rule), with a data grid's table rules and Bootstrap's border-box sizing of every box
+// (test/perf/page-rules.strong.css). Each is compared with the clean one. Every
 // part of every field, the open panels with them, must have the same box (within half a pixel) and the same look in
 // the two; and the focused parts the same focus look. The checks read the frames once nothing moves in them (settle),
 // not after fixed sleeps.
@@ -49,6 +52,10 @@
     function measure(w) {
         const out = {};
         const round = n => Math.round(n * 2) / 2;
+        // a spinner turns without end: its box (the turned square's bounds) is read at the same turn in every frame
+        w.document.getAnimations().forEach(a => {
+            if (a.effect && a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 0; }
+        });
         w.document.querySelectorAll('[data-probe]').forEach(host => {
             const hr = host.getBoundingClientRect();
             Object.keys(PARTS).forEach(part => {
@@ -90,7 +97,11 @@
         return diffs;
     }
 
-    const both = fn => Promise.all(['clean', 'hostile'].map(id => fn(frame(id))));
+    // every frame: the clean one first, then the ones under a page's rules, each compared with it
+    const RULED = ['hostile', 'strong'];
+    const FRAMES = ['clean'].concat(RULED);
+    const both = fn => Promise.all(FRAMES.map(id => fn(frame(id))));
+    const against = (all, pick) => RULED.reduce((d, id, i) => d.concat(compare(pick(all[0]), pick(all[i + 1])).map(x => id + ': ' + x)), []);
     const scopeOf = w => w.angular.element(w.document.body).scope();
 
     /**
@@ -126,15 +137,15 @@
         // Both frames as tall as the taller gallery: a panel hides while its trigger is out of view (floating-ui's hide),
         // and the open fields at the gallery's end lie below the page's frame height, so CG2 would compare hidden panels;
         // the same height for both, so that both place their panels in the same room
-        const height = Math.max.apply(null, ['clean', 'hostile'].map(id => frame(id).document.documentElement.scrollHeight));
-        ['clean', 'hostile'].forEach(id => { document.getElementById(id).style.height = height + 'px'; });
+        const height = Math.max.apply(null, FRAMES.map(id => frame(id).document.documentElement.scrollHeight));
+        FRAMES.forEach(id => { document.getElementById(id).style.height = height + 'px'; });
         await both(async w => {
             const s = scopeOf(w);
             s.$apply(() => { s.f.req.$setTouched(); s.f.sreq.$setTouched(); s.f.dreq.$setTouched(); });
         });
         // the hostile page animates every property for 0.3s (* { transition: all }): read once the messages' colour
         // has arrived, not on its way
-        return settle([frame('clean'), frame('hostile')]);
+        return settle(FRAMES.map(frame));
     }
 
     // CG2's open fields and their panels (the popover's: its card)
@@ -158,13 +169,13 @@
     T('CG1 closed fields: every part keeps its box and its look under the page\'s hostile rules (all three components, their states)',
         {differences: []}, async () => {
             const moving = await ready();
-            const [a, b] = await both(async w => measure(w));
-            return {differences: moving.map(m => 'still moving: ' + m).concat(compare(a, b)).slice(0, 60)};
+            const all = await both(async w => measure(w));
+            return {differences: moving.map(m => 'still moving: ' + m).concat(against(all, o => o)).slice(0, 80)};
         });
 
     T('CG2 open panels (aui-select, aui-tree-select multiple, aui-date-picker date-time range, aui-popover): rows, checkboxes, carets, search box, tags; days, time options, ends, shortcuts, OK; the card, its title and buttons keep their box and look',
         {differences: []}, async () => {
-            const wins = [frame('clean'), frame('hostile')];
+            const wins = FRAMES.map(frame);
             await both(async w => { const s = scopeOf(w); s.apiS.open(); s.apiT.open(); s.apiD.open(); s.apiP.open(); s.$apply(); });
             // every panel open in both frames and its opening over (the search box has taken the focus by then)
             await both(w => until(() => everyPanel(w, isOpen), 5000));
@@ -178,12 +189,12 @@
             wins.forEach(w => Object.keys(OPEN).forEach(probe => {
                 if (!isShown(w, panelOf(w, probe))) notShown.push(w.frameElement.id + ': ' + probe + ' panel not shown');
             }));
-            const [a, b] = await both(async w => measure(w));
+            const all = await both(async w => measure(w));
             const onlyOpen = o => Object.keys(o).filter(k => /^(select open|tree open|date open|popover open) \//.test(k)).reduce((m, k) => { m[k] = o[k]; return m; }, {});
             await both(async w => { const s = scopeOf(w); s.apiS.close(); s.apiT.close(); s.apiD.close(); s.apiP.close(); s.$apply(); });
             await both(w => until(() => everyPanel(w, isClosed), 5000));
             await settle(wins);
-            return {differences: notShown.concat(moving.map(m => 'still moving: ' + m), compare(onlyOpen(a), onlyOpen(b))).slice(0, 60)};
+            return {differences: notShown.concat(moving.map(m => 'still moving: ' + m), against(all, onlyOpen)).slice(0, 80)};
         });
 
     T('CG3 focused from the keyboard: the field\'s own focus look only (a page\'s *:focus outline with !important does not reach the trigger, the boxes, the eye)',
@@ -213,15 +224,55 @@
             for (const t of targets) {
                 const [probe, sel] = t.split('|');
                 const {look: a, moving: ma} = await focusLook(frame('clean'), probe, sel);
-                const {look: b, moving: mb} = await focusLook(frame('hostile'), probe, sel);
-                ma.concat(mb).forEach(m => diffs.push(probe + ' still moving: ' + m));
-                Object.keys(a).forEach(k => { if (a[k] !== b[k]) diffs.push(probe + ' ' + k + ': ' + a[k] + ' -> ' + b[k]); });
+                for (const id of RULED) {
+                    const {look: b, moving: mb} = await focusLook(frame(id), probe, sel);
+                    ma.concat(mb).forEach(m => diffs.push(id + ': ' + probe + ' still moving: ' + m));
+                    Object.keys(a).forEach(k => { if (a[k] !== b[k]) diffs.push(id + ': ' + probe + ' ' + k + ': ' + a[k] + ' -> ' + b[k]); });
+                }
             }
             return {differences: diffs};
         });
 
-    T('E1 no Angular errors in either frame',
-        {clean: 0, hostile: 0}, async () => ({clean: frame('clean').__ngErrors.length, hostile: frame('hostile').__ngErrors.length}));
+    // the build raises the parts by two ids in two forms: :not(#aui):not(#aui) for every element without that id, #aui#aui
+    // for the one with it (scripts/lib/css-boost.js); a page that gives a part that id takes no rule away
+    T('CG4 a part with the id the boost is written with (aui) keeps its box and look, in every frame',
+        {differences: []}, async () => {
+            const targets = ['select value clear|.aui-select__trigger', 'input form label count clear|.aui-control-label',
+                'input form label count clear|input', 'button|button.aui-button', 'button|.aui-button__label > span'];
+            const diffs = [];
+            for (const t of targets) {
+                const [probe, sel] = t.split('|');
+                const mine = o => Object.keys(o).filter(k => k.indexOf(probe + ' / ') === 0).reduce((m, k) => { m[k] = o[k]; return m; }, {});
+                await both(async w => {
+                    const el = w.document.querySelector('[data-probe="' + probe + '"] ' + sel);
+                    if (!el) { diffs.push(w.frameElement.id + ': ' + t + ' not found'); return; }
+                    const without = mine(measure(w));
+                    const had = el.getAttribute('id');
+                    el.id = 'aui';
+                    const withId = mine(measure(w));
+                    if (had === null) el.removeAttribute('id'); else el.id = had;
+                    compare(without, withId).forEach(d => diffs.push(w.frameElement.id + ': ' + sel + ' with the id: ' + d));
+                });
+            }
+            return {differences: diffs.slice(0, 80)};
+        });
+
+    // the build keeps the rules of aui-input's part classes that reach markup outside a field as written (a page's own
+    // copy of the field), and raises them for the field's own parts only (scripts/lib/css-boost.js, SHARED)
+    T('CG5 a page\'s own copy of the basic field (the part classes in its markup) keeps the page\'s rules for it',
+        {container: '16px 20px 1px relative', label: 'rgba(204, 204, 204, 0) 16px absolute 0px', highlight: 'rgb(0, 123, 255) 0px'}, async () => {
+            const w = frame('hostile');
+            const copy = w.document.querySelector('[data-copy]');
+            const cs = sel => w.getComputedStyle(copy.querySelector(sel));
+            const c = cs('.aui-input-container'), l = cs('.aui-input-label'), h = cs('.aui-input-highlight');
+            return {container: [c.marginTop, c.marginRight, c.marginBottom, c.position].join(' '),
+                label: [l.color, l.fontSize, l.position, l.top].join(' '),
+                highlight: h.backgroundColor + ' ' + h.width};
+        });
+
+    T('E1 no Angular errors in any frame',
+        {clean: 0, hostile: 0, strong: 0}, async () => ({clean: frame('clean').__ngErrors.length, hostile: frame('hostile').__ngErrors.length,
+            strong: frame('strong').__ngErrors.length}));
 
     AuiTest.run('aui-* family: the fields against a page\'s general CSS rules', tests, {delay: 0});
 })();

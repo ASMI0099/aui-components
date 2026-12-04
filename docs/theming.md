@@ -119,3 +119,36 @@ With the user's `prefers-reduced-motion: reduce`, the panels open and close with
 
 In forced-colours mode (Windows high contrast) the components drop their shadows and tints and show their focus and
 states with the system colours.
+
+## The page's own rules
+
+A page's rules for its content - `#main li { padding: 6px }`, `table th { width: 9rem }`, `form span { display: block }`,
+`button { height: 44px }` - do not reach the parts the components draw (options, tags, calendar cells, icons, panel
+buttons). The built stylesheet gives every rule of those parts the strength of two ids more than its source shows
+(`.aui-select__option:not(#aui):not(#aui), .aui-select__option#aui#aui`: the second form for an element that does
+have the id `aui`, so no id takes a rule away). The order of the library's own rules is unchanged.
+
+What stays the page's, as before:
+
+- the tokens above, on any element;
+- the field elements themselves (`aui-select`, `aui-input`, `aui-tag`...), a page's own `<a class="aui-tag">`, a field
+  group's `aui-field-group__text`, the `aui-field-item` layout box: the page places, sizes and hides them with rules of
+  any strength;
+- the page's content inside a part (a modal's or a popover's content, a message's HTML) and the modal's header and
+  footer (`.aui-modal__header`, `.aui-modal__footer`);
+- markup of the page's own written with the basic field's part classes outside a field (`aui-input-container`,
+  `aui-input-field`, `aui-input-label`, `aui-input-highlight`): the page's rules for it apply as before;
+- the styles the components set from their scripts (a panel's place and width), which a stylesheet does not outrank.
+
+A page does not restyle a drawn part from outside (`.orders .aui-select__option { padding: 4px 8px }` gives way, by
+design): it tells the component what it wants through the component's attributes and the tokens above, and the
+component draws itself. What the boost does not change in the cascade:
+
+- a page's `!important` rule of any strength (`#main li { padding: 6px !important }` too) wins over a part's property
+  the library sets without `!important`; over one it sets with `!important` (a few that pages often force, such as a
+  focus ring) only with a stronger selector than the library's: more than two ids, or two and more classes;
+- a page's rule stronger than the library's in the same way (`#app #main #list li`) wins as before;
+- a page that loads the stylesheet into a cascade layer (`@import url(aui-components.css) layer(lib)`) puts every rule
+  of its own outside a layer above it;
+- a property the library leaves unset (a page's `filter` on every `li`) still reaches the parts; the guard suites
+  check the properties pages commonly set.

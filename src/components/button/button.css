@@ -57,8 +57,10 @@ aui-button {
     letter-spacing: normal;
     text-transform: none;
     text-decoration: none;
+    text-shadow: none;
     white-space: nowrap;
     box-sizing: border-box;
+    box-shadow: none;
     vertical-align: middle;
     cursor: pointer;
     user-select: none;

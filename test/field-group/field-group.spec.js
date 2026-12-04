@@ -311,7 +311,7 @@
                 let rules;
                 try { rules = sheet.cssRules; } catch (e) { return; }
                 Array.from(rules).forEach(r => {
-                    const sel = r.selectorText || '';
+                    const sel = AuiTest.selectorOf(r);
                     if (sel.indexOf('aui-field-group .aui-input__form-trigger:focus-within') >= 0) fieldsRule = sel.indexOf(':focus-visible') < 0;
                     if (sel === 'aui-field-group .aui-button:focus-visible') buttonRule = true;
                 });

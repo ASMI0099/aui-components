@@ -75,6 +75,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
+  table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
+  { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
+  build gives every rule of those parts the strength of two ids more (`:not(#aui):not(#aui)`, and `#aui#aui` for an
+  element with that id); the library's own order, the tokens, the field elements, the page's content inside a part,
+  the modal's header and footer, a page's own markup with the basic field's part classes and the styles set from
+  script are as before. A page's rule that restyles a drawn part
+  from outside gives way now, by design: a page configures a component through its attributes and the tokens
+  (docs/theming.md, "The page's own rules"). `aui-button` sets no shadow and
+  no text shadow of the page's at rest; the calendar's cells keep the panel's font size and weight, its buttons their
+  own height. The built stylesheet grows from 28 to 34 KB gzipped (minified).
 - aui-select and aui-tree-select, `size="small"`: a locked tag (a disabled field, a disabled value) keeps the small
   size's line; its 2px above and below made the field 32px high instead of 28px.
 - aui-select and aui-tree-select, `max-tag-count="responsive"`: the room left after the tags that fit whole shows the
@@ -131,6 +142,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-date-picker`: the shortcuts' column is 116px wide with its padding on every page, as on pages with a box-sizing
+  reset (Bootstrap's reboot); on a page without one it was 13px wider.
 - `aui-date-picker`: a page's rules for tables reached its calendar where the field sits in a table or a styled
   area (a data grid's first-column width, header fonts and fills, cell padding and borders, zebra rows, a phone's
   stacked cells): its columns were uneven and its header took the page's look. The day grid keeps its own now.

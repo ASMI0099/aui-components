@@ -273,7 +273,7 @@
                 let rules = [];
                 try { rules = sheet.cssRules || []; } catch (e) { /* another origin */ }
                 Array.prototype.forEach.call(rules, rule => {
-                    if (rule.selectorText && rule.selectorText.indexOf('.aui-input input[type="number"]::-webkit-inner-spin-button') >= 0) {
+                    if (AuiTest.selectorOf(rule).indexOf('.aui-input input[type="number"]::-webkit-inner-spin-button') >= 0) {
                         spin = rule.style.getPropertyValue('-webkit-appearance') || rule.style.getPropertyValue('appearance') || 'set';
                     }
                 });
@@ -397,7 +397,7 @@
                 let rules = [];
                 try { rules = sheet.cssRules || []; } catch (e) { /* another origin */ }
                 Array.prototype.forEach.call(rules, r => {
-                    if (r.selectorText && r.selectorText.indexOf('.aui-input--with-eye input::-ms-reveal') >= 0 && r.style.display === 'none') rule = true;
+                    if (AuiTest.selectorOf(r).indexOf('.aui-input--with-eye input::-ms-reveal') >= 0 && r.style.display === 'none') rule = true;
                 });
             });
             const edge = navigator.userAgent.indexOf(' Edg/') !== -1;

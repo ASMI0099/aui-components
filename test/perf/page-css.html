@@ -17,8 +17,10 @@
     </style>
     <link id="aui-css" rel="stylesheet" href="../../dist/aui-components.css"/>
     <script>
-        // ?rules=hostile: a page's hostile general rules after aui-components.css (test/shared/css-guard)
+        // ?rules=hostile: a page's hostile general rules after aui-components.css; ?rules=strong: the same rules under the
+        // page's id, with a data grid's table rules (test/shared/css-guard)
         if (/[?&]rules=hostile\b/.test(location.search)) document.write('<link rel="stylesheet" href="page-rules.hostile.css"/>');
+        if (/[?&]rules=strong\b/.test(location.search)) document.write('<link rel="stylesheet" href="page-rules.strong.css"/>');
     </script>
     <script src="../../vendor/jquery.min.js"></script>
     <script src="../../vendor/angular.min.js"></script>
@@ -55,7 +57,7 @@
     <script src="../../dist/aui-components.js"></script>
 </head>
 <body ng-app="auiTest" ng-controller="CssCtrl">
-<form name="f" novalidate>
+<form id="page" name="f" novalidate>
     <div class="gallery">
         <div><aui-input data-probe="input basic" ng-model="m.in1" placeholder="Basic field"></aui-input></div>
         <div><aui-input data-probe="input basic value clear" ng-model="m.in2" placeholder="Basic" clearable></aui-input></div>
@@ -70,7 +72,9 @@
         <div><aui-input data-probe="input small" ng-model="m.in2" input-style-type="form" show-label label-text="Small" size="small" clearable></aui-input></div>
         <div><aui-input data-probe="input large" ng-model="m.in2" input-style-type="form" show-label label-text="Large" size="large"></aui-input></div>
         <div><aui-input data-probe="input disabled" ng-model="m.in2" input-style-type="form" show-label label-text="Disabled" disabled></aui-input></div>
-        <div><table><tr><td><aui-input data-probe="input cell" ng-model="m.cell" input-style-type="cell"></aui-input></td></tr></table></div>
+        <!-- its width set, as a grid sets its editors': an input with none is as wide as 20 letters of its cell's font (the
+             page's, which the fields take on purpose) -->
+        <div><table><tr><td><aui-input data-probe="input cell" ng-model="m.cell" input-style-type="cell" style="width: 170px"></aui-input></td></tr></table></div>
         <div><aui-textarea data-probe="textarea" ng-model="m.ta" show-label label-text="Note" show-count value-max-length="200" auto-height clearable></aui-textarea></div>
         <div><aui-select data-probe="select value clear" ng-model="m.s1" options="options" show-label label-text="Hall" clearable></aui-select></div>
         <div><aui-select data-probe="select placeholder" ng-model="m.s2" options="options" show-label label-text="Hall" placeholder="Pick a hall"></aui-select></div>
@@ -105,8 +109,13 @@
         <div><aui-date-picker data-probe="date open" type="datetimerange" start-model="m.ds" end-model="m.de" show-label label-text="Open dates"
                               clearable shortcuts="true" api="apiD"></aui-date-picker></div>
         <div><aui-popover data-probe="popover open" api="apiP"><popover-title>Edit the price</popover-title>
-            <popover-content><p style="margin: 0; padding: 10px 16px; width: 200px; line-height: 20px;">Content</p></popover-content></aui-popover></div>
+            <popover-content><p style="box-sizing: content-box; margin: 0; padding: 10px 16px; width: 200px; line-height: 20px;">Content</p></popover-content></aui-popover></div>
     </div>
 </form>
+<!-- a page's own copy of the basic field: the part classes in the page's markup, outside any field (some pages have
+     one); the hostile rules style it as the page does (css-guard CG5). Out of the flow: it moves no field. -->
+<div data-copy style="position: absolute; left: -2000px; top: 0; width: 300px;"><div class="aui-input-container">
+    <input class="aui-input-field" type="text" placeholder="Copy"><label class="aui-input-label">Copy</label><span class="aui-input-highlight"></span>
+</div></div>
 </body>
 </html>

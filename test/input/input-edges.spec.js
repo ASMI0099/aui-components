@@ -394,7 +394,7 @@
                 let rules;
                 try { rules = sheet.cssRules; } catch (e) { continue; }
                 for (const r of rules) {
-                    if (r.selectorText && r.selectorText.indexOf('.aui-input--cell') >= 0 && r.selectorText.indexOf(':hover') >= 0 && r.selectorText.indexOf(':has(') < 0 &&
+                    if (AuiTest.selectorOf(r).indexOf('.aui-input--cell') >= 0 && AuiTest.selectorOf(r).indexOf(':hover') >= 0 && AuiTest.selectorOf(r).indexOf(':has(') < 0 &&
                         r.style.getPropertyValue('border-color')) declared = r.style.getPropertyValue('border-color');
                 }
             }

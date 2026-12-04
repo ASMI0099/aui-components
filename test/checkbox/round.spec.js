@@ -167,7 +167,7 @@
             for (const sheet of document.styleSheets) {
                 let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
                 for (const r of rules) {
-                    if (r.selectorText && r.selectorText.indexOf('.aui-checkbox--checked .aui-checkbox__native:focus-visible') >= 0 &&
+                    if (AuiTest.selectorOf(r).indexOf('.aui-checkbox--checked .aui-checkbox__native:focus-visible') >= 0 &&
                         /--aui-control-accent-color\)\s*$/.test(r.style.getPropertyValue('box-shadow').trim())) ring = true;
                 }
             }
@@ -183,7 +183,7 @@
                 for (const r of rules) {
                     if (!r.media || String(r.media.mediaText).indexOf('forced-colors') < 0) continue;
                     for (const inner of r.cssRules) {
-                        const sel = inner.selectorText || '';
+                        const sel = AuiTest.selectorOf(inner);
                         if (sel.indexOf('.aui-checkbox--disabled.aui-checkbox--checked .aui-checkbox__box') >= 0 && /GrayText/i.test(inner.style.backgroundColor)) boxRule = true;
                         if (sel.indexOf('.aui-checkbox--disabled .aui-checkbox__box::before') >= 0 && /Canvas/i.test(inner.style.backgroundColor)) mark = true;
                     }

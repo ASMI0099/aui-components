@@ -324,7 +324,7 @@
                 for (const r of rules) {
                     if (!r.media || String(r.media.mediaText).indexOf('forced-colors') < 0) continue;
                     for (const inner of r.cssRules) {
-                        const sel = inner.selectorText || '';
+                        const sel = AuiTest.selectorOf(inner);
                         if (sel.indexOf('.aui-date-picker__day:focus-visible') >= 0 && /Highlight/i.test(inner.style.outline || inner.style.outlineColor)) focus = true;
                         if (sel.indexOf('.aui-date-picker__arrow::before') >= 0 && /ButtonText/i.test(inner.style.backgroundColor)) arrows = true;
                     }

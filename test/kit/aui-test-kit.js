@@ -95,6 +95,15 @@
     }
 
     /**
+     * A style rule's selector as the source writes it: the built stylesheet raises the parts (scripts/lib/css-boost.js:
+     * `.x:not(#aui):not(#aui), .x#aui#aui`); a check that looks a rule up by its selector reads it without that.
+     */
+    const selectorOf = function (rule) {
+        return (rule.selectorText || '').split(/,(?![^(]*\))/).filter(function (one) { return one.indexOf('#aui#aui') < 0; })
+            .map(function (one) { return one.split(':not(#aui)').join('').trim(); }).join(', ');
+    };
+
+    /**
      * Resolves true once condition() is truthy, or false after timeoutMs (polled every 10 ms): to wait for what a
      * check needs (rows arrived, a request gone out) instead of a fixed sleep, which a busy machine outruns.
      */
@@ -335,5 +344,5 @@
     }
 
     window.AuiTest = {sleep: sleep, until: until, frames: frames, key: key, type: type, outside: outside, angularErrors: angularErrors,
-        fieldLook: fieldLook, run: run};
+        fieldLook: fieldLook, selectorOf: selectorOf, run: run};
 })();

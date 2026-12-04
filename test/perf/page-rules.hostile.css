@@ -25,3 +25,11 @@ table, td { border: 3px double #0a0; padding: 10px; }
 button, input[type='button'] { font-size: 13px; padding: 4px 9px; line-height: 1.39; border-width: 1px !important; margin: 0 5px 5px 0;
     box-shadow: none !important; word-break: keep-all; white-space: nowrap; }
 button:focus { box-shadow: none !important; }
+/* a page's own copy of the basic field, written with the field's part classes outside any field (page-css.html,
+   data-copy), and its rules for it: they reach the fields' own parts too, which must keep their look; the copy keeps
+   the page's (css-guard CG5) */
+.aui-input-container { position: relative; margin: 16px 20px 1px 20px; }
+.aui-input-label { position: absolute; top: 0; left: 0; font-size: 16px; color: rgba(204, 204, 204, 0); pointer-events: none; }
+.aui-input-highlight { position: absolute; bottom: 0; left: 0; height: 2px; width: 0; background-color: #007bff; }
+.aui-input-field:focus + .aui-input-label { top: -20px; font-size: 12px; color: #007bff; }
+.aui-input-field:focus + .aui-input-label + .aui-input-highlight { width: 100%; }

@@ -4,11 +4,12 @@
  *
  *   const bundle = require('./lib/bundle');
  *   bundle.js();    // -> the text of dist/aui-components.js
- *   bundle.css();   // -> the text of dist/aui-components.css
+ *   bundle.css();   // -> the text of dist/aui-components.css (the parts raised: lib/css-boost.js)
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const boost = require('./css-boost');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SRC = path.join(ROOT, 'src');
@@ -37,5 +38,9 @@ module.exports = {
     ROOT: ROOT,
     sources: sources,
     js: function () { return join(sources().js); },
-    css: function () { return join(sources().css); }
+    // the parts raised over a page's own rules (lib/css-boost.js); options.raw: the sources joined as written
+    css: function (options) {
+        const css = join(sources().css);
+        return options && options.raw ? css : boost(css);
+    }
 };

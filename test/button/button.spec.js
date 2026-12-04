@@ -337,7 +337,7 @@
             const rule = (sel, prop) => {
                 for (const sheet of document.styleSheets) {
                     let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
-                    for (const r of rules) if (r.selectorText && r.selectorText.indexOf(sel) >= 0 && r.style.getPropertyValue(prop)) return r.style.getPropertyValue(prop);
+                    for (const r of rules) if (AuiTest.selectorOf(r).indexOf(sel) >= 0 && r.style.getPropertyValue(prop)) return r.style.getPropertyValue(prop);
                 }
                 return 'none';
             };
@@ -640,7 +640,7 @@
             for (const sheet of document.styleSheets) {
                 let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
                 for (const r of rules) {
-                    if (r.selectorText && r.selectorText.indexOf('[data-intent="neutral"][data-variant="outline"]:hover') >= 0 &&
+                    if (AuiTest.selectorOf(r).indexOf('[data-intent="neutral"][data-variant="outline"]:hover') >= 0 &&
                         r.style.getPropertyValue('border-color')) declared = r.style.getPropertyValue('border-color');
                 }
             }
@@ -809,7 +809,7 @@
             const ringRule = state => {
                 for (const sheet of document.styleSheets) {
                     let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
-                    for (const r of rules) if (r.selectorText && r.selectorText.indexOf('[data-variant="elevated"]:focus-visible:' + state) >= 0 &&
+                    for (const r of rules) if (AuiTest.selectorOf(r).indexOf('[data-variant="elevated"]:focus-visible:' + state) >= 0 &&
                         r.style.getPropertyValue('box-shadow').indexOf('--aui-button-focus-ring') >= 0) return true;
                 }
                 return false;

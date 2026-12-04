@@ -9,8 +9,9 @@ modal and messages. Built for large data, keyboard use and pages with CSS of the
   shared label, size and message line.
 * **Accessible.** Keyboard support throughout, ARIA roles and aria-live announcements, visible focus, forced-colours support,
   WCAG AA contrast with the default tokens.
-* **Robust against page CSS.** The components keep their looks next to a page's own general rules for `span`,
-  `label`, `input`, `*:focus` and the like; a test suite checks every part against a deliberately hostile stylesheet.
+* **Robust against page CSS.** The components keep their looks next to a page's own rules for `span`, `label`,
+  `input`, `button`, tables, `*:focus` and the like, also under an id (`#main li`); a test suite checks every part
+  against deliberately hostile stylesheets ([how](docs/theming.md#the-pages-own-rules)).
 * **Themeable.** Colours, sizes, radii, motion and text scale come from CSS custom properties.
 * **Light on the page.** Changes inside a component are drawn without digests of the whole page where possible;
   panels open and close on the compositor.
