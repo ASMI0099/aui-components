@@ -41,6 +41,8 @@ aui-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    /* a label on two lines centred, as a button's text is (styles/parts.css starts every component at start) */
+    text-align: center;
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;

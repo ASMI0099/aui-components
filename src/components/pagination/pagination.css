@@ -34,6 +34,13 @@ aui-pagination {
     user-select: none;
 }
 
+/* the page size and the page fields take the pagination's figures and its one line (a component starts its own text at
+   a plain page's: styles/parts.css) */
+.aui-pagination :is(.aui-select, .aui-input) {
+    font-variant-numeric: inherit;
+    white-space: inherit;
+}
+
 .aui-pagination--sm {
     --aui-pagination-height: 28px;
     --aui-pagination-font: calc(var(--aui-font-13) * 1px);

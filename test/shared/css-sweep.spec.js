@@ -413,6 +413,36 @@
             return sweepAll((prop, odd, inherited) => (inherited ? ['inherit'] : []).concat(paint.test(prop) ? (odd !== null ? ['direct', 'initial'] : ['initial']) : []));
         });
 
+    // what the components keep of the browser's and of each other while they start their text at a plain page's
+    // (styles/parts.css): the browser's own text spacing (Chrome starts text-autospace at no-autospace, `normal` spaced
+    // Latin letters and figures off Chinese text), a button's centred text, the pagination's figures and one line in its
+    // page size and page fields
+    T('CS3 the default build keeps the browser\'s text spacing, a button\'s centred text and the pagination\'s figures in its fields',
+        {spacing: [], buttons: [], pagination: []}, async () => {
+            await useCss('default');
+            const spacing = [], buttons = [], pagination = [];
+            FRAME_IDS.forEach(id => {
+                const w = frame(id);
+                const own = w.getComputedStyle(w.document.documentElement).getPropertyValue('text-autospace');
+                w.document.querySelectorAll('[class*="aui-"]').forEach(el => {
+                    const v = w.getComputedStyle(el).getPropertyValue('text-autospace');
+                    if (v !== own && spacing.length < 5) spacing.push(id + ' ' + el.className + ': ' + v + ' (page ' + own + ')');
+                });
+                w.document.querySelectorAll('.aui-button').forEach(el => {
+                    const v = w.getComputedStyle(el).textAlign;
+                    if (v !== 'center' && buttons.length < 5) buttons.push(id + ' ' + el.textContent.trim() + ': ' + v);
+                });
+                // as the pagination's part around the field element
+                w.document.querySelectorAll('.aui-pagination :is(.aui-select, .aui-input)').forEach(el => {
+                    const s = w.getComputedStyle(el);
+                    const around = w.getComputedStyle(el.closest('aui-select, aui-input').parentElement);
+                    const of = x => x.fontVariantNumeric + ' / ' + x.getPropertyValue('text-wrap-mode');
+                    if (of(s) !== of(around)) pagination.push(id + ' ' + el.className.split(' ')[0] + ': ' + of(s) + ' (around ' + of(around) + ')');
+                });
+            });
+            return {spacing, buttons, pagination};
+        });
+
     T('E1 no Angular errors in either scene', {main: 0, more: 0},
         async () => ({main: frame('main').__ngErrors.length, more: frame('more').__ngErrors.length}));
 

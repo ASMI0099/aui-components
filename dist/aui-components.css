@@ -100,7 +100,9 @@
    own box around a field (a centred table cell, a list's letter spacing, a section in vertical writing, an icon set's
    stroke) passes nothing into it. The library's rules after this one set their own where they draw. Left to inherit,
    by design: font-family (the fields take the page's font), visibility (a page that hides a section hides its
-   fields), direction, pointer-events, cursor and user-select (a page's own state around them). (Before this file the
+   fields), direction, pointer-events, cursor and user-select (a page's own state around them). `initial` where the
+   browser's own start differs from the specification's (text-autospace: Chrome starts at no-autospace; normal would
+   space Latin letters and figures off Chinese text). (Before this file the
    build writes the rule that starts every drawn element from the browser's own values: scripts/lib/css-boost.js.) */
 .aui-input:not(#aui):not(#aui), .aui-input#aui#aui,
 .aui-select:not(#aui):not(#aui), .aui-select#aui#aui,
@@ -142,7 +144,7 @@
     tab-size: 8;
     text-rendering: auto;
     -webkit-font-smoothing: auto;
-    text-autospace: normal;
+    text-autospace: initial;
     text-combine-upright: none;
     writing-mode: horizontal-tb;
     text-orientation: mixed;
@@ -1094,6 +1096,8 @@ aui-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    /* a label on two lines centred, as a button's text is (styles/parts.css starts every component at start) */
+    text-align: center;
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
@@ -7143,6 +7147,13 @@ aui-pagination {
     user-select: none;
 }
 
+/* the page size and the page fields take the pagination's figures and its one line (a component starts its own text at
+   a plain page's: styles/parts.css) */
+.aui-pagination :is(.aui-select, .aui-input):not(#aui):not(#aui), .aui-pagination :is(.aui-select, .aui-input)#aui#aui {
+    font-variant-numeric: inherit;
+    white-space: inherit;
+}
+
 .aui-pagination--sm {
     --aui-pagination-height: 28px;
     --aui-pagination-font: calc(var(--aui-font-13) * 1px);
@@ -7530,7 +7541,7 @@ aui-tag,
     tab-size: 8;
     text-rendering: auto;
     -webkit-font-smoothing: auto;
-    text-autospace: normal;
+    text-autospace: initial;
     text-combine-upright: none;
     text-orientation: mixed;
     -webkit-text-fill-color: currentcolor;

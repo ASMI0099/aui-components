@@ -73,7 +73,7 @@ aui-tag,
     tab-size: 8;
     text-rendering: auto;
     -webkit-font-smoothing: auto;
-    text-autospace: normal;
+    text-autospace: initial;
     text-combine-upright: none;
     text-orientation: mixed;
     -webkit-text-fill-color: currentcolor;
