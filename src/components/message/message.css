@@ -79,7 +79,7 @@
     color: var(--aui-message-color, rgb(17 24 39));
     border: 1px solid var(--aui-message-border-color, rgb(226 232 240));
     border-left: 3px solid var(--aui-message-accent);
-    border-radius: 0.5rem;
+    border-radius: 8px;
     box-shadow:
             0 12px 32px -12px var(--aui-message-shade, rgba(15, 23, 42, 0.22)),
             0 4px 12px  -4px  var(--aui-message-shade, rgba(15, 23, 42, 0.14));

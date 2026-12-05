@@ -11,7 +11,7 @@
 
 ## Add the files
 
-Take the four files of `dist/` (or the unminified ones while developing):
+Take the stylesheet and the script from `dist/` (the minified ones, or the others while developing):
 
 ```html
 <link rel="stylesheet" href="aui-components.min.css">
@@ -24,6 +24,9 @@ Take the four files of `dist/` (or the unminified ones while developing):
 
 Load AngularJS and Floating UI before the components. The stylesheet can go anywhere in the head; the components
 keep their looks against a page's own general rules (`span`, `label`, `div`, `input`, `*:focus`, `box-sizing`, ...).
+`aui-components.guarded.min.css`, in its place, also keeps off every property such a rule sets that the components
+leave to the browser (a filter, a `::before` mark), at about twice the components' style work
+([theming](theming.md#the-pages-own-rules)).
 
 ## Add the module
 

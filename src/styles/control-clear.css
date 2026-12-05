@@ -43,6 +43,10 @@
     display: block !important;
     pointer-events: none !important;
     border-radius: 50% !important;
+    /* its shapes paint their own (the circle's fill, the cross's line); as the svg's fill="none", in the stylesheet:
+       an attribute gives way to any rule of a page's */
+    fill: none;
+    stroke: none;
 }
 
 /* the colours of the clear button change at once (its press still moves it, on the compositor): a colour fade
@@ -52,6 +56,8 @@
 }
 
 .aui-control-clear-cross {
+    /* in the stylesheet as well as on the svg (fill="none"): an attribute gives way to any rule of a page's */
+    fill: none;
     stroke: var(--aui-clear-color, #505A69);
     stroke-width: 1.25;
     stroke-linecap: round;

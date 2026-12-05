@@ -124,9 +124,33 @@ states with the system colours.
 
 A page's rules for its content - `#main li { padding: 6px }`, `table th { width: 9rem }`, `form span { display: block }`,
 `button { height: 44px }` - do not reach the parts the components draw (options, tags, calendar cells, icons, panel
-buttons). The built stylesheet gives every rule of those parts the strength of two ids more than its source shows
-(`.aui-select__option:not(#aui):not(#aui), .aui-select__option#aui#aui`: the second form for an element that does
-have the id `aui`, so no id takes a rule away). The order of the library's own rules is unchanged.
+buttons). The built stylesheet:
+
+- gives every rule of those parts the strength of two ids more than its source shows
+  (`.aui-select__option:not(#aui):not(#aui), .aui-select__option#aui#aui`: the second form for an element that does
+  have the id `aui`, so no id takes a rule away); the order of the library's own rules is unchanged. Every property
+  the library sets on a part is the library's;
+- gives each component's outermost element the inherited properties a plain page gives (its text alignment, letter and
+  word spacing, text transform, weight...): a page's box around a field passes them in no more;
+- starts the dialogs and notices the services put in the body, and the buttons and fields the library places inside
+  its parts, from the browser's own values; an icon keeps its shapes and takes its paint (fill, stroke, line width and
+  ends) from its own rules, never from a page's rule for `svg` or `path`.
+
+A property the library leaves to the browser on a part (a filter, a transform, a `::before` with content) is still
+reached by a page's rule for every element of its kind (`li::before { content: "•" }`, `span { filter: blur(1px) }`).
+`dist/aui-components.guarded.css` closes that too: the same stylesheet, which also starts every element a component
+draws from the browser's own values (`all: revert`, written first; their boxes in `border-box`, as on a page with a
+box-sizing reset). It is about twice the style work of the
+components (a page of 36 fields: 46 -> 85 ms on load), so it is a choice; a page links it in place of
+`aui-components.css`:
+
+```html
+<link rel="stylesheet" href="dist/aui-components.guarded.min.css">
+```
+
+The test suite `test/shared/css-sweep` checks both with every CSS property the browser knows: the guarded build set by
+a page's rule on the parts, around them, as a reset and on their `::before` / `::after`; the default one around them
+and on the icons.
 
 What stays the page's, as before:
 
@@ -134,8 +158,12 @@ What stays the page's, as before:
 - the field elements themselves (`aui-select`, `aui-input`, `aui-tag`...), a page's own `<a class="aui-tag">`, a field
   group's `aui-field-group__text`, the `aui-field-item` layout box: the page places, sizes and hides them with rules of
   any strength;
-- the page's content inside a part (a modal's or a popover's content, a message's HTML) and the modal's header and
-  footer (`.aui-modal__header`, `.aui-modal__footer`);
+- the page's content inside a part (a modal's or a popover's content and the markup in its header and footer, a
+  message's HTML) and the icons drawn with the page's icon classes (`prefix-icon="fa fa-search"`, a button's or a
+  tag's icon font);
+- around the fields: the font family (the fields take the page's font), and a section the page hides, disables or
+  marks (`visibility`, `pointer-events`, `cursor`, `user-select`), and its writing direction; a dialog's text size
+  and line height (its body is the page's content, in a dialog opened from code too);
 - markup of the page's own written with the basic field's part classes outside a field (`aui-input-container`,
   `aui-input-field`, `aui-input-label`, `aui-input-highlight`): the page's rules for it apply as before;
 - the styles the components set from their scripts (a panel's place and width), which a stylesheet does not outrank.
@@ -150,5 +178,7 @@ component draws itself. What the boost does not change in the cascade:
 - a page's rule stronger than the library's in the same way (`#app #main #list li`) wins as before;
 - a page that loads the stylesheet into a cascade layer (`@import url(aui-components.css) layer(lib)`) puts every rule
   of its own outside a layer above it;
-- a property the library leaves unset (a page's `filter` on every `li`) still reaches the parts; the guard suites
-  check the properties pages commonly set.
+- with the guarded build, a page's rule naming two ids and more classes than the library's reaches a property the
+  library leaves to the browser (the start from the browser's values has the strength of two ids);
+- an icon's shapes have their geometry in their attributes (`d`, `r`, `cx`...; Safari reads no `d` from a
+  stylesheet): a page's rule that sets geometry on every `path` or `circle` still reaches them.

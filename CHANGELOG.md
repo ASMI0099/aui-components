@@ -80,12 +80,25 @@ All notable changes to this project are documented here. The format follows
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
   build gives every rule of those parts the strength of two ids more (`:not(#aui):not(#aui)`, and `#aui#aui` for an
   element with that id); the library's own order, the tokens, the field elements, the page's content inside a part,
-  the modal's header and footer, a page's own markup with the basic field's part classes and the styles set from
-  script are as before. A page's rule that restyles a drawn part
+  a page's own markup with the basic field's part classes and the styles set from script are as before. A page's rule that restyles a drawn part
   from outside gives way now, by design: a page configures a component through its attributes and the tokens
   (docs/theming.md, "The page's own rules"). `aui-button` sets no shadow and
   no text shadow of the page's at rest; the calendar's cells keep the panel's font size and weight, its buttons their
   own height. The built stylesheet grows from 28 to 34 KB gzipped (minified).
+- A centred, bold, spaced or vertical text around a field, or a page's `svg { stroke-width: 3 }` / `path { fill: red }`,
+  no longer reaches a component: each component's outermost element and a tag start the inherited text and paint
+  properties at a plain page's values (font family, visibility, direction, pointer events, cursor and selection still
+  pass in, by design); an icon keeps its own shapes and takes its paint from its own rules only; the services' hosts
+  in the body, and the buttons and fields the library places inside its parts, start from the browser's own values. The
+  dialog's header and footer are its own parts now (the page's markup in them keeps the page's rules). Corner radii and
+  the scrollbars of dialogs are in px (a page's root font size no longer changes them).
+- `dist/aui-components.guarded.css` (and `.guarded.min.css`): the same stylesheet, which also starts every element the
+  components draw from the browser's own values (`all: revert`, before every other rule), so that no property a page
+  sets on every element of a kind (`li::before { content: "•" }`, `span { filter: blur(1px) }`) reaches a part. About
+  twice the style work of the components, so a page chooses it in place of `aui-components.css`. The test suite
+  `test/shared/css-sweep` sets every CSS property the browser knows on the parts, around them, as a reset and on their
+  `::before` / `::after` (the guarded build), and around them and on the icons (the default one). Minified and
+  gzipped: the default stylesheet 36 KB, the guarded one 46 KB.
 - aui-select and aui-tree-select, `size="small"`: a locked tag (a disabled field, a disabled value) keeps the small
   size's line; its 2px above and below made the field 32px high instead of 28px.
 - aui-select and aui-tree-select, `max-tag-count="responsive"`: the room left after the tags that fit whole shows the

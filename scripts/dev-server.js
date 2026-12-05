@@ -8,7 +8,8 @@
  * - Listens on 127.0.0.1 only. Nothing is cached, so a page always runs the current code.
  * - /dist/aui-components.js and .css are built from src/ on every request (scripts/lib/bundle.js). With
  *   {dist: true} (the test runner's --dist) the files in dist/ are served instead, the minified ones under the same
- *   names; AUI_JS / AUI_CSS (paths) serve any other build in their place.
+ *   names; AUI_JS / AUI_CSS (paths) serve any other build in their place. /dist/aui-components.guarded.css the same
+ *   way (AUI_GUARDED_CSS).
  * - /vendor/* serves AngularJS, jQuery and Floating UI from node_modules (npm install).
  * - /api/* answers from the mock catalog of the examples (scripts/lib/mock-api.js); no backend is needed.
  * - "/" opens the examples.
@@ -126,6 +127,23 @@ function serveLibrary(req, res, kind, options) {
     serveText(req, res, text, type);
 }
 
+/** The guarded stylesheet: built from src/, or dist/aui-components.guarded.min.css with options.dist (AUI_GUARDED_CSS: a file). */
+function serveGuarded(req, res, options) {
+    const override = process.env.AUI_GUARDED_CSS;
+    const file = override ? path.resolve(override) : options.dist ? path.join(ROOT, 'dist', 'aui-components.guarded.min.css') : null;
+    if (file) {
+        if (!fs.existsSync(file)) return send(res, 500, 'not found: ' + file);
+        return serveFile(req, res, file);
+    }
+    let text;
+    try {
+        text = bundle.css({guarded: true});
+    } catch (error) {
+        return send(res, 500, 'build failed: ' + error.message);
+    }
+    serveText(req, res, text, MIME['.css']);
+}
+
 function start(options) {
     const opts = options || {};
     const port = opts.port !== undefined ? opts.port : Number(process.env.PORT || DEFAULT_PORT);
@@ -147,6 +165,10 @@ function start(options) {
         }
         if (urlPath === '/dist/aui-components.js' || urlPath === '/dist/aui-components.css') {
             serveLibrary(req, res, path.extname(urlPath).slice(1), opts);
+            return;
+        }
+        if (urlPath === '/dist/aui-components.guarded.css') {
+            serveGuarded(req, res, opts);
             return;
         }
         if (urlPath.startsWith('/vendor/')) {

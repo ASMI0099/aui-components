@@ -482,8 +482,8 @@
             return {resolved, content: item.content, render: item.render, onConfirm: item._onConfirm, onClose: item._onClose, closedCalled};
         });
 
-    T('M22 auto-size keeps the default layout\'s room: the header as far from the border as there, the footer as far from the bottom as the header from the top, 12px between body and footer; header and footer styled by the stylesheet (a page rule changes them); content-layout="fill" without room',
-        {header: true, body: true, footer: true, plainFooter: true, gap: '12px', inline: [null, null], pageRule: true, ownFooter: true,
+    T('M22 auto-size keeps the default layout\'s room: the header as far from the border as there, the footer as far from the bottom as the header from the top, 12px between body and footer; header and footer the dialog\'s own (a page\'s rule for them gives way; one for its own markup in them applies); content-layout="fill" without room',
+        {header: true, body: true, footer: true, plainFooter: true, gap: '12px', inline: [null, null], pageRule: false, pageMarkup: '7px', ownFooter: true,
             fill: {padding: '0px', header: 1}},
         async () => {
             const measure = async (key, id) => {
@@ -498,7 +498,8 @@
                 const footer = d.querySelector('.aui-modal__footer');
                 const m = {header: at('.aui-modal__header'), body: at('.aui-modal__content'), footer: at('.aui-modal__footer'),
                     padding: getComputedStyle(d).paddingTop, gap: getComputedStyle(footer).paddingTop, justify: getComputedStyle(footer).justifyContent,
-                    inline: [d.querySelector('.aui-modal__header').getAttribute('style'), footer.getAttribute('style')]};
+                    inline: [d.querySelector('.aui-modal__header').getAttribute('style'), footer.getAttribute('style')],
+                    markup: footer.querySelector('footer') ? getComputedStyle(footer.querySelector('footer')).paddingLeft : null};
                 apply(s => { s.open[key] = false; });
                 await sleep(500);
                 return m;
@@ -521,7 +522,8 @@
                 plainFooter: near(plain.footer.bottom, plain.header.top),
                 gap: auto.gap,
                 inline: auto.inline,
-                pageRule: own.justify === flexEnd && auto.justify !== flexEnd,
+                pageRule: own.justify === flexEnd || own.justify !== auto.justify,
+                pageMarkup: own.markup,
                 ownFooter: near(own.footer.bottom, own.header.top),
                 fill: {padding: fill.padding, header: Math.round(fill.header.left)}
             };

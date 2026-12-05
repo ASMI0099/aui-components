@@ -5806,12 +5806,12 @@ angular.module('aui')
                         </button>
                     </div>
                 </header>
-                <content>
+                <content class="aui-imperative-modal__content-slot">
                     <div class="aui-imperative-modal__content"
                          ng-class="item.contentClass"
                          aui-modal-content-renderer="item"></div>
                 </content>
-                <footer>
+                <footer class="aui-imperative-modal__footer-slot">
                     <div class="aui-imperative-modal__footer">
                         <div class="aui-modal__status" role="alert" aui-modal-mount="item.failMessage" ng-bind="item.failMessage"></div>
                         <aui-button variant="outline" intent="neutral"
@@ -18388,7 +18388,7 @@ angular.module('aui')
                        aria-label="{{ $ctrl.label(${B}) }}"
                        aria-describedby="{{ ${ID} }}"
                        close-on-esc="{{ ${B}.closeOnEsc ? 'true' : 'false' }}">
-                <content>
+                <content class="aui-message-box__content-slot">
                     <div class="aui-message-box aui-message-box--{{${B}.type}}"
                          ng-class="{ 'aui-message-box--with-title': !!${B}.title, 'aui-message-box--work': !!${B}.work }">
                         <div class="aui-message-box__body">

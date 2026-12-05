@@ -82,8 +82,9 @@
     <content><div style="padding: 8px;">Opened over another one</div></content>
 </aui-modal>
 
-<!-- auto-size keeps the default layout's room; a page's rule changes the footer (no inline style in the way) -->
-<style>#m-auto-own .aui-modal__footer { justify-content: flex-end; }</style>
+<!-- auto-size keeps the default layout's room; a page's rule for the footer gives way (the dialog's own part), one for
+     the page's own footer markup in it applies -->
+<style>#m-auto-own .aui-modal__footer { justify-content: flex-end; } #m-auto-own footer { padding-left: 7px; }</style>
 <aui-modal id="m-auto" is-open="open.auto" auto-size="true">
     <header><span>Auto-size</span></header>
     <content><div style="width: 300px;">A body as large as it is</div></content>

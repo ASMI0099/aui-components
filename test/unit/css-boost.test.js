@@ -46,10 +46,22 @@ test('the page\'s elements stay as written: the field elements, the elements wit
     assert.equal(raised(':is(aui-tag, .aui-tag)[size="sm"] .aui-tag__remove'), true);
 });
 
-test('the parts the docs give the page to restyle stay as written: the modal\'s header and footer (what is in them rises)', () => {
-    assert.equal(raised('.aui-modal__header'), false);
-    assert.equal(raised('.aui-modal--auto > .aui-modal__container > .aui-modal__footer'), false);
+test('a dialog\'s header and footer are its own parts; the page\'s markup inside them stays as written', () => {
+    assert.equal(raised('.aui-modal__header'), true);
+    assert.equal(raised('.aui-modal--auto > .aui-modal__container > .aui-modal__footer'), true);
     assert.equal(raised('.aui-modal__header > .aui-modal__close'), true);
+    assert.equal(raised('.aui-modal__header > h2'), false);
+});
+
+test('a field element the library places inside its parts: its rules stay as written, and rise for those places in a copy of their own', () => {
+    assert.equal(boost('aui-button { display: inline-block; }'), 'aui-button { display: inline-block; }\n' +
+        ':where(.aui-message-box__actions > aui-button, .aui-imperative-modal__footer > aui-button, .aui-modal__footer:not([ng-transclude]) > aui-button, ' +
+        '.aui-popover__footer > aui-button, aui-tag-group > aui-button.aui-tag-group__clear)' + NOT + ', ' +
+        ':where(.aui-message-box__actions > aui-button, .aui-imperative-modal__footer > aui-button, .aui-modal__footer:not([ng-transclude]) > aui-button, ' +
+        '.aui-popover__footer > aui-button, aui-tag-group > aui-button.aui-tag-group__clear)#aui#aui { display: inline-block; }');
+    // with its attribute or state; a rule naming the page's layout around it is the page's
+    assert.match(boost('aui-input[size="small"] { width: 1px; }'), /:where\(\.aui-pagination aui-input, aui-textarea > aui-input\)\[size="small"\]:not/);
+    assert.equal(boost('aui-field-group > aui-button { flex: none; }'), 'aui-field-group > aui-button { flex: none; }');
 });
 
 test('the page\'s content inside a part stays as written; an element named alone is a part only inside a part the library draws whole', () => {
@@ -111,19 +123,27 @@ test('inside @media and @supports the rules rise; @keyframes, @property and comm
 test('the built stylesheet: every rule of the sources, each raised selector in its two forms, valid CSS a minifier keeps', () => {
     const raw = bundle.css({raw: true});
     const built = bundle.css();
+    const boosted = boost(raw);
+    // the parts' reset first (after the opening comment), then the sources raised
+    const reset = boost.partsReset(raw);
+    const lead = boosted.match(/^\s*\/\*![\s\S]*?\*\/\n?/)[0];
+    assert.equal(built, lead + reset + boosted.slice(lead.length));
     let up = 0;
     let kept = 0;
     let shared = 0;
-    boost(raw, {report: (sel, isUp, isShared) => { if (isUp) up++; else kept++; if (isShared) shared++; }});
+    let nested = 0;
+    boost(raw, {report: (sel, isUp, isShared, isNested) => { if (isUp) up++; else kept++; if (isShared) shared++; if (isNested) nested++; }});
     assert.ok(up > 900, 'raised: ' + up);
     assert.ok(shared > 0 && shared < 40, 'shared: ' + shared);
-    assert.equal((built.match(/:not\(#aui\):not\(#aui\)/g) || []).length, up);
-    assert.equal((built.match(/#aui#aui/g) || []).length, up);
+    assert.ok(nested > 0 && nested < 40, 'nested: ' + nested);
+    assert.equal((boosted.match(/:not\(#aui\):not\(#aui\)/g) || []).length, up + nested);
+    assert.equal((boosted.match(/#aui#aui/g) || []).length, up + nested);
     // every selector of the sources is in the built file: a raised one twice (a shared one as written too), a kept one
-    // once, and a rule that sets custom properties and others once more for its custom properties
+    // once (a nested field element's twice more, its copy), and a rule that sets custom properties and others once
+    // more for its custom properties
     let seen = 0;
-    boost(built, {report: () => { seen++; }});
-    assert.equal(seen, up * 2 + shared + kept + countSplit(raw), 'selectors in the built file');
+    boost(boosted, {report: () => { seen++; }});
+    assert.equal(seen, up * 2 + shared + kept + nested * 2 + countSplit(raw), 'selectors in the built file');
     // every raised :where() copy in a rule of its own (a browser without :where() drops only that rule)
     const mixed = (built.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]*:where\(\.aui-input\) [^{}]*\{/g) || [])
         .map(prelude => prelude.replace(/\{$/, '').trim())
@@ -134,6 +154,66 @@ test('the built stylesheet: every rule of the sources, each raised selector in i
     assert.equal(min.warnings.length, 0);
     assert.equal((min.code.match(/:not\(#aui\):not\(#aui\)/g) || []).length > 0, true);
     assert.equal(/:not\(#aui\)(?!:not\(#aui\))/.test(min.code.replace(/:not\(#aui\):not\(#aui\)/g, '')), false, 'a pair the minifier made one');
+});
+
+const rulesOf = css => css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map(r => r.trim()).filter(Boolean)
+    .map(r => ({sel: r.slice(0, r.indexOf('{')).trim(), body: r.slice(r.indexOf('{') + 1)}));
+
+test('the default build\'s reset: only the elements the library places in its parts and in the body, and its icons', () => {
+    const raw = bundle.css({raw: true});
+    const rules = rulesOf(boost.partsReset(raw));
+    assert.equal(rules.length, 4);
+    const [few, svg, svgPaint, shapePaint] = rules;
+    ['aui-textarea > aui-input', '.aui-pagination aui-select', 'aui-modal-host > aui-modal', 'aui-message-host']
+        .forEach(x => assert.ok(few.sel.indexOf(x) > 0, x));
+    assert.match(few.sel, /\):not\(#aui\):not\(#aui\), :where\(/);
+    assert.match(few.body, /all: revert;/);
+    assert.equal(/all:/.test(svg.body), false);
+    // an icon's svg starts from a plain page's paint (its class sets its own), its shapes take the svg's
+    assert.match(svgPaint.sel, /^:where\(svg:is\(\.aui-button__svg, /);
+    assert.match(svgPaint.body, /fill: black;[\s\S]*stroke: none;[\s\S]*stroke-dasharray: none;/);
+    assert.match(shapePaint.body, /fill: inherit;[\s\S]*stroke: inherit;[\s\S]*stroke-width: inherit;/);
+    // no rule for every element (the guarded build's): its cost is the components' style work twice
+    assert.equal(/\.aui-select__option/.test(few.sel + svg.sel), false);
+    // the built files: the default one with this reset, the guarded one with the whole
+    const lead = bundle.css().match(/^\s*\/\*![\s\S]*?\*\/\n?/)[0];
+    assert.equal(bundle.css().indexOf(boost.partsReset(raw)), lead.length);
+    assert.equal(bundle.css({guarded: true}).indexOf(boost.partsReset(raw, {full: true})), lead.length);
+});
+
+test('the guarded build\'s reset: every class of the library\'s own (not the page\'s), as strong as its own rule, svg left out', () => {
+    const raw = bundle.css({raw: true});
+    const reset = boost.partsReset(raw, {full: true});
+    const rules = rulesOf(reset);
+    const [classes, inside, nested, pseudo, pseudoMore, svg, , shapePaint] = rules;
+    assert.equal(rules.length, 8);
+    rules.slice(0, 5).forEach(r => assert.match(r.body, /all: revert;\s*direction: revert;\s*unicode-bidi: revert;\s*box-sizing: border-box;/));
+    // each class in the form without the id on its own (filed under the class), all in one with the id
+    const each = classes.sel.split(',\n').map(s => s.trim());
+    const plain = each.filter(s => !/#aui#aui/.test(s));
+    assert.ok(plain.length > 300, 'classes: ' + plain.length);
+    plain.forEach(s => assert.match(s, /^\.aui-[\w-]+:where\(:not\(svg, svg \*\)\):not\(#aui\):not\(#aui\)$/, s));
+    assert.match(each[each.length - 1], /^:is\(\.aui-[\w-]+(, \.aui-[\w-]+)+\):where\(:not\(svg, svg \*\)\)#aui#aui$/);
+    const names = plain.map(s => s.slice(1, s.indexOf(':')));
+    ['aui-select__option', 'aui-modal__header', 'aui-date-picker__day', 'aui-control-clear-cross', 'aui-imperative-modal__footer-slot']
+        .forEach(c => assert.ok(names.indexOf(c) >= 0, c));
+    // the page's: its own elements with a class of the library's, the input parts it also writes, its icon classes
+    ['aui-tag', 'aui-tag-group__more', 'aui-field-item', 'aui-field-group__text', 'aui-button-host--block', 'aui-input-field',
+        'aui-input-container', 'aui-input__affix-icon', 'aui-tag__icon'].forEach(c => assert.equal(names.indexOf(c), -1, c));
+    // inside a part drawn whole: any element but the field elements, svg and an icon font's <i>
+    assert.match(inside.sel, /^:where\(\.aui-input, \.aui-select, [^)]*\) \*:not\([^)]*aui-select[^)]*, svg, svg \*, i\):not\(#aui\):not\(#aui\), /);
+    assert.match(nested.sel, /aui-textarea > aui-input/);
+    assert.match(nested.sel, /aui-modal-host > aui-modal/);
+    // ::before / ::after: the plain rule has no :is() / :where() (a browser without them keeps it)
+    assert.equal(/:is\(|:where\(/.test(pseudo.sel), false);
+    assert.equal(pseudo.sel.split(',').length, plain.length * 2);
+    assert.match(pseudoMore.sel, /^:is\([^)]*\)#aui#aui::before, :is\([^)]*\)#aui#aui::after,/);
+    // the icons: no `all` (their geometry is their attributes); their paint from their own rules or the part around
+    assert.equal(/all:/.test(svg.body), false);
+    assert.match(shapePaint.body, /fill: inherit;[\s\S]*stroke: inherit;[\s\S]*stroke-width: inherit;/);
+    // in the built file before every rule of the sources (each of those, as strong or stronger, comes later)
+    const built = bundle.css({guarded: true});
+    assert.ok(built.indexOf(reset) > 0 && built.indexOf(reset) < 300);
 });
 
 // the selectors of rules that set custom properties and others too: those rules are written twice

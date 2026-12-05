@@ -105,14 +105,20 @@
                 setsize: row ? row.getAttribute('aria-setsize') : 'no row', moreRow: /Loading more|load more/.test(statusText('s-single'))};
         });
 
-    T('R5 pages are added by themselves until the panel is filled (page size 3; 32px rows, 33px apart: 18 rows fill the 300px list with room to scroll)',
-        {pages: [1, 2, 3, 4, 5, 6], rows: 18},
+    T('R5 pages are added by themselves until the panel is filled (page size 3): one after the other, until more than 200px of rows are below the 300px list, and no page more',
+        {inOrder: true, several: true, rows: true, filled: true, noMore: true},
         async () => {
             await close();
             server().reset();
             await open('s-small');
             await sleep(900);
-            const r = {pages: loads('small').map(c => c.page), rows: labels('s-small').length};
+            const pages = loads('small').map(c => c.page);
+            const el = listEl('s-small');
+            const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+            // a page of 3 rows (33px apart: 32px rows, 1px between)
+            const page = 3 * 33;
+            const r = {inOrder: pages.every((p, i) => p === i + 1), several: pages.length > 2, rows: labels('s-small').length === pages.length * 3,
+                filled: below > 200, noMore: below - page <= 200};
             await close();
             return r;
         });

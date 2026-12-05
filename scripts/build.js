@@ -5,6 +5,8 @@
  *   dist/aui-components.css
  *   dist/aui-components.min.js    minified (esbuild); the syntax is held to ES2017, so that older build tools of a
  *   dist/aui-components.min.css   page can process the file too
+ *   dist/aui-components.guarded.css, .guarded.min.css   the same stylesheet with every element the components draw
+ *                                 reset as well (lib/css-boost.js partsReset), in place of the other
  *
  *   node scripts/build.js            (npm run build)
  *   node scripts/build.js --check    fails when dist/ differs from a fresh build (used in CI)
@@ -25,6 +27,7 @@ function build() {
     }
     const js = bundle.js();
     const css = bundle.css();
+    const guarded = bundle.css({guarded: true});
     // the sources keep to ES2017: printed for ES2017 the script must stay what it is (esbuild would lower newer
     // syntax, such as ?. or object spread, without a word)
     const asIs = esbuild.transformSync(js, {loader: 'js', target: 'esnext', charset: 'utf8'}).code;
@@ -38,11 +41,14 @@ function build() {
     }
     const minJs = esbuild.transformSync(js, {loader: 'js', minify: true, target: 'es2017', legalComments: 'inline', charset: 'utf8'}).code;
     const minCss = esbuild.transformSync(css, {loader: 'css', minify: true, legalComments: 'inline', charset: 'utf8'}).code;
+    const minGuarded = esbuild.transformSync(guarded, {loader: 'css', minify: true, legalComments: 'inline', charset: 'utf8'}).code;
     return {
         'aui-components.js': js,
         'aui-components.css': css,
         'aui-components.min.js': minJs,
-        'aui-components.min.css': minCss
+        'aui-components.min.css': minCss,
+        'aui-components.guarded.css': guarded,
+        'aui-components.guarded.min.css': minGuarded
     };
 }
 

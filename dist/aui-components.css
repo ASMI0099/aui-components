@@ -4,6 +4,174 @@
  * Copyright (c) The aui-components authors. Released under the MIT License.
  */
 
+/* ---- the elements the library places in its parts and in the body, and its icons, start from the browser's own values (scripts/lib/css-boost.js, partsReset; every element the components draw: aui-components.guarded.css) ---- */
+:where(.aui-message-box__actions > aui-button, .aui-imperative-modal__footer > aui-button, .aui-modal__footer:not([ng-transclude]) > aui-button, .aui-popover__footer > aui-button, aui-tag-group > aui-button.aui-tag-group__clear, .aui-pagination aui-select, .aui-pagination aui-input, aui-textarea > aui-input, aui-modal-host, aui-message-host, aui-message-box-host, aui-modal-host > aui-modal, aui-message-box-host > aui-modal):not(#aui):not(#aui), :where(.aui-message-box__actions > aui-button, .aui-imperative-modal__footer > aui-button, .aui-modal__footer:not([ng-transclude]) > aui-button, .aui-popover__footer > aui-button, aui-tag-group > aui-button.aui-tag-group__clear, .aui-pagination aui-select, .aui-pagination aui-input, aui-textarea > aui-input, aui-modal-host, aui-message-host, aui-message-box-host, aui-modal-host > aui-modal, aui-message-box-host > aui-modal)#aui#aui {
+    all: revert;
+    direction: revert;
+    unicode-bidi: revert;
+    box-sizing: border-box;
+}
+:where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg):where(*):not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg):where(*)#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) path:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) path#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) circle:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) circle#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) rect:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) rect#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) line:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) line#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polyline:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polyline#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polygon:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polygon#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) ellipse:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) ellipse#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) g:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) g#aui#aui {
+    margin: 0;
+    padding: 0;
+    border: 0 none;
+    outline: 0 none;
+    box-shadow: none;
+    background: none;
+    float: none;
+    position: static;
+    inset: auto;
+    z-index: auto;
+    transform: none;
+    translate: none;
+    rotate: none;
+    scale: none;
+    filter: none;
+    backdrop-filter: none;
+    opacity: 1;
+    mix-blend-mode: normal;
+    clip-path: none;
+    mask: none;
+    visibility: inherit;
+    cursor: inherit;
+    pointer-events: inherit;
+    zoom: normal;
+    content-visibility: visible;
+    display: inline;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
+    font-size: inherit;
+    color: inherit;
+    offset-path: none;
+    appearance: none;
+    border-radius: 0;
+    vertical-align: baseline;
+    contain: none;
+    isolation: auto;
+    will-change: auto;
+    flex: 0 1 auto;
+    order: 0;
+    grid-area: auto;
+    place-self: auto;
+    min-width: auto;
+    min-height: auto;
+    user-select: inherit;
+    resize: none;
+    object-fit: fill;
+    image-rendering: auto;
+    overflow: hidden;
+    vector-effect: none;
+    marker: none;
+}
+:where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon)):not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon))#aui#aui {
+    fill: black;
+    fill-opacity: 1;
+    fill-rule: nonzero;
+    stroke: none;
+    stroke-width: 1;
+    stroke-opacity: 1;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+    stroke-miterlimit: 4;
+    paint-order: normal;
+    shape-rendering: auto;
+}
+:where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) path:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) path#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) circle:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) circle#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) rect:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) rect#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) line:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) line#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polyline:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polyline#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polygon:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) polygon#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) ellipse:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) ellipse#aui#aui, :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) g:not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon), :where(.aui-input, .aui-select, .aui-pagination, .aui-button__svg, .aui-button__icon, .aui-button__room, .aui-popover__icon, .aui-popover__footer, .aui-date-picker__panel, .aui-date-picker__grid, .aui-date-picker__day, .aui-imperative-modal__close, .aui-message-box__status) svg) g#aui#aui {
+    fill: inherit;
+    fill-opacity: inherit;
+    fill-rule: inherit;
+    stroke: inherit;
+    stroke-width: inherit;
+    stroke-opacity: inherit;
+    stroke-dasharray: inherit;
+    stroke-dashoffset: inherit;
+    stroke-linecap: inherit;
+    stroke-linejoin: inherit;
+    stroke-miterlimit: inherit;
+    paint-order: inherit;
+    shape-rendering: inherit;
+}
+
+/* ---- src/styles/parts.css ---- */
+/* Each component's outermost drawn element starts the inherited properties at the values a plain page gives: a page's
+   own box around a field (a centred table cell, a list's letter spacing, a section in vertical writing, an icon set's
+   stroke) passes nothing into it. The library's rules after this one set their own where they draw. Left to inherit,
+   by design: font-family (the fields take the page's font), visibility (a page that hides a section hides its
+   fields), direction, pointer-events, cursor and user-select (a page's own state around them). (Before this file the
+   build writes the rule that starts every drawn element from the browser's own values: scripts/lib/css-boost.js.) */
+.aui-input:not(#aui):not(#aui), .aui-input#aui#aui,
+.aui-select:not(#aui):not(#aui), .aui-select#aui#aui,
+.aui-popover:not(#aui):not(#aui), .aui-popover#aui#aui,
+.aui-checkbox-field:not(#aui):not(#aui), .aui-checkbox-field#aui#aui,
+.aui-checkbox-group:not(#aui):not(#aui), .aui-checkbox-group#aui#aui,
+.aui-button:not(#aui):not(#aui), .aui-button#aui#aui,
+.aui-pagination:not(#aui):not(#aui), .aui-pagination#aui#aui,
+.aui-message-host:not(#aui):not(#aui), .aui-message-host#aui#aui,
+.aui-modal:not(#aui):not(#aui), .aui-modal#aui#aui,
+.aui-modal--fallback-overlay:not(#aui):not(#aui), .aui-modal--fallback-overlay#aui#aui {
+    font-weight: 400;
+    font-style: normal;
+    font-variant: normal;
+    font-stretch: normal;
+    font-kerning: auto;
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    font-size-adjust: none;
+    font-synthesis: weight style small-caps;
+    font-palette: normal;
+    font-language-override: normal;
+    font-optical-sizing: auto;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-transform: none;
+    text-indent: 0;
+    text-shadow: none;
+    text-align: start;
+    text-align-last: auto;
+    text-justify: auto;
+    white-space: normal;
+    text-wrap-style: auto;
+    dominant-baseline: auto;
+    word-break: normal;
+    overflow-wrap: normal;
+    line-break: auto;
+    hyphens: manual;
+    tab-size: 8;
+    text-rendering: auto;
+    -webkit-font-smoothing: auto;
+    text-autospace: normal;
+    text-combine-upright: none;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    -webkit-text-stroke: 0 currentcolor;
+    -webkit-text-fill-color: currentcolor;
+    -webkit-text-security: none;
+    text-emphasis: none currentcolor;
+    text-underline-position: auto;
+    text-underline-offset: auto;
+    text-decoration-skip-ink: auto;
+    image-rendering: auto;
+    stroke: none;
+    stroke-width: 1;
+    stroke-opacity: 1;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+    stroke-miterlimit: 4;
+    fill-opacity: 1;
+    fill-rule: nonzero;
+    paint-order: normal;
+    shape-rendering: auto;
+    caret-color: auto;
+    accent-color: auto;
+    color-scheme: var(--aui-color-scheme, light);
+    caption-side: top;
+}
+
 /* ---- src/styles/tokens.css ---- */
 /*
  * The design tokens: colours, sizes, motion and the text scale of every component.
@@ -331,6 +499,9 @@
 /* ------------- aui-input ------------------- */
 aui-input,
 aui-textarea {
+    display: block;
+}
+:where(.aui-pagination aui-input, aui-textarea > aui-input):not(#aui):not(#aui), :where(.aui-pagination aui-input, aui-textarea > aui-input)#aui#aui {
     display: block;
 }
 
@@ -885,6 +1056,11 @@ input.aui-select__search-input:not(:focus):not(#aui):not(#aui), input.aui-select
    the icon at a fractional size: the icon hopped about a pixel against its text); the focus ring is the family's. A
    disabled button keeps the pointer: its "not allowed" cursor and its tooltip show, and the click stops there. */
 aui-button {
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+}
+:where(.aui-message-box__actions > aui-button, .aui-imperative-modal__footer > aui-button, .aui-modal__footer:not([ng-transclude]) > aui-button, .aui-popover__footer > aui-button, aui-tag-group > aui-button.aui-tag-group__clear):not(#aui):not(#aui), :where(.aui-message-box__actions > aui-button, .aui-imperative-modal__footer > aui-button, .aui-modal__footer:not([ng-transclude]) > aui-button, .aui-popover__footer > aui-button, aui-tag-group > aui-button.aui-tag-group__clear)#aui#aui {
     display: inline-flex;
     max-width: 100%;
     vertical-align: middle;
@@ -1693,7 +1869,7 @@ aui-button {
 
 .aui-modal:not(#aui):not(#aui), .aui-modal#aui#aui {
     border: 1px solid var(--aui-modal-border-color, rgb(226 232 240));
-    border-radius: 0.375rem;
+    border-radius: 6px;
     /* The room around the header, the body and the footer, in every layout but content-layout="fill" (auto-size too).
        The browser's own value for a dialog, given here so that a page's reset (dialog { padding: 0 }) does not take it
        away. */
@@ -1876,7 +2052,7 @@ aui-button {
 
 /* The header and the footer: the page's <header> / <footer> (or the default buttons) in a row; the header's title
    style and its room above the body. In the stylesheet, not inline, so that a page can change them. */
-.aui-modal .aui-modal__header {
+.aui-modal .aui-modal__header:not(#aui):not(#aui), .aui-modal .aui-modal__header#aui#aui {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -1885,7 +2061,7 @@ aui-button {
     font-size: medium;
 }
 
-.aui-modal .aui-modal__footer {
+.aui-modal .aui-modal__footer:not(#aui):not(#aui), .aui-modal .aui-modal__footer#aui#aui {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -1982,15 +2158,15 @@ aui-button {
 }
 
 /* A preset size (size, or none given) is a share of the window: on a phone or a low window it still leaves room for a
-   form and its actions - at least 20rem wide and 12rem high, never more than the window gives (as the browser's own
+   form and its actions - at least 320px wide and 192px high (in px: a page that sizes rem changes nothing), never more than the window gives (as the browser's own
    limit on a modal dialog). A width or height of the page's own, and auto-size, are left as they are. A browser
    without min() drops these: the share alone. */
 .aui-modal.aui-modal--preset-width:not(.aui-modal--auto):not(#aui):not(#aui), .aui-modal.aui-modal--preset-width:not(.aui-modal--auto)#aui#aui {
-    min-width: min(20rem, calc(100% - 2em - 6px));
+    min-width: min(320px, calc(100% - 2em - 6px));
 }
 
 .aui-modal.aui-modal--preset-height:not(.aui-modal--auto):not(#aui):not(#aui), .aui-modal.aui-modal--preset-height:not(.aui-modal--auto)#aui#aui {
-    min-height: min(12rem, calc(100% - 2em - 6px));
+    min-height: min(192px, calc(100% - 2em - 6px));
 }
 
 .aui-modal--auto:not(#aui):not(#aui), .aui-modal--auto#aui#aui {
@@ -2013,7 +2189,7 @@ aui-button {
 }
 
 /* The body does not grow here (the box is as tall as its content): the footer keeps the header's room (12px) from it */
-.aui-modal--auto:not(.aui-modal--content-fill) > .aui-modal__container > .aui-modal__footer {
+.aui-modal--auto:not(.aui-modal--content-fill) > .aui-modal__container > .aui-modal__footer:not(#aui):not(#aui), .aui-modal--auto:not(.aui-modal--content-fill) > .aui-modal__container > .aui-modal__footer#aui#aui {
     padding-top: 12px;
 }
 
@@ -2056,6 +2232,17 @@ aui-button {
     width: 100%;
     min-width: 0;
     flex: 1 1 auto;
+}
+
+/* the content and footer elements of the dialogs the services open are the library's own (a page's rule for content or
+   footer elements reaches a dialog written in the page, not these): as the browser lays them out */
+.aui-imperative-modal__content-slot:not(#aui):not(#aui), .aui-imperative-modal__content-slot#aui#aui,
+.aui-message-box__content-slot:not(#aui):not(#aui), .aui-message-box__content-slot#aui#aui {
+    display: inline;
+}
+
+.aui-imperative-modal__footer-slot:not(#aui):not(#aui), .aui-imperative-modal__footer-slot#aui#aui {
+    display: block;
 }
 
 .aui-imperative-modal__header:not(#aui):not(#aui), .aui-imperative-modal__header#aui#aui {
@@ -2200,22 +2387,22 @@ aui-button {
 }
 
 .aui-scroll:not(#aui):not(#aui)::-webkit-scrollbar-track, .aui-scroll#aui#aui::-webkit-scrollbar-track {
-    border-radius: 0.25rem;
+    border-radius: 4px;
     background-color: transparent;
 }
 .aui-scroll *:not(#aui):not(#aui)::-webkit-scrollbar-track, .aui-scroll *#aui#aui::-webkit-scrollbar-track {
-    border-radius: 0.25rem;
+    border-radius: 4px;
     background-color: transparent;
 }
 
 .aui-scroll:not(#aui):not(#aui)::-webkit-scrollbar-thumb, .aui-scroll#aui#aui::-webkit-scrollbar-thumb {
     background-color: var(--aui-scroll-thumb, rgb(209 213 219 / 0.4));
-    border-radius: 0.25rem;
+    border-radius: 4px;
     cursor: pointer;
 }
 .aui-scroll *:not(#aui):not(#aui)::-webkit-scrollbar-thumb, .aui-scroll *#aui#aui::-webkit-scrollbar-thumb {
     background-color: var(--aui-scroll-thumb, rgb(209 213 219 / 0.4));
-    border-radius: 0.25rem;
+    border-radius: 4px;
     cursor: pointer;
 }
 
@@ -2237,12 +2424,12 @@ aui-button {
 
 
 .aui-scroll:not(#aui):not(#aui)::-webkit-scrollbar, .aui-scroll#aui#aui::-webkit-scrollbar {
-    height: 0.275rem !important;
-    width: 0.25rem !important;
+    height: 4.4px !important;
+    width: 4px !important;
 }
 .aui-scroll *:not(#aui):not(#aui)::-webkit-scrollbar, .aui-scroll *#aui#aui::-webkit-scrollbar {
-    height: 0.275rem !important;
-    width: 0.25rem !important;
+    height: 4.4px !important;
+    width: 4px !important;
 }
 
 /* ---- src/styles/trigger.css ---- */
@@ -2479,6 +2666,10 @@ aui-button {
     display: block !important;
     pointer-events: none !important;
     border-radius: 50% !important;
+    /* its shapes paint their own (the circle's fill, the cross's line); as the svg's fill="none", in the stylesheet:
+       an attribute gives way to any rule of a page's */
+    fill: none;
+    stroke: none;
 }
 
 /* the colours of the clear button change at once (its press still moves it, on the compositor): a colour fade
@@ -2488,6 +2679,8 @@ aui-button {
 }
 
 .aui-control-clear-cross:not(#aui):not(#aui), .aui-control-clear-cross#aui#aui {
+    /* in the stylesheet as well as on the svg (fill="none"): an attribute gives way to any rule of a page's */
+    fill: none;
     stroke: var(--aui-clear-color, #505A69);
     stroke-width: 1.25;
     stroke-linecap: round;
@@ -4625,7 +4818,7 @@ aui-button {
     color: var(--aui-message-color, rgb(17 24 39));
     border: 1px solid var(--aui-message-border-color, rgb(226 232 240));
     border-left: 3px solid var(--aui-message-accent);
-    border-radius: 0.5rem;
+    border-radius: 8px;
     box-shadow:
             0 12px 32px -12px var(--aui-message-shade, rgba(15, 23, 42, 0.22)),
             0 4px 12px  -4px  var(--aui-message-shade, rgba(15, 23, 42, 0.14));
@@ -7304,6 +7497,64 @@ aui-tag,
     white-space: nowrap;
     text-decoration: none;
     vertical-align: middle;
+    /* what its text and icons would take from the page around (a centred cell, spaced or vertical text, an icon
+       stroke): a plain page's values; the tag element is the page's, so a rule of its own for it still changes them */
+    font-weight: 400;
+    font-style: normal;
+    font-variant: normal;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-transform: none;
+    text-indent: 0;
+    text-shadow: none;
+    text-align: start;
+    word-break: normal;
+    hyphens: manual;
+    writing-mode: horizontal-tb;
+    -webkit-text-security: none;
+    -webkit-text-stroke: 0 currentcolor;
+    stroke: none;
+    font-stretch: normal;
+    font-kerning: auto;
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    font-size-adjust: none;
+    font-synthesis: weight style small-caps;
+    font-palette: normal;
+    font-language-override: normal;
+    font-optical-sizing: auto;
+    text-align-last: auto;
+    text-justify: auto;
+    overflow-wrap: normal;
+    line-break: auto;
+    tab-size: 8;
+    text-rendering: auto;
+    -webkit-font-smoothing: auto;
+    text-autospace: normal;
+    text-combine-upright: none;
+    text-orientation: mixed;
+    -webkit-text-fill-color: currentcolor;
+    text-emphasis: none currentcolor;
+    text-underline-position: auto;
+    text-underline-offset: auto;
+    text-decoration-skip-ink: auto;
+    image-rendering: auto;
+    caret-color: auto;
+    accent-color: auto;
+    color-scheme: var(--aui-color-scheme, light);
+    text-wrap-style: auto;
+    dominant-baseline: auto;
+    stroke-width: 1;
+    stroke-opacity: 1;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+    stroke-miterlimit: 4;
+    fill-opacity: 1;
+    fill-rule: nonzero;
+    paint-order: normal;
+    shape-rendering: auto;
     overflow: hidden;
     /* the remove button's target (4px around it) reaches past a small tag's edge: cut 4px further out */
     overflow: clip;

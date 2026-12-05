@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>Page CSS check: the other components and the overlays</title>
+    <!-- The second scene of test/shared/css-sweep (the first: page-css.html): the tag, the tag group, the pagination,
+         the field group and button looks in the page, and a dialog (AuiModal.open), a message box and two notices over
+         it. Every field element has data-probe. -->
+    <style>
+        body { margin: 0; font-family: "Microsoft YaHei", sans-serif; font-size: 12px; line-height: 1.4; color: #393939; }
+        .scene { display: grid; grid-template-columns: repeat(3, 300px); gap: 18px 24px; padding: 16px; }
+        .scene > div { min-height: 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    </style>
+    <link id="aui-css" rel="stylesheet" href="../../dist/aui-components.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.min.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script>
+        window.__ngErrors = [];
+        angular.module('auiTest', ['aui']).config(['$provide', function ($provide) {
+            $provide.decorator('$exceptionHandler', ['$delegate', function ($delegate) {
+                return function (exception, cause) {
+                    window.__ngErrors.push(String(exception && exception.message || exception));
+                    $delegate(exception, cause);
+                };
+            }]);
+        }]).controller('MoreCtrl', ['$scope', function ($scope) {
+            $scope.options = ['North', 'South', 'East'].map(function (label, i) { return {id: i + 1, label: label}; });
+            $scope.m = {f1: 2, f2: 'Value', page: 5, chk: true};
+            $scope.filters = ['Open', 'Paid', 'Shipped', 'Returned'];
+            $scope.noop = function () { return true; };
+        }]);
+    </script>
+    <script src="../../dist/aui-components.js"></script>
+</head>
+<body ng-app="auiTest" ng-controller="MoreCtrl">
+<div class="scene">
+    <div><aui-tag data-probe="tag">New</aui-tag></div>
+    <div><aui-tag data-probe="tag solid icon" intent="brand" variant="solid" icon="check">Done</aui-tag></div>
+    <div><aui-tag data-probe="tag closable" closable on-close="noop()" intent="danger">Remove me</aui-tag></div>
+    <div><aui-tag data-probe="tag checkable" checkable ng-model="m.chk">Pressed</aui-tag></div>
+    <div><aui-tag data-probe="tag dot large" variant="dot" size="lg" color="#8a3ffc">Dot</aui-tag></div>
+    <div><aui-tag-group data-probe="tag group" max="2" on-clear="noop()"><aui-tag ng-repeat="f in filters" closable on-close="noop()">{{ f }}</aui-tag></aui-tag-group></div>
+    <div><aui-pagination data-probe="pagination" total="437" page-size="10" current-page="m.page"></aui-pagination></div>
+    <div><aui-pagination data-probe="pagination small" total="437" page-size="10" current-page="m.page" size="small" layout="total, pager"></aui-pagination></div>
+    <div><aui-field-group data-probe="field group"><aui-select ng-model="m.f1" options="options"></aui-select><aui-input ng-model="m.f2" input-style-type="form"></aui-input><aui-button>Go</aui-button></aui-field-group></div>
+    <div><aui-button data-probe="button link" variant="link">Details</aui-button></div>
+    <div><aui-button data-probe="button elevated" variant="elevated" icon="add">New order</aui-button></div>
+    <div><aui-button data-probe="button icon only" icon="close" aria-label="Close" variant="ghost"></aui-button></div>
+</div>
+<script>
+    // the overlays: a dialog, a message box over it and two notices; opened once the page has compiled
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            window.AuiModal.open({title: 'Edit the order', content: 'The order and its lines are saved together.', closeOnEsc: false});
+            window.AuiMessageBox.confirm('Discard the changes?', {title: 'Unsaved changes', confirmText: 'Discard', dangerConfirm: true});
+            window.AuiMessage.success('Saved', {duration: 0});
+            window.AuiMessage.error('The file could not be uploaded', {duration: 0, title: 'Upload failed'});
+            window.__overlays = true;
+        }, 300);
+    });
+</script>
+</body>
+</html>

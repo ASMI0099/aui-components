@@ -30,6 +30,7 @@
     "components/date-picker/date-picker.js"
   ],
   "css": [
+    "styles/parts.css",
     "styles/tokens.css",
     "styles/field.css",
     "components/button/button.css",

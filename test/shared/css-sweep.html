@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>aui-* family: every CSS property of a page against the drawn parts</title>
+    <!-- Two scenes: test/perf/page-css.html (the fields, their panels open) and test/perf/page-css-more.html (tags,
+         pagination, the field group, a dialog, a message box, notices). css-sweep.spec.js sets every CSS property the
+         browser knows, one at a time, through a page rule, and reports each part it changes. -->
+    <style>
+        body { font-family: system-ui, sans-serif; font-size: 14px; margin: 16px; background: #f6f7f9; color: #222; }
+        .frames { display: flex; gap: 12px; }
+        .frames iframe { width: 1000px; min-width: 1000px; height: 1600px; border: 1px solid #ccc; background: #fff; }
+        h1 { font-size: 18px; margin: 0 0 12px; }
+    </style>
+    <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
+    <script src="../kit/aui-test-kit.js"></script>
+    <script src="css-sweep.spec.js"></script>
+</head>
+<body>
+<h1>Every CSS property of a page against the parts the components draw</h1>
+<div class="frames">
+    <iframe id="main" src="../perf/page-css.html"></iframe>
+    <iframe id="more" src="../perf/page-css-more.html"></iframe>
+</div>
+</body>
+</html>

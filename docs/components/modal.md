@@ -28,8 +28,8 @@ The dialog has room around its parts in every layout but `content-layout="fill"`
 browser's own dialog, kept where a page's reset sets `dialog { padding: 0 }`), the header bold with `12px` below it,
 the footer's actions in a centred row with `10px` between them. `auto-size` keeps all of it, and puts `12px` between
 the body and the footer (its body does not grow, so nothing else would keep them apart): a page writes no padding of
-its own. The header's and the footer's look come from the stylesheet (`.aui-modal__header`, `.aui-modal__footer`), so a
-page's rule changes them without `!important`.
+its own. The header's and the footer's look are the dialog's own, as every part's ([theming](../theming.md#the-pages-own-rules)):
+the page's markup inside them keeps the page's rules.
 
 | Attribute | |
 |---|---|

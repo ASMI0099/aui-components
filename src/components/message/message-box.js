@@ -486,7 +486,7 @@ angular.module('aui')
                        aria-label="{{ $ctrl.label(${B}) }}"
                        aria-describedby="{{ ${ID} }}"
                        close-on-esc="{{ ${B}.closeOnEsc ? 'true' : 'false' }}">
-                <content>
+                <content class="aui-message-box__content-slot">
                     <div class="aui-message-box aui-message-box--{{${B}.type}}"
                          ng-class="{ 'aui-message-box--with-title': !!${B}.title, 'aui-message-box--work': !!${B}.work }">
                         <div class="aui-message-box__body">

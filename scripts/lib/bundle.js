@@ -5,6 +5,7 @@
  *   const bundle = require('./lib/bundle');
  *   bundle.js();    // -> the text of dist/aui-components.js
  *   bundle.css();   // -> the text of dist/aui-components.css (the parts raised: lib/css-boost.js)
+ *   bundle.css({guarded: true});   // -> dist/aui-components.guarded.css (every drawn element reset too)
  */
 'use strict';
 const fs = require('fs');
@@ -38,9 +39,10 @@ module.exports = {
     ROOT: ROOT,
     sources: sources,
     js: function () { return join(sources().js); },
-    // the parts raised over a page's own rules (lib/css-boost.js); options.raw: the sources joined as written
+    // the parts raised over a page's own rules (lib/css-boost.js); options.raw: the sources joined as written;
+    // options.guarded: every element the components draw reset as well (the guarded build)
     css: function (options) {
         const css = join(sources().css);
-        return options && options.raw ? css : boost(css);
+        return options && options.raw ? css : boost.build(css, {full: !!(options && options.guarded)});
     }
 };

@@ -430,12 +430,12 @@ angular.module('aui')
                         </button>
                     </div>
                 </header>
-                <content>
+                <content class="aui-imperative-modal__content-slot">
                     <div class="aui-imperative-modal__content"
                          ng-class="item.contentClass"
                          aui-modal-content-renderer="item"></div>
                 </content>
-                <footer>
+                <footer class="aui-imperative-modal__footer-slot">
                     <div class="aui-imperative-modal__footer">
                         <div class="aui-modal__status" role="alert" aui-modal-mount="item.failMessage" ng-bind="item.failMessage"></div>
                         <aui-button variant="outline" intent="neutral"
