@@ -130,6 +130,13 @@
     }
 }
 
+/* with the user's reduced motion: there at once, as the other parts' entrances */
+@media (prefers-reduced-motion: reduce) {
+    .aui-control-clear:not(.aui-control-clear--hidden) .aui-control-clear-svg {
+        animation: none;
+    }
+}
+
 /* Control-level offsets and trigger padding */
 .aui-select {
     --aui-clear-offset: 24px;

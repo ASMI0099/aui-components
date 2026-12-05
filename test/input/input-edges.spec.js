@@ -597,6 +597,27 @@
             }
         });
 
+    // the clear icon's entrance (a fade and a small growth) stops with the user's reduced motion, as the other
+    // entrances do: a rule of the stylesheet's under prefers-reduced-motion names the shown icon and takes its animation
+    T('E50 with prefers-reduced-motion: reduce the clear icon comes without its entrance animation',
+        {shown: true, reduced: true},
+        async () => {
+            apply(s => { s.m.ce = 'Some text'; });
+            await sleep(20);
+            const svg = host('clear-empty').querySelector('.aui-control-clear:not(.aui-control-clear--hidden) .aui-control-clear-svg');
+            let reduced = false;
+            for (const sheet of document.styleSheets) {
+                let rules; try { rules = sheet.cssRules; } catch (e) { continue; }
+                for (const r of rules) {
+                    if (!r.media || String(r.media.mediaText).indexOf('prefers-reduced-motion') < 0) continue;
+                    for (const inner of r.cssRules) {
+                        if (svg && inner.selectorText && svg.matches(inner.selectorText) && /^none\b/.test(inner.style.animationName || inner.style.animation)) reduced = true;
+                    }
+                }
+            }
+            return {shown: !!svg, reduced};
+        });
+
     T('E19 no Angular errors in the whole suite',
         {errors: 0},
         async () => ({errors: window.__ngErrors.length}));

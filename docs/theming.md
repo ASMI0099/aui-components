@@ -175,7 +175,8 @@ component draws itself. What the boost does not change in the cascade:
 
 - a page's `!important` rule of any strength (`#main li { padding: 6px !important }` too) wins over a part's property
   the library sets without `!important`; over one it sets with `!important` (a few that pages often force, such as a
-  focus ring) only with a stronger selector than the library's: more than two ids, or two and more classes;
+  focus ring) only with a selector at least as strong as the library's: more than two ids, two ids and more classes,
+  or exactly as strong where it comes after the library's stylesheet;
 - a page's rule stronger than the library's in the same way (`#app #main #list li`) wins as before; one exactly as
   strong (two ids and the library's classes, `#app #main .aui-select__option`) wins where it comes after the library's
   stylesheet, as any tie does;

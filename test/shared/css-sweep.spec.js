@@ -307,11 +307,13 @@
                         if (seen) add(x.i, x.ps + ' ' + seen);
                     });
                     // a ::before / ::after the part did not draw, which the page's rule gives it (whether or not it
-                    // moves a box: one placed absolutely moves none)
+                    // moves a box: one placed absolutely moves none). Not where none can show: an svg's, a form
+                    // control's or an image's (replaced elements draw no ::before), a part not drawn or hidden
                     if (prop === 'content') {
                         const had = new Set(sc.st.pseudo.map(x => x.i + x.ps));
                         sc.list.forEach((p, i) => {
-                            if (p.el.namespaceURI === 'http://www.w3.org/2000/svg' || sc.st.own[i].display === 'none') return;
+                            if (p.el.namespaceURI === 'http://www.w3.org/2000/svg' || /^(INPUT|TEXTAREA|SELECT|IMG|VIDEO|CANVAS|IFRAME|OBJECT|EMBED)$/.test(p.el.tagName)) return;
+                            if (!p.el.getClientRects().length || /^(hidden|collapse)$/.test(sc.st.own[i].visibility)) return;
                             ['::before', '::after'].forEach(ps => {
                                 if (had.has(i + ps)) return;
                                 const c = sc.w.getComputedStyle(p.el, ps).content;

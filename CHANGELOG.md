@@ -129,7 +129,7 @@ All notable changes to this project are documented here. The format follows
 - `aui-button`: `done-duration` is held between 300 and 10000 ms.
 - `aui-modal`: `width` and `height` each work on their own (the other dimension comes from `size`) and take CSS lengths
   (`480px`, `30rem`, `calc(...)`), as documented; a number from 5 to 100 is still that share of the window.
-- `aui-modal`: on a small window the preset sizes keep at least 20rem × 12rem (never more than the window), and the
+- `aui-modal`: on a small window the preset sizes keep at least 320px × 192px (never more than the window), and the
   footer's actions wrap to a second line instead of running out of the dialog.
 - `aui-modal` without `<dialog>` (older browsers): the page behind an open dialog is hidden from screen readers.
 - Field borders are a step firmer (`#c5cdd9`, hover `#adb7c5`), so an empty field shows where it is while a dense form
@@ -157,6 +157,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The fields' clear button: its entrance (a fade and a small growth) stops with the user's reduced-motion setting, as
+  the other entrances do.
 - `aui-date-picker`: the shortcuts' column is at least 116px wide with its padding on every page, as on pages with a box-sizing
   reset (Bootstrap's reboot); on a page without one it was 13px wider.
 - `aui-date-picker`: a page's rules for tables reached its calendar where the field sits in a table or a styled
