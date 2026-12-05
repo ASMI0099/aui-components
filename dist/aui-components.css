@@ -63,6 +63,8 @@
     overflow: hidden;
     vector-effect: none;
     marker: none;
+    animation: none;
+    transition: none;
 }
 :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon)):not(#aui):not(#aui), :where(svg:is(.aui-button__svg, .aui-popover__icon, .aui-tag__icon, .aui-tag__remove-icon, .aui-control-clear-svg, .aui-input__eye-svg, .aui-input__search-icon))#aui#aui {
     fill: black;
@@ -102,11 +104,15 @@
    by design: font-family (the fields take the page's font), visibility (a page that hides a section hides its
    fields), direction, pointer-events, cursor and user-select (a page's own state around them). `initial` where the
    browser's own start differs from the specification's (text-autospace: Chrome starts at no-autospace; normal would
-   space Latin letters and figures off Chinese text). (Before this file the
-   build writes the rule that starts every drawn element from the browser's own values: scripts/lib/css-boost.js.) */
+   space Latin letters and figures off ideographic text). (Before this file the
+   build writes the rule that starts every drawn element from the browser's own values: scripts/lib/css-boost.js.)
+   The popover: its own trigger (the icon or text it draws) and its card, a surface of its own as a dialog; a trigger of
+   the page's own is the page's inline content and takes the look of the text around it. */
 .aui-input:not(#aui):not(#aui), .aui-input#aui#aui,
 .aui-select:not(#aui):not(#aui), .aui-select#aui#aui,
-.aui-popover:not(#aui):not(#aui), .aui-popover#aui#aui,
+.aui-popover__trigger--icon:not(#aui):not(#aui), .aui-popover__trigger--icon#aui#aui,
+.aui-popover__trigger--labelled:not(#aui):not(#aui), .aui-popover__trigger--labelled#aui#aui,
+.aui-popover__panel:not(#aui):not(#aui), .aui-popover__panel#aui#aui,
 .aui-checkbox-field:not(#aui):not(#aui), .aui-checkbox-field#aui#aui,
 .aui-checkbox-group:not(#aui):not(#aui), .aui-checkbox-group#aui#aui,
 .aui-button:not(#aui):not(#aui), .aui-button#aui#aui,

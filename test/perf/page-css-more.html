@@ -10,6 +10,8 @@
         body { margin: 0; font-family: "Microsoft YaHei", sans-serif; font-size: 12px; line-height: 1.4; color: #393939; }
         .scene { display: grid; grid-template-columns: repeat(3, 300px); gap: 18px 24px; padding: 16px; }
         .scene > div { min-height: 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        /* a section of the page in its own text: a popover trigger of the page's own takes it; the popover's own trigger and its card do not */
+        .page-typo { font-weight: 700; text-transform: uppercase; letter-spacing: 3px; }
     </style>
     <link id="aui-css" rel="stylesheet" href="../../dist/aui-components.css"/>
     <script src="../../vendor/jquery.min.js"></script>
@@ -47,6 +49,8 @@
     <div><aui-field-group data-probe="field group"><aui-select ng-model="m.f1" options="options"></aui-select><aui-input ng-model="m.f2" input-style-type="form"></aui-input><aui-button>Go</aui-button></aui-field-group></div>
     <div><aui-button data-probe="button link" variant="link">Details</aui-button></div>
     <div><aui-button data-probe="button elevated" variant="elevated" icon="add">New order</aui-button></div>
+    <div class="page-typo"><aui-popover data-probe="popover page trigger" data-page-trigger><popover-trigger><span class="page-trigger">Edit note</span></popover-trigger><popover-content><p class="page-text">The page's own text</p></popover-content></aui-popover>
+        <aui-popover data-probe="popover own trigger" trigger-text="Details" trigger-icon="none"><popover-content>Text</popover-content></aui-popover></div>
     <div><aui-button data-probe="button icon only" icon="close" aria-label="Close" variant="ghost"></aui-button></div>
 </div>
 <script>

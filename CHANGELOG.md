@@ -91,7 +91,9 @@ All notable changes to this project are documented here. The format follows
   pass in, by design); an icon keeps its own shapes and takes its paint from its own rules only; the services' hosts
   in the body, and the buttons and fields the library places inside its parts, start from the browser's own values. The
   dialog's header and footer are its own parts now (the page's markup in them keeps the page's rules). Corner radii and
-  the scrollbars of dialogs are in px (a page's root font size no longer changes them).
+  the scrollbars of dialogs are in px (a page's root font size no longer changes them). The popover: its own trigger
+  and its card start plain (the card as a dialog); a trigger of the page's own takes the look of the text around it. A
+  page's animation or transition on every `svg` or shape no longer reaches the icons.
 - `dist/aui-components.guarded.css` (and `.guarded.min.css`): the same stylesheet, which also starts every element the
   components draw from the browser's own values (`all: revert`, before every other rule), so that no property a page
   sets on every element of a kind (`li::before { content: "•" }`, `span { filter: blur(1px) }`) reaches a part. About
@@ -155,7 +157,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- `aui-date-picker`: the shortcuts' column is 116px wide with its padding on every page, as on pages with a box-sizing
+- `aui-date-picker`: the shortcuts' column is at least 116px wide with its padding on every page, as on pages with a box-sizing
   reset (Bootstrap's reboot); on a page without one it was 13px wider.
 - `aui-date-picker`: a page's rules for tables reached its calendar where the field sits in a table or a styled
   area (a data grid's first-column width, header fonts and fills, cell padding and borders, zebra rows, a phone's

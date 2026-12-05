@@ -160,7 +160,8 @@ What stays the page's, as before:
   any strength;
 - the page's content inside a part (a modal's or a popover's content and the markup in its header and footer, a
   message's HTML) and the icons drawn with the page's icon classes (`prefix-icon="fa fa-search"`, a button's or a
-  tag's icon font);
+  tag's icon font); a popover trigger of the page's own also takes the look of the text around it (a dialog's or a
+  popover card's content does not: the card, as a dialog, starts plain);
 - around the fields: the font family (the fields take the page's font), and a section the page hides, disables or
   marks (`visibility`, `pointer-events`, `cursor`, `user-select`), and its writing direction; a dialog's text size
   and line height (its body is the page's content, in a dialog opened from code too);
@@ -175,9 +176,12 @@ component draws itself. What the boost does not change in the cascade:
 - a page's `!important` rule of any strength (`#main li { padding: 6px !important }` too) wins over a part's property
   the library sets without `!important`; over one it sets with `!important` (a few that pages often force, such as a
   focus ring) only with a stronger selector than the library's: more than two ids, or two and more classes;
-- a page's rule stronger than the library's in the same way (`#app #main #list li`) wins as before;
+- a page's rule stronger than the library's in the same way (`#app #main #list li`) wins as before; one exactly as
+  strong (two ids and the library's classes, `#app #main .aui-select__option`) wins where it comes after the library's
+  stylesheet, as any tie does;
 - a page that loads the stylesheet into a cascade layer (`@import url(aui-components.css) layer(lib)`) puts every rule
-  of its own outside a layer above it;
+  of its own outside a layer above it, but for `!important`, where layers count in reverse: the library's own
+  `!important` declarations (a focus ring) then win over the page's;
 - with the guarded build, a page's rule naming two ids and more classes than the library's reaches a property the
   library leaves to the browser (the start from the browser's values has the strength of two ids);
 - an icon's shapes have their geometry in their attributes (`d`, `r`, `cx`...; Safari reads no `d` from a

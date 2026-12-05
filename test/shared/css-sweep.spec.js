@@ -26,6 +26,8 @@
         'aui-field-group > *, .aui-tag-group__items > *, [data-copy], [data-copy] *, popover-content, popover-content *, ' +
         // a dialog's content: the page's in a dialog it writes; in one a service opens, the library's (its slots have a
         // class) around the page's text or markup
+        // a popover's trigger of the page's own, and the boxes around it, which its text sizes
+        'popover-trigger, popover-trigger *, [data-page-trigger] .aui-popover, [data-page-trigger] .aui-popover__trigger, ' +
         'popover-title, popover-title *, content:not([class*="-slot"]), content:not([class*="-slot"]) *, .aui-imperative-modal__content *, ' +
         '.aui-message-box__content *, table, tbody, tr, td';
     // where a part's box is read from: its panel, dialog or notice, else its field element
@@ -304,6 +306,19 @@
                         const seen = drawn(sc.list[x.i].el, x.s, sc.wasPseudo[k], x.sig);
                         if (seen) add(x.i, x.ps + ' ' + seen);
                     });
+                    // a ::before / ::after the part did not draw, which the page's rule gives it (whether or not it
+                    // moves a box: one placed absolutely moves none)
+                    if (prop === 'content') {
+                        const had = new Set(sc.st.pseudo.map(x => x.i + x.ps));
+                        sc.list.forEach((p, i) => {
+                            if (p.el.namespaceURI === 'http://www.w3.org/2000/svg' || sc.st.own[i].display === 'none') return;
+                            ['::before', '::after'].forEach(ps => {
+                                if (had.has(i + ps)) return;
+                                const c = sc.w.getComputedStyle(p.el, ps).content;
+                                if (c !== 'none' && c !== 'normal') add(i, ps + ' content appears: ' + c);
+                            });
+                        });
+                    }
                 } else {
                     sc.st.own.forEach((s, i) => {
                         if (svgLook && sc.list[i].el.namespaceURI !== 'http://www.w3.org/2000/svg') return;
@@ -415,7 +430,7 @@
 
     // what the components keep of the browser's and of each other while they start their text at a plain page's
     // (styles/parts.css): the browser's own text spacing (Chrome starts text-autospace at no-autospace, `normal` spaced
-    // Latin letters and figures off Chinese text), a button's centred text, the pagination's figures and one line in its
+    // Latin letters and figures off ideographic text), a button's centred text, the pagination's figures and one line in its
     // page size and page fields
     T('CS3 the default build keeps the browser\'s text spacing, a button\'s centred text and the pagination\'s figures in its fields',
         {spacing: [], buttons: [], pagination: []}, async () => {
@@ -441,6 +456,51 @@
                 });
             });
             return {spacing, buttons, pagination};
+        });
+
+    // a popover trigger of the page's own is the page's inline content (docs/components/popover.md, slots): a section of
+    // the page in bold, capitals and spaced letters reaches it; the popover's own trigger and its card (a surface of its
+    // own, as a dialog) start plain
+    T('CS4 a popover trigger of the page\'s own takes the page\'s text around it; the popover\'s own trigger and its card do not',
+        {pageTrigger: '700 uppercase 3px', pageContent: '400 none normal', ownTrigger: '400 none normal'}, async () => {
+            await useCss('default');
+            const w = frame('more'), d = w.document;
+            const look = el => { if (!el) return 'missing'; const s = w.getComputedStyle(el); return s.fontWeight + ' ' + s.textTransform + ' ' + s.letterSpacing; };
+            // the card's content is there while it is open
+            const trigger = d.querySelector('.page-trigger').closest('.aui-popover__trigger');
+            trigger.click();
+            await until(() => d.querySelector('.page-text'), 3000).catch(() => null);
+            const r = {pageTrigger: look(d.querySelector('.page-trigger')), pageContent: look(d.querySelector('.page-text')),
+                ownTrigger: look(d.querySelector('.page-typo .aui-popover__trigger-text'))};
+            trigger.click();
+            await sleep(300);
+            return r;
+        });
+
+    // a page's animation would win over every value the icons are given (an animation's values come before the rules');
+    // the icons' own animations are their classes'. (Transitions: the sweep's own rule holds every one still here.)
+    T('CS5 a page\'s animation for every svg and shape does not reach the components\' icons, in either build',
+        {default: [], guarded: []}, async () => {
+            const out = {};
+            for (const which of ['default', 'guarded']) {
+                await useCss(which);
+                const found = [];
+                FRAME_IDS.forEach(id => {
+                    const w = frame(id), d = w.document;
+                    const page = d.createElement('style');
+                    page.textContent = '@keyframes aui-sweep-page-fade { from, to { opacity: 0.04; } } ' +
+                        'svg, svg * { animation: aui-sweep-page-fade 1s linear infinite; }';
+                    d.head.appendChild(page);
+                    d.querySelectorAll('svg[class*="aui-"], [class*="aui-"] svg').forEach(svg => [svg].concat([...svg.querySelectorAll('*')]).forEach(el => {
+                        const name = w.getComputedStyle(el).animationName;
+                        if (name.indexOf('aui-sweep-page-fade') >= 0 && found.length < 5) found.push(id + ' ' + (el.getAttribute('class') || el.tagName) + ': ' + name);
+                    }));
+                    page.remove();
+                });
+                out[which] = found;
+            }
+            await useCss('default');
+            return out;
         });
 
     T('E1 no Angular errors in either scene', {main: 0, more: 0},

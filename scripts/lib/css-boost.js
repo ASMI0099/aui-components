@@ -424,7 +424,10 @@ function partsReset(css, options) {
         '    font-size: inherit;\n    color: inherit;\n    offset-path: none;\n    appearance: none;\n    border-radius: 0;\n' +
         '    vertical-align: baseline;\n    contain: none;\n    isolation: auto;\n    will-change: auto;\n    flex: 0 1 auto;\n    order: 0;\n' +
         '    grid-area: auto;\n    place-self: auto;\n    min-width: auto;\n    min-height: auto;\n    user-select: inherit;\n    resize: none;\n' +
-        '    object-fit: fill;\n    image-rendering: auto;\n    overflow: hidden;\n    vector-effect: none;\n    marker: none;\n}\n';
+        '    object-fit: fill;\n    image-rendering: auto;\n    overflow: hidden;\n    vector-effect: none;\n    marker: none;\n' +
+        // a page's animation would win over every value above (an animation's values come before the rules'); the icons'
+        // own animations and transitions are in their classes' rules, which come later and are stronger
+        '    animation: none;\n    transition: none;\n}\n';
     // the paint: the svg starts from a plain page's (each icon's class sets its fill, stroke and line), its shapes take
     // the svg's; never from a page's rule for svg or path, nor from the element around the svg
     const PAINT = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset',

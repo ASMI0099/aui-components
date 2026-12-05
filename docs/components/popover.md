@@ -50,9 +50,9 @@ An icon alone is named by its text, or by its name in `auiTexts.icons` (see [tex
 
 | Slot | |
 |---|---|
-| `popover-trigger` | The page's own trigger, in the page's own look. Without one: the popover's own (above). |
+| `popover-trigger` | The page's own trigger, in the page's own look: it takes the look of the text around it (a bold label's weight, a link's colour). Without one: the popover's own (above). |
 | `popover-title` | A title with markup (`title-text` for a plain one); it also names the card for assistive technology. |
-| `popover-content` | Required. In the card's layout (above), in the page's own text. |
+| `popover-content` | Required. In the card's layout (above), in the page's own text: the page's font and size (the colour is the card's, from the theme), and the page's rules for its markup. The card is a surface of its own, as a dialog: it does not take the bold, centred or spaced text of the place its trigger sits in. |
 | `popover-footer` | The page's own footer, in place of Cancel and Confirm. An empty one: no footer. |
 
 ## Attributes

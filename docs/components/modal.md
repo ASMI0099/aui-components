@@ -34,7 +34,7 @@ the page's markup inside them keeps the page's rules.
 | Attribute | |
 |---|---|
 | `is-open` | Opens and closes the dialog (two-way: closing it sets it to false). |
-| `size` | `small` (40% of the window), `medium` (60%), `large` (80%), `fullScreen`. Without `size`, 85%. On a small window a preset keeps at least 20rem × 12rem (never more than the window). |
+| `size` | `small` (40% of the window), `medium` (60%), `large` (80%), `fullScreen`. Without `size`, 85%. On a small window a preset keeps at least 320px × 192px (never more than the window; a page that sizes its root font changes nothing). |
 | `width`, `height` | A size of its own, each on its own (the other one comes from `size`): a CSS length (`480px`, `30rem`, `50%`, `calc(...)`), or a number from 5 to 100 for that share of the window (`width="55"`: 55vw). |
 | `auto-size` | `"true"`: as large as its content (with the room around it), up to 92% × 88% of the window; a taller content scrolls with the whole dialog. |
 | `show-header`, `show-footer` | `"false"` hides the part. |

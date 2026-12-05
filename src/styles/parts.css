@@ -4,11 +4,15 @@
    by design: font-family (the fields take the page's font), visibility (a page that hides a section hides its
    fields), direction, pointer-events, cursor and user-select (a page's own state around them). `initial` where the
    browser's own start differs from the specification's (text-autospace: Chrome starts at no-autospace; normal would
-   space Latin letters and figures off Chinese text). (Before this file the
-   build writes the rule that starts every drawn element from the browser's own values: scripts/lib/css-boost.js.) */
+   space Latin letters and figures off ideographic text). (Before this file the
+   build writes the rule that starts every drawn element from the browser's own values: scripts/lib/css-boost.js.)
+   The popover: its own trigger (the icon or text it draws) and its card, a surface of its own as a dialog; a trigger of
+   the page's own is the page's inline content and takes the look of the text around it. */
 .aui-input,
 .aui-select,
-.aui-popover,
+.aui-popover__trigger--icon,
+.aui-popover__trigger--labelled,
+.aui-popover__panel,
 .aui-checkbox-field,
 .aui-checkbox-group,
 .aui-button,

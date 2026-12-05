@@ -19,6 +19,8 @@ const browserLib = require('./lib/browser');
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE_TIMEOUT_MS = 240000;
+// suites that sweep every CSS property: about two minutes alone, more on a loaded or slower machine
+const SLOW_SUITES = {'test/shared/css-sweep.html': 600000};
 const SKIPPED = ['test/kit', 'test/unit', 'test/perf'];
 
 /**
@@ -67,7 +69,7 @@ async function main() {
             const started = Date.now();
             const page = await browser.newPage();
             await page.goto(server.url + '/' + suite);
-            const result = await page.waitFor('window.__result', PAGE_TIMEOUT_MS, true);
+            const result = await page.waitFor('window.__result', SLOW_SUITES[suite] || PAGE_TIMEOUT_MS, true);
             await page.close();
             const seconds = Math.round((Date.now() - started) / 1000);
             const title = (dist ? 'dist ' : 'src ') + suite;
