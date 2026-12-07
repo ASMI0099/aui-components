@@ -11,6 +11,8 @@
     <script src="../../vendor/angular.js"></script>
     <script src="../../vendor/floating-ui.core.min.js"></script>
     <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <!-- ?fallback: the page as in a browser without <dialog> (the library's fallback), before the library loads -->
+    <script>if (/[?&]fallback(&|$)/.test(location.search)) delete HTMLDialogElement.prototype.showModal;</script>
     <script src="../../dist/aui-components.js"></script>
     <script src="../assets/examples.js"></script>
     <script src="modal.js"></script>
@@ -71,6 +73,110 @@
             <aui-button variant="outline" intent="danger" ng-click="vm.deleteWithWork(true)">Delete (fails once)</aui-button>
             <aui-button variant="outline" intent="neutral" ng-click="vm.exportWithProgress()">Export (progress, can cancel)</aui-button>
         </div>
+    </section>
+
+    <section class="ex-example" id="ex-siblings">
+        <h2>Several dialogs side by side</h2>
+        <p class="ex-example__text">A, B and C are written side by side in one container. The dialog opened last is on
+            top, whatever its place in the template. Opened in one moment (one digest), they stack in the template's
+            order, so C is on top. Escape closes the top one only. Closing one under the others (from the top one's
+            buttons) leaves the top one where it is. The page behind an open dialog cannot be used, so the buttons below
+            open them in turn by themselves.</p>
+        <p class="ex-example__text">This page now runs <strong>{{ vm.mode === 'native' ? "the browser's own dialog (&lt;dialog&gt;)" : 'the fallback (a browser without &lt;dialog&gt;)' }}</strong>:
+            <a href="?" ng-if="vm.mode !== 'native'">open it with the browser's own dialog</a><a href="?fallback"
+            ng-if="vm.mode === 'native'">open it in the fallback</a>. Both stack the same way.</p>
+        <div class="ex-controls">
+            <aui-button ng-click="vm.openInTurn(vm.sib, ['a', 'b', 'c'])">Open A, then B, then C</aui-button>
+            <aui-button variant="outline" ng-click="vm.openInTurn(vm.sib, ['c', 'a', 'b'])">Open C, then A, then B</aui-button>
+            <aui-button variant="outline" ng-click="vm.openTogether(vm.sib, ['a', 'b', 'c'])">Open all three at once</aui-button>
+        </div>
+        <pre class="ex-out">is-open: A {{ vm.sib.a }} · B {{ vm.sib.b }} · C {{ vm.sib.c }}
+{{ vm.siblingEvents.join('\n') || 'No dialog opened yet.' }}</pre>
+
+        <aui-modal is-open="vm.sib.a" size="large" close-on-esc="true" aria-label="Dialog A"
+                   on-open="vm.event(vm.siblingEvents, 'A on-open')" on-close="vm.event(vm.siblingEvents, 'A on-close')">
+            <header><h2 class="ex-dialog-title">Dialog A (large)</h2></header>
+            <content>
+                <p>Written first in the container.</p>
+                <div class="ex-controls">
+                    <aui-button variant="outline" ng-click="vm.sib.b = true">Open B</aui-button>
+                    <aui-button variant="outline" ng-click="vm.sib.c = true">Open C</aui-button>
+                </div>
+            </content>
+        </aui-modal>
+        <aui-modal is-open="vm.sib.b" size="medium" close-on-esc="true" aria-label="Dialog B"
+                   on-open="vm.event(vm.siblingEvents, 'B on-open')" on-close="vm.event(vm.siblingEvents, 'B on-close')">
+            <header><h2 class="ex-dialog-title">Dialog B (medium)</h2></header>
+            <content>
+                <p>Written second.</p>
+                <div class="ex-controls">
+                    <aui-button variant="outline" ng-click="vm.sib.a = true">Open A</aui-button>
+                    <aui-button variant="outline" ng-click="vm.sib.c = true">Open C</aui-button>
+                    <aui-button variant="ghost" intent="neutral" ng-click="vm.sib.a = false">Close A (if under this one)</aui-button>
+                </div>
+            </content>
+        </aui-modal>
+        <aui-modal is-open="vm.sib.c" size="small" close-on-esc="true" aria-label="Dialog C"
+                   on-open="vm.event(vm.siblingEvents, 'C on-open')" on-close="vm.event(vm.siblingEvents, 'C on-close')">
+            <header><h2 class="ex-dialog-title">Dialog C (small)</h2></header>
+            <content>
+                <p>Written last.</p>
+                <div class="ex-controls">
+                    <aui-button variant="outline" ng-click="vm.sib.a = true">Open A</aui-button>
+                    <aui-button variant="outline" ng-click="vm.sib.b = true">Open B</aui-button>
+                    <aui-button variant="ghost" intent="neutral" ng-click="vm.sib.a = false; vm.sib.b = false">Close A and B (under this one)</aui-button>
+                </div>
+            </content>
+        </aui-modal>
+    </section>
+
+    <section class="ex-example" id="ex-nested">
+        <h2>Dialogs inside dialogs</h2>
+        <p class="ex-example__text">B is written inside A's content, and C inside B's. A dialog's content is there only
+            while the dialog is open, so a dialog inside another one cannot show before the one around it. Set open while
+            A is closed, B and C show nothing; when A opens they follow, in the order A, B, C (C on top; C needs B open,
+            as B needs A). Escape closes the
+            top one. Closing A takes B and C away with it, but their <code>is-open</code> stays true and their
+            <code>on-close</code> is not called (the page removed them), so opening A again brings them back.</p>
+        <div class="ex-controls">
+            <aui-button ng-click="vm.nest.a = true">Open A</aui-button>
+            <aui-button variant="outline" ng-click="vm.openTogether(vm.nest, ['a', 'b', 'c'])">Open A, B and C at once</aui-button>
+            <aui-button variant="outline" intent="neutral" ng-click="vm.nest.b = true; vm.nest.c = true">Set B and C open (A closed: nothing shows)</aui-button>
+            <aui-button variant="ghost" intent="neutral" ng-click="vm.closeAll(vm.nest)">Set all closed</aui-button>
+        </div>
+        <pre class="ex-out">is-open: A {{ vm.nest.a }} · B {{ vm.nest.b }} · C {{ vm.nest.c }}
+{{ vm.nestedEvents.join('\n') || 'No dialog opened yet.' }}</pre>
+
+        <aui-modal is-open="vm.nest.a" size="large" close-on-esc="true" aria-label="Dialog A"
+                   on-open="vm.event(vm.nestedEvents, 'A on-open')" on-close="vm.event(vm.nestedEvents, 'A on-close')">
+            <header><h2 class="ex-dialog-title">Dialog A (the outer one)</h2></header>
+            <content>
+                <p>B is written inside this dialog's content.</p>
+                <div class="ex-controls">
+                    <aui-button variant="outline" ng-click="vm.nest.b = true">Open B</aui-button>
+                </div>
+                <aui-modal is-open="vm.nest.b" size="medium" close-on-esc="true" aria-label="Dialog B"
+                           on-open="vm.event(vm.nestedEvents, 'B on-open')" on-close="vm.event(vm.nestedEvents, 'B on-close')">
+                    <header><h2 class="ex-dialog-title">Dialog B (inside A)</h2></header>
+                    <content>
+                        <p>C is written inside this dialog's content.</p>
+                        <div class="ex-controls">
+                            <aui-button variant="outline" ng-click="vm.nest.c = true">Open C</aui-button>
+                        </div>
+                        <aui-modal is-open="vm.nest.c" size="small" close-on-esc="true" aria-label="Dialog C"
+                                   on-open="vm.event(vm.nestedEvents, 'C on-open')" on-close="vm.event(vm.nestedEvents, 'C on-close')">
+                            <header><h2 class="ex-dialog-title">Dialog C (inside B)</h2></header>
+                            <content>
+                                <p>The innermost dialog.</p>
+                                <div class="ex-controls">
+                                    <aui-button variant="ghost" intent="neutral" ng-click="vm.nest.a = false">Close A (B and C go with it)</aui-button>
+                                </div>
+                            </content>
+                        </aui-modal>
+                    </content>
+                </aui-modal>
+            </content>
+        </aui-modal>
     </section>
 
     <section class="ex-example" id="ex-messages">

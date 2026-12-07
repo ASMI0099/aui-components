@@ -1,6 +1,6 @@
 /**
  * aui-modal and the message services: a dialog in the template whose save waits for a promise, dialogs and boxes
- * opened from code, and notices.
+ * opened from code, several dialogs open at once (side by side, and one inside another), and notices.
  */
 (function () {
     'use strict';
@@ -100,6 +100,34 @@
                 [1, 2, 3].forEach(function (n) {
                     AuiMessageBox.info('Message ' + n + ' of 3').then(function (result) { record('message ' + n, result); });
                 });
+            };
+
+            // ---------------------------------------------------------------- several dialogs
+            // the dialog this page runs: the browser's own, or the fallback (?fallback takes showModal away)
+            vm.mode = typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function'
+                ? 'native' : 'fallback';
+            vm.sib = {a: false, b: false, c: false};
+            vm.nest = {a: false, b: false, c: false};
+            vm.siblingEvents = [];
+            vm.nestedEvents = [];
+            vm.event = function (list, text) {
+                list.unshift(text);
+                list.length = Math.min(list.length, 8);
+            };
+            // one after another (the page behind an open dialog cannot be used, so the page opens them in turn)
+            vm.openInTurn = function (target, names) {
+                names.forEach(function (name, i) {
+                    $timeout(function () { target[name] = true; }, i * 600);
+                });
+            };
+            // in one digest: they stack in the template's order
+            vm.openTogether = function (target, names) {
+                names.forEach(function (name) { target[name] = true; });
+            };
+            vm.closeAll = function (target) {
+                target.a = false;
+                target.b = false;
+                target.c = false;
             };
 
             // ---------------------------------------------------------------- notices
