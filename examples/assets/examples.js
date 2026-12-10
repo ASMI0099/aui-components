@@ -40,6 +40,7 @@
         {title: 'Actions and overlays', links: [
             {href: 'examples/button/', text: 'aui-button'},
             {href: 'examples/tag/', text: 'aui-tag'},
+            {href: 'examples/icon/', text: 'aui-icon and aui-status'},
             {href: 'examples/field-group/', text: 'aui-field-group'},
             {href: 'examples/pagination/', text: 'aui-pagination'},
             {href: 'examples/popover/', text: 'aui-popover'},

@@ -4,8 +4,10 @@
 angular.module('aui')
     /**
      * The family's line icons (24 grid, drawn with the CSS's line: stroke currentColor, round): aui-popover's trigger,
-     * aui-button. has(name); draw(name, className): an <svg> hidden from assistive technology (its name is the
-     * control's: auiTexts.icons).
+     * aui-button, aui-icon, aui-status. has(name); draw(name, className): an <svg> hidden from assistive technology (its
+     * name is the control's: auiTexts.icons; an unknown name: an empty one); paint(element, name, drawIn): the element's
+     * content becomes aui-icon's drawing of the name (icon.css: an icon, "spinner", or an icon font's classes; '' an
+     * empty icon of the same size), drawn in when drawIn (the line traced: each path measured as 1, its dash moved).
      */
     .factory('auiIcons', [function () {
         const PATHS = {
@@ -41,8 +43,11 @@ angular.module('aui')
                 {d: 'M12 8.5v7', cls: 'aui-icon-plus-bar'}]
         };
         const SVG = 'http://www.w3.org/2000/svg';
-        return {
-            has: function (name) { return Object.prototype.hasOwnProperty.call(PATHS, name); },
+        function has(name) {
+            return Object.prototype.hasOwnProperty.call(PATHS, name);
+        }
+        const api = {
+            has: has,
             draw: function (name, className) {
                 const svg = document.createElementNS(SVG, 'svg');
                 svg.setAttribute('class', className);
@@ -50,13 +55,33 @@ angular.module('aui')
                 svg.setAttribute('aria-hidden', 'true');
                 svg.setAttribute('focusable', 'false');
                 // one path, or several with a class each (a filled part, a part that fades)
-                (Array.isArray(PATHS[name]) ? PATHS[name] : [{d: PATHS[name]}]).forEach(function (part) {
+                const parts = has(name) ? PATHS[name] : [];
+                (Array.isArray(parts) ? parts : [{d: parts}]).forEach(function (part) {
                     const path = document.createElementNS(SVG, 'path');
                     path.setAttribute('d', part.d);
                     if (part.cls) path.setAttribute('class', part.cls);
                     svg.appendChild(path);
                 });
                 return svg;
+            },
+            paint: function (element, name, drawIn) {
+                const word = String(name || '').trim();
+                const lower = word.toLowerCase();
+                let part;
+                if (lower === 'spinner') {
+                    part = document.createElement('span');
+                    part.className = 'aui-icon__spinner';
+                } else if (!word || has(lower)) {
+                    part = api.draw(lower, drawIn ? 'aui-icon__svg aui-icon__svg--draw' : 'aui-icon__svg');
+                    if (drawIn) Array.prototype.forEach.call(part.childNodes, function (path) { path.setAttribute('pathLength', '1'); });
+                } else {
+                    part = document.createElement('i');
+                    part.className = 'aui-icon__font ' + word;
+                }
+                part.setAttribute('aria-hidden', 'true');
+                element.textContent = '';
+                element.appendChild(part);
             }
         };
+        return api;
     }]);

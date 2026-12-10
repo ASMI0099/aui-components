@@ -79,6 +79,9 @@ angular.module('aui')
                 collapse: 'Collapse'},
             // aui-button: what copy-text says for a moment after a click (shown, and announced to screen readers)
             button: {copied: 'Copied', copyFailed: 'Copy failed'},
+            // aui-status: what each state is named when the page wrote no text for it (read to screen readers, and the
+            // tooltip of the mark alone)
+            status: {loading: 'Loading', done: 'Done', failed: 'Failed'},
             // aui-tag: the name of a closable tag's remove button ({label}: the tag's text, read from the tag);
             // aui-tag-group: its "+N more" ({n}: the tags behind it), "Show less", "Clear all"
             tag: {remove: 'Remove {label}', more: '+{n} more', less: 'Show less', clear: 'Clear all'},

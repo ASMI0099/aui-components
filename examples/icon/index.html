@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:,"/>
+    <title>aui-icon and aui-status</title>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../assets/examples.css"/>
+    <style>
+        .ic-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+        .ic-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border: 1px solid var(--ex-line); border-radius: 6px; }
+        .ic-name { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--ex-label); }
+        .ic-sizes { display: grid; grid-template-columns: 60px max-content max-content; gap: 10px 20px; align-items: center; }
+        .ic-head { font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--ex-label); }
+        .ic-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+        .ic-row + .ic-row { margin-top: 12px; }
+        .ic-text { color: rgb(124, 58, 237); }
+        .ic-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .ic-table { border: 1px solid var(--ex-line); border-radius: 6px; overflow: auto; }
+        .ic-table table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        .ic-table th { text-align: left; font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--ex-line); }
+        .ic-table td { padding: 6px 12px; border-bottom: 1px solid var(--ex-line); vertical-align: middle; }
+        .ic-table .ic-price { width: 160px; }
+        .ic-table .ic-state { width: 40px; }
+        .ic-long { height: 360px; }
+        .ic-log { max-height: 120px; overflow: auto; font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--ex-code-text);
+                  background: var(--ex-code-bg); border: 1px solid var(--ex-line); border-radius: 6px; padding: 6px 10px; }
+    </style>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="../assets/examples.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="icon.js"></script>
+</head>
+<body class="ex" ng-app="auiExamples" ng-controller="IconCtrl as vm">
+<ex-page heading="aui-icon and aui-status"
+         lead="The family's icons anywhere, and the state of a piece of work (saving, saved, not saved). Both are built for long tables: an icon costs no script per row, a status one watcher.">
+    <section class="ex-example" id="ex-icons">
+        <h2>Icons</h2>
+        <p class="ex-example__text">Every family icon by name, and the spinner. An icon font's classes work too
+            (<code>name="fa fa-user"</code>).</p>
+        <div class="ic-gallery">
+            <div class="ic-cell" ng-repeat="name in vm.names">
+                <aui-icon name="{{ name }}" size="lg"></aui-icon>
+                <span class="ic-name">{{ name }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-sizes">
+        <h2>Sizes</h2>
+        <p class="ex-example__text">The icon of an aui-button of the same size (no size: md), or a number in px.</p>
+        <div class="ic-sizes">
+            <span class="ic-head">size</span><span class="ic-head">aui-icon</span><span class="ic-head">aui-button</span>
+            <div style="display: contents;" ng-repeat="size in vm.sizes">
+                <span class="ic-head">{{ size }}</span>
+                <span class="ic-row"><aui-icon name="settings" size="{{ size }}"></aui-icon><aui-icon name="spinner" size="{{ size }}"></aui-icon></span>
+                <aui-button size="{{ size }}" variant="outline" intent="neutral" icon="settings">Settings</aui-button>
+            </div>
+            <span class="ic-head">24, 32</span>
+            <span class="ic-row"><aui-icon name="settings" size="24"></aui-icon><aui-icon name="settings" size="32"></aui-icon></span>
+            <span></span>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-intents">
+        <h2>Colours</h2>
+        <p class="ex-example__text">The intents' colours; without one, the colour of the text around it.</p>
+        <div class="ic-row">
+            <aui-icon name="info" intent="brand"></aui-icon>
+            <aui-icon name="info" intent="neutral"></aui-icon>
+            <aui-icon name="circle-check" intent="success"></aui-icon>
+            <aui-icon name="info" intent="warning"></aui-icon>
+            <aui-icon name="circle-close" intent="danger"></aui-icon>
+            <span class="ic-text"><aui-icon name="help"></aui-icon> in a text of its own colour</span>
+        </div>
+        <div class="ic-row">
+            <aui-button variant="outline" intent="neutral" ng-click="vm.drawn = false; vm.redraw()">Show the drawn check again</aui-button>
+            <aui-icon ng-if="vm.drawn" name="circle-check" draw intent="success" size="32" aria-label="Done"></aui-icon>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-autosave">
+        <h2>aui-status: saved as you type</h2>
+        <p class="ex-example__text">Each price saves itself when it changes (no Save button). The row's status shows the spinner,
+            then the drawn check for 3 seconds, or a cross when the save failed (AuiStatus.track drives it). The bar's status
+            has texts and is the one screen readers hear; the rows' are quiet (aria-live="off") and show the mark alone
+            (its name as a tooltip).</p>
+        <div class="ic-bar">
+            <aui-status state="vm.overall()" loading-text="Saving..." done-text="All changes saved" failed-text="Not saved"></aui-status>
+            <label><input type="checkbox" ng-model="vm.failNext"/> the next save fails</label>
+        </div>
+        <div class="ic-table">
+            <table>
+                <thead><tr><th>Item</th><th class="ic-price">Price</th><th class="ic-state"></th></tr></thead>
+                <tbody>
+                <tr ng-repeat="row in vm.rows track by row.id">
+                    <td>{{ row.name }}</td>
+                    <td class="ic-price">
+                        <aui-input input-style-type="form" input-type="number" precision="2" prefix-text="$"
+                                   ng-model="row.price" on-change="vm.save(row)" aria-label="Price of {{ row.name }}"></aui-input>
+                    </td>
+                    <td class="ic-state"><aui-status state="row.state" size="sm" aria-live="off"></aui-status></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="ex-example" id="ex-long">
+        <h2>A long table</h2>
+        <p class="ex-example__text">1,000 rows with two icons and a status each. Save all: every row loads, then shows the check (the
+            first 50 traced in, the rest shown whole: a thousand tracings at once would hold the page).</p>
+        <div class="ic-bar">
+            <aui-button on-click="vm.saveAll()" loading-text="Saving 1,000 rows..." done-text="Saved">Save all</aui-button>
+            <span class="ex-example__text">{{ vm.allTime }}</span>
+        </div>
+        <div class="ic-table ic-long">
+            <table>
+                <tbody>
+                <tr ng-repeat="row in vm.many track by row.id">
+                    <td><aui-icon name="info" intent="neutral" size="sm"></aui-icon> Item {{ ::row.id }}</td>
+                    <td><aui-icon name="download" size="sm"></aui-icon></td>
+                    <td class="ic-state"><aui-status state="row.state" size="sm" aria-live="off"></aui-status></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="ic-log"><div ng-repeat="line in vm.lines track by $index">{{ line }}</div></div>
+    </section>
+</ex-page>
+</body>
+</html>

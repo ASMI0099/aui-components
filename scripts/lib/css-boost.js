@@ -76,6 +76,7 @@ const NESTED_ALL = Object.keys(NESTED).reduce((all, k) => all.concat(NESTED[k]),
 const OWN_CONTAINER_NAMES = [
     'aui-input', 'aui-select', 'aui-pagination',
     'aui-button__svg', 'aui-button__icon', 'aui-button__room',
+    'aui-icon__svg', 'aui-status__box',
     'aui-popover__icon', 'aui-popover__footer',
     'aui-date-picker__panel', 'aui-date-picker__grid', 'aui-date-picker__day',
     // a service dialog's close button (its × glyph), a message box's status lines
@@ -404,7 +405,7 @@ function partsReset(css, options) {
     }});
     // the elements drawn with the page's own icon classes (prefix-icon="fa fa-search", a tag's icon word, aui-button's
     // icon font): their look is the page's icon set, which a revert would take away
-    const PAGE_ICONS = ['aui-input__affix-icon', 'aui-tag__icon'];
+    const PAGE_ICONS = ['aui-input__affix-icon', 'aui-tag__icon', 'aui-icon__font'];
     const own = c => !PAGE_OWNED.test('.' + c) && !SHARED.test('.' + c) && PAGE_ICONS.indexOf(c) < 0;
     const list = [...classes].filter(own).sort();
     const forms = (sel, tail) => sel + NOT + (tail || '') + ', ' + sel + ONLY + (tail || '');
@@ -413,7 +414,7 @@ function partsReset(css, options) {
     // the library's icons: an svg with one of its icon classes, or any svg inside a part drawn whole, and their shapes.
     // Not `all`: their geometry and some fills are the svg's own attributes (author-level CSS). What a page's rule for
     // svg or path could still set on them is set back by name; the library's own rules for its icons come later.
-    const SVG_CLASSES = ['aui-button__svg', 'aui-popover__icon', 'aui-tag__icon', 'aui-tag__remove-icon', 'aui-control-clear-svg',
+    const SVG_CLASSES = ['aui-button__svg', 'aui-icon__svg', 'aui-popover__icon', 'aui-tag__icon', 'aui-tag__remove-icon', 'aui-control-clear-svg',
         'aui-input__eye-svg', 'aui-input__search-icon'];
     const svgs = ':where(svg:is(' + SVG_CLASSES.map(c => '.' + c).join(', ') + '), :where(' + OWN_CONTAINER_NAMES.map(n => '.' + n).join(', ') + ') svg)';
     const svgDecl = ' {\n    margin: 0;\n    padding: 0;\n    border: 0 none;\n    outline: 0 none;\n    box-shadow: none;\n    background: none;\n' +

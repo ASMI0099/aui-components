@@ -1,0 +1,239 @@
+/* aui-icon and aui-status. The element is the page's (its place: a margin, a class, hidden or shown); what it draws keeps
+   its look against the page's own rules (raised by the build: scripts/lib/css-boost.js; a page's svg / path / span
+   rules do not reach it). The sizes are aui-button's: the text and the icon of a button of that size (md: 14px text, a
+   17.5px icon), with the family's font scale. The colours come through tokens: --aui-icon-color (an icon without intent
+   takes the colour of the text around it). */
+aui-icon,
+aui-status {
+    --aui-icon-font: calc(var(--aui-font-14) * 1px);
+}
+aui-icon[size="xs"], aui-status[size="xs"] { --aui-icon-font: calc(var(--aui-font-12) * 1px); }
+aui-icon[size="sm"], aui-status[size="sm"] { --aui-icon-font: calc(var(--aui-font-13) * 1px); }
+aui-icon[size="lg"], aui-status[size="lg"] { --aui-icon-font: calc(var(--aui-font-15) * 1px); }
+aui-icon[size="xl"], aui-status[size="xl"] { --aui-icon-font: calc(var(--aui-font-16) * 1px); }
+
+/* its own size="..." over a container's --aui-icon-size (a number: the directive sets it on the element) */
+aui-icon[size] {
+    --aui-icon-size: initial;
+}
+aui-icon {
+    /* the drawing's box: the size in px, else 1.25em of the size's text */
+    --aui-icon-box: var(--aui-icon-size, calc(var(--aui-icon-font) * 1.25));
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    font-size: var(--aui-icon-font);
+    line-height: 1;
+}
+/* the page's hidden attribute hides them (their display would win over the browser's [hidden]) */
+aui-icon[hidden],
+aui-status[hidden] {
+    display: none;
+}
+aui-icon[intent="brand"] { --aui-icon-color: var(--aui-control-accent-text); }
+aui-icon[intent="neutral"] { --aui-icon-color: var(--aui-control-muted-color); }
+aui-icon[intent="success"] { --aui-icon-color: var(--aui-success-text, #198754); }
+aui-icon[intent="warning"] { --aui-icon-color: var(--aui-warning-text, #a34a08); }
+aui-icon[intent="danger"] { --aui-icon-color: var(--aui-danger-text, var(--aui-control-invalid-color)); }
+
+/* the drawing: the family's line icons (24 grid, a 2-unit round line) */
+.aui-icon__svg {
+    display: block;
+    flex: none;
+    width: var(--aui-icon-box, 1.25em);
+    height: var(--aui-icon-box, 1.25em);
+    color: var(--aui-icon-color, currentColor);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.aui-icon__svg path {
+    fill: none;
+    stroke: inherit;
+}
+.aui-icon__svg .aui-icon-fill {
+    fill: currentColor;
+}
+/* draw: each line traced in (each path measured as 1, its dash moved from 1 to 0): the ring (0.3s), then what is in it
+   (0.2s) - aui-button's check, the same keyframes */
+.aui-icon__svg--draw path {
+    stroke-dasharray: 1;
+    animation: aui-button-draw 0.3s ease-out both;
+}
+.aui-icon__svg--draw path + path {
+    animation-duration: 0.2s;
+    animation-delay: 0.26s;
+}
+/* the boxes it draws (all spans): what a page's span rules could set on their size and place is set back (each part's
+   own rule, later, sets what it draws); a filter, an opacity, a transform... stay the page's (aui-components.guarded.css
+   takes those back too) */
+.aui-icon__spinner,
+.aui-status__box,
+.aui-status__mark,
+.aui-status__text {
+    position: static;
+    inset: auto;
+    float: none;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    max-height: none;
+    flex: none;
+    order: 0;
+    text-align: left;
+    text-indent: 0;
+    white-space: nowrap;
+}
+/* "spinner": aui-button's spinner (a ring open at the top, turning), as wide as the drawings' circles; its line grows
+   with a large size as theirs does */
+.aui-icon__spinner {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: calc(var(--aui-icon-box, 1.25em) * 0.912);
+    height: calc(var(--aui-icon-box, 1.25em) * 0.912);
+    margin: calc(var(--aui-icon-box, 1.25em) * 0.044);
+    padding: 0;
+    color: var(--aui-icon-color, currentColor);
+    border: 2px solid currentColor;
+    border-width: max(2px, calc(var(--aui-icon-box, 1.25em) / 12));
+    border-top-color: transparent;
+    border-radius: 50%;
+    background: none;
+    animation: aui-button-spin 0.6s linear infinite;
+}
+/* an icon font's glyph ("fa fa-user"): in the same box, as large as aui-button draws one */
+.aui-icon__font {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--aui-icon-box, 1.25em);
+    height: var(--aui-icon-box, 1.25em);
+    margin: 0;
+    padding: 0;
+    color: var(--aui-icon-color, currentColor);
+    font-size: calc(var(--aui-icon-box, 1.25em) * 0.936);
+    font-style: normal;
+    line-height: 1;
+}
+
+/* aui-status: the mark's place (1.25em), then the room of its longest text held from the start (a hidden line, no
+   height); the mark and the text are drawn over them: the same width in every state, and one box to lay out (a
+   thousand statuses changing at once: a grid of mark and text took three times the layout) */
+aui-status {
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+}
+.aui-status__box {
+    /* its mark: 1.25em of its text; the tokens of an aui-icon around it do not reach it */
+    --aui-icon-box: 1.25em;
+    --aui-icon-color: initial;
+    position: relative;
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    height: 1.25em;
+    margin: 0;
+    padding: 0 0 0 1.25em;
+    border: 0;
+    background: none;
+    color: var(--aui-control-muted-color);
+    font-family: inherit;
+    font-size: var(--aui-icon-font);
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.aui-status__box[data-room]::after {
+    content: attr(data-room);
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 0;
+    margin-left: 0.5em;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+    pointer-events: none;
+}
+/* its mark and text take nothing from a page's span rules */
+.aui-status__mark,
+.aui-status__text {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    vertical-align: baseline;
+}
+.aui-status__mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25em;
+    height: 1.25em;
+}
+/* its clip (for the ellipsis) a quarter of its line taller above and below, the line centred as the box's: a font whose
+   letters reach past a 1.25 line (Segoe UI, Microsoft YaHei: half a pixel at 16px) keeps them whole */
+.aui-status__text {
+    position: absolute;
+    top: -0.25em;
+    right: 0;
+    bottom: -0.25em;
+    left: 1.75em;
+    display: block;
+    overflow: hidden;
+    line-height: 1.75;
+    text-overflow: ellipsis;
+}
+/* a state without a text of the page's: its name for screen readers only (and the mark's tooltip) */
+.aui-status__text--hidden {
+    right: auto;
+    bottom: auto;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+}
+.aui-status__box[data-state="done"] > .aui-status__mark {
+    color: var(--aui-success-text, #198754);
+}
+.aui-status__box[data-state="failed"] {
+    color: var(--aui-danger-text, var(--aui-control-invalid-color));
+}
+
+@media (forced-colors: active) {
+    /* a contrast theme gives every border its one colour: the spinner keeps its open quarter (else a closed ring that
+       does not seem to turn) */
+    .aui-icon__spinner {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        border-top-color: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* the drawing shown whole at once (the spinner keeps turning: it is what tells the work goes on) */
+    .aui-icon__svg--draw path {
+        animation: none;
+    }
+}

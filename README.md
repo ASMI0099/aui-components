@@ -28,6 +28,7 @@ modal and messages. Built for large data, keyboard use and pages with CSS of the
 | [`aui-pagination`](docs/components/pagination.md) | The pages of a list: total, page size, pager, a page to go to |
 | [`aui-button`](docs/components/button.md) | Buttons in seven variants and five intents, with icons and a loading state |
 | [`aui-tag`](docs/components/tag.md) | Small labels: statuses, categories, removable filters, toggles; thousands at the cost of a span; `aui-tag-group` for active filters (+N more, Clear all) |
+| [`aui-icon`, `aui-status`, `AuiStatus`](docs/components/icon.md) | The family's icons anywhere, and the state of a piece of work (saving, saved, not saved) with a helper that drives it; built for long tables |
 | [`aui-field-group`](docs/components/field-group.md) | Two or more fields shown as one control: a condition and its value, a value and its unit, a field and its button |
 | [`aui-popover`](docs/components/popover.md) | A card next to a trigger: a note, a confirmation, a small form |
 | [`aui-modal`, `AuiModal`](docs/components/modal.md) | Dialogs in templates and from code |

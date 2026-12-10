@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>aui-* family: aui-icon and aui-status</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 14px; margin: 16px; background: #ffffff; color: #222; }
+        h1 { font-size: 18px; margin: 0 0 12px; }
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+        .tinted { color: rgb(120, 40, 200); }
+        /* a page's general rules for svg, path, span and i (an icon set's, a CMS's) */
+        .hostile svg { width: 100%; height: auto; fill: red; stroke: red; stroke-width: 6; display: inline; }
+        .hostile path { stroke: red; stroke-width: 5; fill: blue; }
+        .hostile span { display: block; padding: 0 10px; font-size: 20px; font-weight: 700; color: red; letter-spacing: 3px; }
+        .hostile i { font-size: 40px; width: 60px; }
+        #hostile-id svg { width: 50px; height: 50px; }
+        /* a container that sets the icon tokens for its own icons */
+        .tokens { --aui-icon-size: 40px; --aui-icon-color: rgb(0, 128, 128); }
+    </style>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../kit/aui-test-kit.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.min.js"></script>
+    <script src="icon.fixture.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="../kit/aui-test-kit.js"></script>
+    <script src="icon.spec.js"></script>
+</head>
+<body ng-app="auiTest" ng-controller="IconCtrl">
+<h1>aui-icon and aui-status</h1>
+
+<div class="row">
+    <aui-icon id="i-plain" name="check"></aui-icon>
+    <aui-icon id="i-named" name="circle-check" aria-label="Saved"></aui-icon>
+    <aui-icon id="i-spin" name="spinner"></aui-icon>
+    <aui-icon id="i-font" name="fa fa-user"></aui-icon>
+    <aui-icon id="i-empty"></aui-icon>
+    <aui-icon id="i-upper" name="Check"></aui-icon>
+    <aui-icon id="i-own-hidden" name="info" aria-hidden="false" role="presentation"></aui-icon>
+    <span class="tinted"><aui-icon id="i-inherit" name="info"></aui-icon></span>
+</div>
+<div class="row">
+    <aui-icon id="i-xs" name="add" size="xs"></aui-icon><aui-button id="b-xs" size="xs" icon="add">Add</aui-button>
+    <aui-icon id="i-sm" name="add" size="sm"></aui-icon><aui-button id="b-sm" size="sm" icon="add">Add</aui-button>
+    <aui-icon id="i-md" name="add" size="md"></aui-icon><aui-button id="b-md" size="md" icon="add">Add</aui-button>
+    <aui-icon id="i-lg" name="add" size="lg"></aui-icon><aui-button id="b-lg" size="lg" icon="add">Add</aui-button>
+    <aui-icon id="i-xl" name="add" size="xl"></aui-icon><aui-button id="b-xl" size="xl" icon="add">Add</aui-button>
+    <aui-icon id="i-24" name="add" size="24"></aui-icon>
+    <aui-icon id="i-spin-32" name="spinner" size="32"></aui-icon>
+    <aui-icon id="i-font-24" name="fa fa-user" size="24"></aui-icon>
+</div>
+<div class="row">
+    <aui-icon id="i-brand" name="info" intent="brand"></aui-icon>
+    <aui-icon id="i-neutral" name="info" intent="neutral"></aui-icon>
+    <aui-icon id="i-success" name="info" intent="success"></aui-icon>
+    <aui-icon id="i-warning" name="info" intent="warning"></aui-icon>
+    <aui-icon id="i-danger" name="info" intent="danger"></aui-icon>
+    <aui-icon id="i-live" name="{{ live.name }}" size="{{ live.size }}" intent="{{ live.intent }}"></aui-icon>
+    <span ng-if="live.drawShown"><aui-icon id="i-draw" name="circle-check" draw intent="success"></aui-icon></span>
+</div>
+<div class="row hostile" id="hostile-id">
+    <aui-icon id="i-hostile" name="check"></aui-icon>
+    <aui-icon id="i-hostile-font" name="fa fa-user"></aui-icon>
+    <aui-status id="s-hostile" state="st.hostile" done-text="Saved"></aui-status>
+</div>
+<div class="row tokens">
+    <aui-icon id="i-tokens" name="check"></aui-icon>
+    <aui-icon id="i-tokens-own" name="check" size="sm"></aui-icon>
+    <aui-status id="s-tokens" state="st.tokens"></aui-status>
+</div>
+
+<div class="row">
+    <aui-status id="s-text" state="st.text" loading-text="Saving..." done-text="Saved" failed-text="Not saved"></aui-status>
+    <span id="s-after">after</span>
+</div>
+<div class="row">
+    <aui-status id="s-alone" state="st.alone"></aui-status>
+    <aui-status id="s-first" state="st.first" done-text="Saved"></aui-status>
+    <aui-status id="s-none"></aui-status>
+    <aui-status id="s-live" state="st.live" done-text="{{ st.doneText }}"></aui-status>
+    <aui-status id="s-sm" size="sm" state="st.sized" done-text="Saved"></aui-status>
+    <aui-status id="s-xl" size="xl" state="st.sized" done-text="Saved"></aui-status>
+    <span ng-if="!st.gone"><aui-status id="s-gone" state="st.goneState" done-text="Saved"></aui-status></span>
+</div>
+
+<div id="many">
+    <div ng-repeat="r in rows track by r.id"><aui-icon name="check"></aui-icon><aui-icon name="info" intent="brand" size="sm"></aui-icon></div>
+</div>
+<div id="statuses">
+    <div ng-repeat="r in rows track by r.id"><aui-status state="r.state" done-text="Saved"></aui-status></div>
+</div>
+</body>
+</html>

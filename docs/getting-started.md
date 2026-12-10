@@ -88,5 +88,5 @@ On/off attributes (`disabled`, `readonly`, `multiple`, `clearable`, `show-label`
 * [Options from a server](remote-data.md)
 * The components: [select](components/select.md), [tree select](components/tree-select.md),
   [input](components/input.md), [date picker](components/date-picker.md), [checkbox](components/checkbox.md),
-  [button](components/button.md), [tag](components/tag.md), [popover](components/popover.md), [modal](components/modal.md),
-  [messages](components/message.md)
+  [button](components/button.md), [tag](components/tag.md), [icon and status](components/icon.md),
+  [popover](components/popover.md), [modal](components/modal.md), [messages](components/message.md)
