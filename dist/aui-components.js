@@ -1183,7 +1183,8 @@ angular.module('aui')
      * (aui-modal, AuiModal, AuiMessageBox, AuiMessage; aui-popover's Cancel and Confirm), icons (the names of the
      * icons, which name an icon shown alone), field (the message line under a field: {length}, {min}, {max},
      * {precision} are the field's limits), date (aui-date-picker: weekdays begin with Sunday, months with January;
-     * header is the day view's title, {month} (monthsLong) and {year}), tag (aui-tag).
+     * header is the day view's title, {month} (monthsLong) and {year}), tag (aui-tag), status (aui-status: the names of its
+     * states).
      */
     .provider('auiTexts', function () {
         const texts = {
@@ -8439,7 +8440,8 @@ angular.module('aui')
 
     /**
      * aui-status state="row.saveState" (or state="{{ row.saveState }}"): what a piece of work the page runs is at - "loading", "done", "failed"; anything
-     * else shows nothing (its room kept). The page owns the state and how long each lasts (the work's own answer, a
+     * else shows nothing (its room kept). An expression: a fixed state is quoted (state="'done'"; state="done" reads a
+     * name of the scope). The page owns the state and how long each lasts (the work's own answer, a
      * timer of its own to go back to idle): the status shows what it is given and never changes it.
      * - loading-text, done-text, failed-text ("Saving...", "Saved", "Not saved"): the text beside the mark in that state;
      *   a state without one shows its mark alone, named by auiTexts.status (its tooltip and what screen readers read).
@@ -8545,7 +8547,8 @@ angular.module('aui')
 
     /**
      * AuiStatus.track(target, key, work, options): an aui-status's state driven by a piece of work - target[key] is
-     * 'loading' at once, then 'done' when work (a promise, or a value) resolves, 'failed' when it rejects. 'done' goes
+     * 'loading' at once, then 'done' when work (a promise, a value, or a function that returns one: called at once; its
+     * error is the page's, and failed) resolves, 'failed' when it rejects. 'done' goes
      * back to '' after options.doneFor ms (2000, aui-button's done moment; 0: it stays); 'failed' stays until the next
      * work. Only the latest work of a target's key shows: an older one that answers late changes nothing (a row saved
      * twice shows the second save's outcome). Returns the work as $q's promise (chain on it: its value, its failure).
@@ -8554,7 +8557,7 @@ angular.module('aui')
      * Call it inside Angular (a click, a change: the 'loading' is drawn by that digest). Rows done together go back to
      * idle together: one timer and one digest for a whole table.
      */
-    .factory('AuiStatus', ['$q', '$timeout', function ($q, $timeout) {
+    .factory('AuiStatus', ['$q', '$timeout', '$exceptionHandler', function ($q, $timeout, $exceptionHandler) {
         const runs = new WeakMap();   // a target -> {key: the number of its latest work}
         let count = 0;
         const due = [];               // the dones that go back to idle: {target, key, run, at}, in time order
@@ -8605,7 +8608,19 @@ angular.module('aui')
                 if (!own) runs.set(target, own = {});
                 own[key] = run;
                 target[key] = 'loading';
-                const promise = $q.when(work);
+                // a function (() => api.save(row)): run now, its answer followed - taken as a value, it showed done at
+                // once and the work never ran
+                let promise;
+                if (typeof work === 'function') {
+                    try {
+                        promise = $q.when(work());
+                    } catch (e) {
+                        $exceptionHandler(e);
+                        promise = $q.reject(e);
+                    }
+                } else {
+                    promise = $q.when(work);
+                }
                 promise.then(function () {
                     if (!latest(target, key, run)) return;
                     target[key] = 'done';

@@ -17,7 +17,8 @@ angular.module('aui')
      * (aui-modal, AuiModal, AuiMessageBox, AuiMessage; aui-popover's Cancel and Confirm), icons (the names of the
      * icons, which name an icon shown alone), field (the message line under a field: {length}, {min}, {max},
      * {precision} are the field's limits), date (aui-date-picker: weekdays begin with Sunday, months with January;
-     * header is the day view's title, {month} (monthsLong) and {year}), tag (aui-tag).
+     * header is the day view's title, {month} (monthsLong) and {year}), tag (aui-tag), status (aui-status: the names of its
+     * states).
      */
     .provider('auiTexts', function () {
         const texts = {

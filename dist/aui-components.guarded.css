@@ -2597,6 +2597,9 @@ aui-icon[intent="danger"] { --aui-icon-color: var(--aui-danger-text, var(--aui-c
    thousand statuses changing at once: a grid of mark and text took three times the layout) */
 aui-status {
     display: inline-flex;
+    /* stretched by a page's flex row or grid (a dialog's footer beside its buttons): its line in the middle, as an
+       aui-icon's */
+    align-items: center;
     max-width: 100%;
     vertical-align: middle;
 }

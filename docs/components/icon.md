@@ -35,7 +35,9 @@ watcher; `{{ ::row.icon }}` costs nothing once set). `draw` and whether there is
 unknown name draws an empty box of the icon's size. The `hidden` attribute and `ng-show` / `ng-hide` hide it.
 
 An icon is never a control. For a clickable icon use aui-button: `<aui-button variant="ghost" icon="delete"
-aria-label="Delete">` is focusable, works with the keyboard and is named for screen readers.
+aria-label="Delete">` is focusable, works with the keyboard and is named for screen readers. Inside an aui-button,
+use its `icon` attribute rather than an `aui-icon` in its label: the label's content is text to the button, so an
+`aui-icon` alone there gives a wide button with no name.
 
 Tokens for a container: `--aui-icon-color` (any CSS colour) and `--aui-icon-size` (a length). They reach the icons
 inside that have no `intent` or `size` of their own.
@@ -44,7 +46,7 @@ inside that have no `intent` or `size` of their own.
 
 | Attribute | |
 |---|---|
-| `state` | An expression whose value is `loading`, `done` or `failed` (`state="row.state"`; `state="{{ row.state }}"` works too). Any other value (`''`, `null`) shows nothing, but the status keeps its room. |
+| `state` | An expression whose value is `loading`, `done` or `failed` (`state="row.state"`; `state="{{ row.state }}"` works too). A fixed state is a string in quotes, `state="'done'"`: a bare word (`state="done"`) is read as a name on the scope and shows nothing. Any other value (`''`, `null`) shows nothing, but the status keeps its room. |
 | `loading-text`, `done-text`, `failed-text` | The text shown beside the mark in that state. A state without a text shows its mark alone; the mark then gets its name as a tooltip, and that name is also what screen readers read (`auiTexts.status`: "Loading", "Done", "Failed"). `{{ }}` is followed. |
 | `size` | `xs`, `sm`, `md` (the default), `lg`, `xl`: the text and icon of an aui-button of that size. |
 
@@ -71,7 +73,9 @@ say which row it was.
 The status shows the state it is given and never changes it. `AuiStatus.track(target, key, work, options)` sets that
 state through a piece of work:
 - `target[key]` becomes `'loading'` at once;
-- then `'done'` when `work` (a promise, or a value) resolves, or `'failed'` when it rejects;
+- then `'done'` when `work` (a promise, or a value) resolves, or `'failed'` when it rejects. `work` may also be a
+  function that returns the promise (`() => api.save(row)`): it is called at once, and an error it throws marks the
+  row failed and is reported like any error of the page;
 - `'done'` goes back to `''` after `options.doneFor` ms (2000, as long as aui-button shows its check; `0` keeps it);
   `'failed'` stays until the next work.
 
@@ -101,7 +105,8 @@ Rows that finish together go back to idle together, with one timer and one diges
 state the page changed in the meantime keeps the page's value.
 
 When a whole table becomes done at once (a bulk save), only the first 50 checks are drawn in; the rest show whole. A
-thousand line animations at once would hold the page for about 80 ms.
+thousand line animations at once would hold the page for about 80 ms. An `aui-icon` with `draw` has no such limit (it
+runs no script): in a long list, show a row's outcome with `aui-status` rather than `<aui-icon draw ng-if="...">`.
 
 ### Which one for a Save button?
 

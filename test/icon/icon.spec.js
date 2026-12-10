@@ -472,5 +472,43 @@
                 shortFirst: [shortRow.state, longRow.state]};
         });
 
+    T('S13 stretched by a flex row or a grid (beside a 40px item: the row\'s default stretch): its line in the middle of the row, as an icon\'s',
+        {flex: true, grid: true, icon: true},
+        async () => {
+            const tall = '<i style="display:block;width:10px;height:40px"></i>';
+            const m = mount('<div style="display:flex">' + tall + '<aui-status state="v" done-text="Saved"></aui-status><aui-icon name="info"></aui-icon></div>' +
+                '<div style="display:grid;grid-template-columns:auto auto">' + tall + '<aui-status state="v" done-text="Saved"></aui-status></div>');
+            m.scope.$apply(() => { m.scope.v = 'done'; });
+            const rows = m.box.children;
+            const mid = r => (r.top + r.bottom) / 2;
+            const centred = (row, el) => near(mid(rect(el)), mid(rect(row)), 1);
+            const out = {flex: centred(rows[0], rows[0].querySelector('.aui-status__box')), grid: centred(rows[1], rows[1].querySelector('.aui-status__box')),
+                icon: centred(rows[0], rows[0].querySelector('aui-icon > .aui-icon__svg'))};
+            m.done();
+            return out;
+        });
+
+    T('H4 work given as a function: run once, at once, its answer followed (loading, then done, its value); one that throws: failed, the error reported to the page, the promise rejected with it',
+        {called: 1, steps: ['loading', 'done'], value: 'v9', thrown: {state: 'failed', reported: 1, reason: 'boom'}},
+        async () => {
+            const $q = $qOf();
+            const row = {};
+            const q = $q.defer();
+            let called = 0;
+            let value = null;
+            apply(() => { tracker().track(row, 'state', () => { called++; return q.promise; }, {doneFor: 0}).then(v => { value = v; }); });
+            const steps = [row.state];
+            apply(() => { q.resolve('v9'); });
+            steps.push(row.state);
+            const bad = {};
+            let reason = null;
+            const before = window.__ngErrors.length;
+            apply(() => { tracker().track(bad, 'state', () => { throw new Error('boom'); }).catch(e => { reason = e.message; }); });
+            // the error reported to the page's $exceptionHandler (this suite's fixture keeps them): expected here, taken
+            // out so that the run counts no stray error
+            const mine = window.__ngErrors.splice(before).filter(m => m === 'boom');
+            return {called, steps, value, thrown: {state: bad.state, reported: mine.length, reason}};
+        });
+
     AuiTest.run('aui-* family: aui-icon and aui-status', tests);
 })();
