@@ -56,4 +56,6 @@ angular.module('auiTest', ['aui'])
         $scope.dynLabel = '';
         $scope.styledLabel = '';
         $scope.quick = function () { return $q.resolve(); };
+        // on-done: a save that answers with the record's id after 150 ms
+        $scope.saveRecord = function () { $scope.saves += 1; return $timeout(function () { return 'r7'; }, 150); };
     }]);

@@ -408,8 +408,8 @@
             return {written: written.slice(), during, copies: scope().copies.slice(), after: look()};
         }));
 
-    T('B24 copy-text on text buttons: the text becomes "Copied" in place, the width kept (the room held from the start); without an icon none comes in; on a solid button the check keeps the white text colour',
-        {text: {shown: 'Copied', icon: 'circle-check', sameWidth: true}, plain: {shown: 'Copied', icons: 0, sameWidth: true}, solid: {icon: 'circle-check', white: true},
+    T('B24 copy-text on text buttons: the text becomes "Copied" in place, the width kept (the room held from the start); a button without an icon shows the check before its text; on a solid button the check keeps the white text colour',
+        {text: {shown: 'Copied', icon: 'circle-check', sameWidth: true}, plain: {shown: 'Copied', icons: 1, sameWidth: true}, solid: {icon: 'circle-check', white: true},
          back: [null, null, null]},
         async () => withClipboard('api', async () => {
             const w = id => btn(id).getBoundingClientRect().width;
@@ -899,6 +899,70 @@
             out.spinner = near(top('r-base-spin'), p, 0.1);
             apply(s => { s.state.baseSpin = false; });
             return out;
+        });
+
+    T('B57 a text button with loading-text and done-text: the spinner, then the drawn check before "Saved" (each centred, as on an icon button), the width the same in every state; then the label alone',
+        {loading: {spinner: true, shown: 'Saving'}, done: {icon: 'circle-check', shown: 'Saved', before: true, centred: true}, widths: true,
+         after: {icons: 0, shown: null}},
+        async () => {
+            const b = btn('b-done-text');
+            const w0 = rect(b).width;
+            const widths = [];
+            click(b);
+            await until(() => b.getAttribute('aria-busy') === 'true', 1000);
+            const spin = b.querySelector('.aui-button__spinner');
+            const loading = {spinner: !!spin, shown: shownText('b-done-text')};
+            widths.push(rect(b).width);
+            await until(() => b.getAttribute('data-feedback') === 'done', 2000);
+            const mark = b.querySelector('.aui-button__icon');
+            const text = b.querySelector('.aui-button__label--loading');
+            const done = {icon: iconOf('b-done-text') === drawing('circle-check') ? 'circle-check' : iconOf('b-done-text'), shown: shownText('b-done-text'),
+                before: rect(mark).right <= rect(text).left + 0.5,
+                centred: near((rect(mark).left + rect(text).right) / 2, rect(b).left + rect(b).width / 2, 1)};
+            widths.push(rect(b).width);
+            await until(() => !b.getAttribute('data-feedback'), 2000);
+            widths.push(rect(b).width);
+            return {loading, done, widths: widths.every(w => near(w, w0, 0.5)),
+                after: {icons: b.querySelectorAll('.aui-button__icon').length, shown: shownText('b-done-text')}};
+        });
+
+    T('B58 on-done: called with $value once the moment of the check is over, not before; meanwhile the button takes no click (aria-disabled, no second save); after it the button as it was',
+        {during: {called: false, ariaDisabled: 'true', secondSave: false}, after: {calls: ['done:r7'], ariaDisabled: null}},
+        async () => {
+            clearLog();
+            const b = btn('b-ondone');
+            click(b);
+            await until(() => b.getAttribute('data-feedback') === 'done', 2000);
+            const saves = scope().saves;
+            click(b);
+            await sleep(50);
+            const during = {called: log().some(x => /^done:/.test(x)), ariaDisabled: b.getAttribute('aria-disabled'), secondSave: scope().saves !== saves};
+            await until(() => log().some(x => /^done:/.test(x)), 2000);
+            await sleep(50);
+            return {during, after: {calls: log().filter(x => /^done:/.test(x)), ariaDisabled: b.getAttribute('aria-disabled')}};
+        });
+
+    T('B59 on-done without done-text: called as soon as the promise resolves; after a failure never; a button removed during its moment never calls it',
+        {quiet: ['quiet:r7'], quietFeedback: null, failed: [], gone: []},
+        async () => {
+            clearLog();
+            click(btn('b-ondone-quiet'));
+            await until(() => log().length > 0, 2000);
+            const quiet = log().slice();
+            const quietFeedback = btn('b-ondone-quiet').getAttribute('data-feedback');
+            apply(s => { s.saveFails = true; });
+            click(btn('b-ondone-fail'));
+            await until(() => btn('b-ondone-fail').getAttribute('aria-busy') !== 'true', 2000);
+            await sleep(400);
+            apply(s => { s.saveFails = false; });
+            const failed = log().filter(x => x === 'fail-done');
+            click(btn('b-ondone-gone'));
+            await until(() => btn('b-ondone-gone').getAttribute('data-feedback') === 'done', 2000);
+            apply(s => { s.state.doneGone = true; });
+            await sleep(600);
+            const gone = log().filter(x => x === 'gone-done');
+            apply(s => { s.state.doneGone = false; });
+            return {quiet, quietFeedback, failed, gone};
         });
 
     AuiTest.run('aui-* family: aui-button', tests);

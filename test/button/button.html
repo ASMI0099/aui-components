@@ -76,6 +76,11 @@
         <aui-button id="b-copy-quiet" icon="copy" variant="ghost" copy-text="quiet" copy-feedback="none"
                     on-copy="copied($success, $text)"></aui-button>
         <aui-button id="b-done" icon="upload" on-click="save($event)" done-text="Saved" done-duration="600">Save</aui-button>
+        <aui-button id="b-done-text" variant="outline" on-click="save($event)" loading-text="Saving" done-text="Saved" done-duration="600">Save</aui-button>
+        <aui-button id="b-ondone" on-click="saveRecord()" done-text="Saved" done-duration="500" on-done="note('done:' + $value)">Save</aui-button>
+        <aui-button id="b-ondone-quiet" on-click="saveRecord()" on-done="note('quiet:' + $value)">Save</aui-button>
+        <aui-button id="b-ondone-fail" on-click="saveMaybe()" done-text="Saved" done-duration="300" on-done="note('fail-done')">Save</aui-button>
+        <span ng-if="!state.doneGone"><aui-button id="b-ondone-gone" on-click="saveRecord()" done-text="Saved" done-duration="400" on-done="note('gone-done')">Save</aui-button></span>
     </div>
     <div class="row" id="more-cases">
         <aui-button id="b-native" variant="ghost" expanded="state.nativeOpen" on-click="openNative()">Native</aui-button>

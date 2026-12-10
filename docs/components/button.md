@@ -30,10 +30,11 @@ a class on `<aui-button>` works. Drawn without watchers.
 | `controls` | With `expanded`: the id of what it opens (`aria-controls`). |
 | `expand-icon` | With `expanded`, its look: `chevron` (the default: before the text, right turning down, as aui-tree-select), `show-more` (after the text, down turning up: more shown right below), `show-more-double` (as `show-more`, with two chevrons: more of a whole section), `caret` (a filled triangle, right turning down), `plus` (a box with a plus that becomes a minus; no turn). |
 | `on-click` | Called with `$event`. A promise it returns (`$q`'s or the browser's own) keeps the button loading until it settles: no second click, no double submit. `ng-click` on the element works too (and gets no click while disabled or loading). |
-| `copy-text` | A click copies this text to the clipboard, then for a moment shows "Copied" in place of its text, and with an icon a ring with a check that draws itself in, in place of the icon ("Copy failed" and a ring with a cross when the browser refused), read out to screen readers. After several quick clicks the latest copy's outcome shows. The button keeps its width for either text. See [copy buttons](#copy-buttons). |
+| `copy-text` | A click copies this text to the clipboard, then for a moment shows a ring with a check that draws itself in and "Copied" ("Copy failed" and a ring with a cross when the browser refused), read out to screen readers. The mark takes the icon's place; a text button shows it before the text. After several quick clicks the latest copy's outcome shows. The button keeps its width for either text. See [copy buttons](#copy-buttons). |
 | `copy-feedback` | `none`: `copy-text` copies, and the button's look and name stay as they are (the page confirms in its own way); no room is held for a `done-text` then. |
 | `on-copy` | After every copy: `$success` (`true` or `false`) and `$text`. |
-| `done-text` | After `on-click`'s promise resolves, this text for a moment (`done-text="Saved"`), and on a button with an icon the drawn check in place of the icon. A new click ends it at once (a failed retry never shows the earlier success). Without it nothing changes after a click. |
+| `done-text` | After `on-click`'s promise resolves, the drawn check and this text for a moment (`done-text="Saved"`; left empty: "Done"). The check takes the icon's place; a text button shows it before the text. A new click ends it at once (a failed retry never shows the earlier success). Without it nothing changes after a click. See [save buttons](#save-buttons). |
+| `on-done` | After `on-click`'s promise resolves (`$value`: what it resolved with); with `done-text` once its moment is over, so the check is seen before the page moves on (a dialog closes, the next step opens). Meanwhile the button takes no click (no second save). Never after a failure, nor once the button is gone. |
 | `done-duration` | How long the feedback shows, in ms: 2000 by default, held between 300 and 10000. |
 
 Words written in markup keep the space between them (`<b>Save</b> <em>draft</em>` reads "Save draft"). In a row that
@@ -71,8 +72,26 @@ native `<button>` where a form needs them.
 * The done mark draws itself in: the ring (0.3s), then the check (0.2s). The cross of a failure appears at once. With the
   system setting for reduced motion, both appear whole at once.
 * On a button without a fill the check is green and the cross red; on a solid button they keep its text colour.
-* A text button holds the room of "Copied" (or the `done-text`) from the start, so nothing around it moves.
+* A text button holds the room of "Copied" (or the `done-text`) and of the mark before it from the start, so nothing around it moves.
 * The texts are `auiTexts.button.copied` and `auiTexts.button.copyFailed` (see [texts](../texts.md)).
+
+## Save buttons
+
+```html
+<!-- loading until the save answers, then the drawn check and "Saved" for 2 seconds -->
+<aui-button on-click="vm.save()" loading-text="Saving..." done-text="Saved">Save</aui-button>
+
+<!-- in a dialog: the dialog closes once "Saved" was seen (1 second) -->
+<aui-button on-click="vm.save()" loading-text="Saving..." done-text="Saved" done-duration="1000"
+            on-done="vm.dialogOpen = false">Save</aui-button>
+```
+
+* `on-click` returns the save's promise (`$http`, `$q`, `fetch`, an `async` function). While it runs the button shows the
+  spinner and takes no click; a failure shows nothing of a success (the page tells why, e.g. with AuiMessage).
+* Close the dialog in `on-done`, not when the save's promise resolves: the button is gone with the dialog, and the check
+  is never seen.
+* The width stays the same in every state: the room of the label, the loading text and the done text (with the mark's
+  place) is held from the start.
 
 ## Look
 

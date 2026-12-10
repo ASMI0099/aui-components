@@ -96,6 +96,26 @@
         </div>
     </section>
 
+    <section class="ex-example" id="ex-save">
+        <h2>Save buttons</h2>
+        <p class="ex-example__text">on-click returns the save's promise: the button loads until it answers, then shows the drawn
+            check and done-text; its width never changes. In a dialog, on-done closes it once "Saved" was seen.</p>
+        <div class="bt-row">
+            <aui-button on-click="vm.save()" loading-text="Saving..." done-text="Saved">Save</aui-button>
+            <aui-button variant="outline" on-click="vm.save()" done-text="Published">Publish</aui-button>
+            <aui-button variant="outline" intent="neutral" ng-click="vm.dialogOpen = true">Edit in a dialog</aui-button>
+        </div>
+        <aui-modal is-open="vm.dialogOpen" size="small" close-on-esc="true" aria-labelledby="bt-dialog-title">
+            <header><h2 class="ex-dialog-title" id="bt-dialog-title">Edit the item</h2></header>
+            <content><p>Save answers after 1.5 seconds; the dialog closes after "Saved" showed for 1 second.</p></content>
+            <footer>
+                <aui-button variant="outline" intent="neutral" aui-modal-close>Cancel</aui-button>
+                <aui-button on-click="vm.save()" loading-text="Saving..." done-text="Saved" done-duration="1000"
+                            on-done="vm.dialogOpen = false; vm.note('the dialog closed after Saved')">Save</aui-button>
+            </footer>
+        </aui-modal>
+    </section>
+
     <section class="ex-example" id="ex-states">
         <h2>Loading, waiting, disabled</h2>
         <p class="ex-example__text">Loading keeps the width and the focus (Tab to a button, press Enter) and takes no click. on-click

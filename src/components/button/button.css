@@ -486,11 +486,9 @@ aui-button {
 .aui-button__room > span {
     display: block;
 }
-.aui-button[data-room="icon"] > .aui-button__room {
-    padding-left: calc(1.25em + var(--aui-button-gap));
-}
-/* loading-text's room on a text button: the spinner's place before the text */
-.aui-button[data-room="text"] > .aui-button__room > .aui-button__room-spin {
+/* each text with the place of what shows before it: the icon's (the mark, the spinner over it), or on a text button
+   the place the mark and the spinner take there */
+.aui-button[data-room] > .aui-button__room {
     padding-left: calc(1.25em + var(--aui-button-gap));
 }
 /* the status element (aria-live) that reads the feedback to screen readers: present, not seen */
@@ -542,5 +540,13 @@ aui-button {
     .aui-button:focus-visible {
         outline: 2px solid Highlight;
         outline-offset: 2px;
+    }
+
+    /* the spinner keeps its open quarter (a contrast theme gives every border one colour: a closed ring that does not
+       seem to turn) */
+    .aui-button__spinner {
+        forced-color-adjust: none;
+        border-color: ButtonText !important;
+        border-top-color: transparent !important;
     }
 }

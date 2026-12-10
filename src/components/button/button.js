@@ -67,14 +67,18 @@ angular.module('aui')
      *   show-more, two chevrons: more of a whole section), caret (a filled triangle, right turning down), plus (a box
      *   with a plus that becomes a minus).
      * - copy-text="{{ vm.code }}": a click copies the text (the Clipboard API; the older way where it is missing or
-     *   refused) and, for done-duration ms (2000; held between 300 and 10000), shows "Copied" (auiTexts.button) in place
-     *   of its text - with a button that has an icon, a ring with a check that draws itself in, in place of the icon - or
-     *   "Copy failed" (a ring with a cross), announced to screen readers. Only the latest copy's outcome shows.
+     *   refused) and, for done-duration ms (2000; held between 300 and 10000), shows a ring with a check that draws
+     *   itself in and "Copied" (auiTexts.button) - or a ring with a cross and "Copy failed" -, announced to screen
+     *   readers. The mark takes the icon's place; a text button shows it before the text (its place held from the start,
+     *   as the texts'). Only the latest copy's outcome shows.
      *   copy-feedback="none": it copies, its look stays. on-copy: $success, $text (every copy). It only writes to the
      *   clipboard, on a click, and never reads it.
-     * - done-text="Saved": after on-click's promise resolves, this text (and the drawn check, with an icon) for
+     * - done-text="Saved": after on-click's promise resolves, the drawn check and this text ("Done" when left empty) for
      *   done-duration ms. A new click ends it at once. Without copy-text or done-text nothing changes after a click. A
-     *   text button keeps its width: it holds the room of its longest text from the start.
+     *   text button keeps its width: it holds the room of its longest text (and of the mark) from the start.
+     * - on-done="vm.close()": after on-click's promise resolves ($value: what it resolved with) - with done-text, once
+     *   the check's moment is over (a dialog closes after its Save showed "Saved"); the button takes no click meanwhile
+     *   (the work is not over: no second save). Not after a failure, nor once the button is gone.
      * - on-click's promise may be $q's or the browser's own: it settles inside Angular's digest either way.
      * Drawn without watchers: its attributes and parts are set when its bindings change.
      */
@@ -102,7 +106,8 @@ angular.module('aui')
             copyFeedback: '@?',
             onCopy: '&?',
             doneText: '@?',
-            doneDuration: '@?'
+            doneDuration: '@?',
+            onDone: '&?'
         },
         template: '<button class="aui-button"><span class="aui-button__inner"><span class="aui-button__label" ng-transclude></span></span></button>',
         controller: ['$element', '$scope', '$attrs', '$parse', '$q', '$exceptionHandler', 'auiControlKit', 'auiTexts', 'auiIcons', 'auiButtonSizes',
@@ -121,7 +126,8 @@ angular.module('aui')
                 let drawnIcon = '';      // the icon drawn: drawn again only when it changes
                 let feedback = '';       // copy-text / done-text: 'done' or 'failed' for a moment after a click, else ''
                 let feedbackTimer = null;
-                let fadeIcon = false;    // the next drawing of the icon fades in (the feedback coming or going)
+                let afterDone = null;    // on-done, waiting for the end of the check's moment (no click meanwhile)
+                let fadeIcon = false;   // the next drawing of the icon fades in (the feedback coming or going)
                 let status = null;       // the status element (aria-live) that tells screen readers (made when first needed)
                 let spinner = null;
                 let spinnerBox = null;   // loading-text without an icon: the spinner's place before the text
@@ -290,7 +296,8 @@ angular.module('aui')
                     host.classList.toggle('aui-button-host--block', block);
                     // loading keeps the focus (aria-disabled, not disabled): a keyboard user stays where they were
                     button.disabled = kit.readFlag($attrs, 'disabled', $ctrl.disabled, false) && !loading;
-                    set('aria-disabled', loading ? 'true' : null);
+                    // (on-done waiting for the check's moment: no click either, the focus kept)
+                    set('aria-disabled', loading || afterDone ? 'true' : null);
                     set('aria-busy', loading ? 'true' : null);
                     set('data-loading', loading ? 'true' : null);
                     set('aria-expanded', disclosure ? String(!!$ctrl.expanded) : null);
@@ -301,13 +308,14 @@ angular.module('aui')
                     // (followed by the label's observer; a browser without one asks at each drawing)
                     if (!labelWatch) labelShown = hasLabel();
                     // copy-text / done-text on a text button: the room of the feedback's texts ("Copied" and, for a copy,
-                    // "Copy failed") held from the start, so that the button keeps its width whichever shows (setRoom)
+                    // "Copy failed") held from the start, so that the button keeps its width whichever shows (setRoom);
+                    // loading-text's room too: the button does not grow when it starts loading, so its neighbours stay
+                    // put. Each with the place of its mark or spinner before it: the icon's, or on a text button a place
+                    // of its own
                     const room = labelShown && feedbackOn() ? feedbackText('done') : '';
                     const failedRoom = room && $attrs.copyText !== undefined ? feedbackText('failed') : '';
-                    // loading-text's room too (the spinner's place before it on a text button; with an icon the spinner
-                    // takes the icon's): the button does not grow when it starts loading, so its neighbours stay put
                     const loadingRoom = labelShown ? String($ctrl.loadingText || '').trim() : '';
-                    setRoom([room, failedRoom].filter(Boolean).concat(loadingRoom ? [{text: loadingRoom, spin: !iconBox}] : []));
+                    setRoom([room, failedRoom, loadingRoom].filter(Boolean));
                     // loading-text: the spinner (at the icon, or in a place of its own before the text) and the text in
                     // place of the label; the width from before is held as the least (no button shrinking under the
                     // pointer), a longer text widens it. Not for an icon alone (its square stays). The feedback of
@@ -360,7 +368,8 @@ angular.module('aui')
                  * The room of the feedback's texts: hidden copies of them, beside the place of the icon that the
                  * feedback's mark takes, in the button's one cell under its content (CSS: .aui-button[data-room]). The
                  * button is as wide as the widest, and its content stays centred with its own gap: a label made as wide
-                 * as the feedback's text (as before) centred its text in that width, away from its icon.
+                 * as the feedback's text (as before) centred its text in that width, away from its icon. Each line with
+                 * the place of the mark (or the spinner) before it (CSS: the icon's width and gap).
                  */
                 function setRoom(lines) {
                     if (!lines.length) {
@@ -373,22 +382,18 @@ angular.module('aui')
                         roomEl.className = 'aui-button__room';
                         roomEl.setAttribute('aria-hidden', 'true');
                     }
-                    // a line: a text, or {text, spin}: the loading text with the spinner's place before it
-                    const text = lines.map(function (line) {
-                        return typeof line === 'string' ? line : (line.spin ? '\u0001' : '') + line.text;
-                    }).join('\n');
+                    const text = lines.join('\n');
                     if (roomText !== text) {
                         roomText = text;
                         roomEl.textContent = '';
                         lines.forEach(function (line) {
                             const one = document.createElement('span');
-                            one.textContent = typeof line === 'string' ? line : line.text;
-                            if (line.spin) one.className = 'aui-button__room-spin';
+                            one.textContent = line;
                             roomEl.appendChild(one);
                         });
                     }
                     if (roomEl.parentNode !== button) button.appendChild(roomEl);
-                    set('data-room', iconBox ? 'icon' : 'text');
+                    set('data-room', 'true');
                 }
 
                 /**
@@ -438,8 +443,9 @@ angular.module('aui')
                  */
                 function drawIcon(shownFeedback) {
                     const own = String($ctrl.icon || '').trim() || (disclosure ? EXPAND_ICONS[expandLook()] : '');
-                    // a button without an icon shows the feedback by its text alone (no icon coming in to widen it)
-                    const wanted = own && shownFeedback && !turning() ? (shownFeedback === 'done' ? 'circle-check' : 'circle-close') : own;
+                    // the feedback's mark in the icon's place; on a text button in a place of its own before the text
+                    // (held in its room from the start: the button does not grow)
+                    const wanted = shownFeedback && !turning() ? (shownFeedback === 'done' ? 'circle-check' : 'circle-close') : own;
                     if (wanted !== drawnIcon) {
                         if (iconBox) iconBox.parentNode.removeChild(iconBox);
                         iconBox = null;
@@ -490,7 +496,7 @@ angular.module('aui')
 
                 // while it is loading, no click reaches the page: ng-click on the element, a form's submit, a row's own click
                 function onClick(event) {
-                    if (busy()) {
+                    if (busy() || afterDone) {
                         event.preventDefault();
                         event.stopImmediatePropagation();
                         return;
@@ -511,25 +517,26 @@ angular.module('aui')
                         if ($ctrl.onClick) result = $ctrl.onClick({$event: event, $expanded: next});
                         if (disclosure && !(result && typeof result.then === 'function')) showExpanded(next);
                     };
-                    try {
-                        if ($scope.$root.$$phase) run();
-                        else $scope.$apply(run);
-                    } catch (e) {
-                        $exceptionHandler(e);
-                    }
+                    inDigest(run);
                     if (!result || typeof result.then !== 'function') return;
                     waiting = true;
                     render();
                     // through $q: a promise of the browser's own (async functions, fetch) settles outside Angular's
                     // digest, and the page would not show what the click opened (ng-show on the expanded value) until
                     // some other digest; $q settles it inside one
-                    $q.when(result).then(function () {
+                    $q.when(result).then(function (value) {
                         waiting = false;
                         if (destroyed) return;
                         if (disclosure) showExpanded(next);
-                        // done-text: the check and the text for a moment (a copy shows its own outcome)
-                        if (!copying && $attrs.doneText !== undefined) showFeedback('done');
-                        else render();
+                        const done = $ctrl.onDone ? function () { inDigest(function () { $ctrl.onDone({$value: value}); }); } : null;
+                        // done-text: the check and the text for a moment (a copy shows its own outcome), on-done after it
+                        if (!copying && $attrs.doneText !== undefined) {
+                            afterDone = done;
+                            showFeedback('done');
+                        } else {
+                            render();
+                            if (done) done();
+                        }
                     }, function () {
                         waiting = false;
                         if (!destroyed) render();
@@ -561,7 +568,10 @@ angular.module('aui')
                     feedbackTimer = setTimeout(function () {
                         feedbackTimer = null;
                         if (destroyed) return;
+                        const done = afterDone;
+                        afterDone = null;
                         endFeedback();
+                        if (done) done();
                     }, feedbackDuration());
                 }
 
@@ -610,13 +620,7 @@ angular.module('aui')
                         if (destroyed) return;
                         if (run === copies && toToken($ctrl.copyFeedback) !== 'none') showFeedback(copied ? 'done' : 'failed');
                         if (!$ctrl.onCopy) return;
-                        const call = function () { $ctrl.onCopy({$success: copied, $text: text}); };
-                        try {
-                            if ($scope.$root.$$phase) call();
-                            else $scope.$apply(call);
-                        } catch (e) {
-                            $exceptionHandler(e);
-                        }
+                        inDigest(function () { $ctrl.onCopy({$success: copied, $text: text}); });
                     });
                 }
 
@@ -689,6 +693,16 @@ angular.module('aui')
                         $ctrl.expanded = value;
                     }
                     render();
+                }
+
+                /** A call of the page's, inside a digest (the one running, or one of its own); its error is the page's. */
+                function inDigest(fn) {
+                    try {
+                        if ($scope.$root.$$phase) fn();
+                        else $scope.$apply(fn);
+                    } catch (e) {
+                        $exceptionHandler(e);
+                    }
                 }
 
                 function set(name, value) {
