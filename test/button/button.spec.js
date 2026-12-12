@@ -965,5 +965,133 @@
             return {quiet, quietFeedback, failed, gone};
         });
 
+    const compile = (el, s) => angular.element(document.body).injector().get('$compile')(el)(s);
+
+    T('B60 plain labels are measured together after linking, with the right names by the end of the digest',
+        {duringLink: 0, emptyReads: 0, names: [null, 'Download', 'Download']}, async () => {
+            const s = scope().$new();
+            s.words = '';
+            const group = angular.element('<div><aui-button icon="download">File</aui-button>' +
+                '<aui-button icon="download">{{words}}</aui-button>' +
+                '<aui-button icon="download"></aui-button></div>');
+            document.body.appendChild(group[0]);
+            const original = window.getComputedStyle;
+            let linking = true, duringLink = 0, emptyReads = 0;
+            try {
+                window.getComputedStyle = function (el) {
+                    if (group[0].contains(el) && el.closest('.aui-button__label')) {
+                        if (linking) duringLink++;
+                        if (el.classList.contains('aui-button__label') && !el.firstChild) emptyReads++;
+                    }
+                    return original.apply(this, arguments);
+                };
+                s.$apply(() => {
+                    compile(group, s);
+                    linking = false;
+                });
+                const names = Array.from(group[0].querySelectorAll('button'), b => b.getAttribute('aria-label'));
+                return {duringLink, emptyReads, names};
+            } finally {
+                window.getComputedStyle = original;
+                s.$destroy();
+                group.remove();
+            }
+        });
+
+    T('B61 replacing a row updates its disclosures in one digest and leaves one-time values alone',
+        {digests: 1, states: ['true', 'true', 'false'], names: ['Collapse', 'Collapse', 'Expand']}, async () => {
+            const s = scope().$new();
+            s.row = {open: false};
+            const group = angular.element('<div><aui-button expanded="row.open"></aui-button>' +
+                '<aui-button expanded="row.open && row.ready"></aui-button><aui-button expanded="::row.open"></aui-button></div>');
+            const root = s.$root, digest = root.$digest;
+            let digests = 0;
+            try {
+                compile(group, s);
+                s.$digest();
+                root.$digest = function () {
+                    digests++;
+                    return digest.apply(this, arguments);
+                };
+                s.$apply(() => { s.row = {open: true, ready: true}; });
+                const buttons = Array.from(group[0].querySelectorAll('button'));
+                return {digests, states: buttons.map(b => b.getAttribute('aria-expanded')), names: buttons.map(b => b.getAttribute('aria-label'))};
+            } finally {
+                root.$digest = digest;
+                s.$destroy();
+                group.remove();
+            }
+        });
+
+    T('B62 a destroyed disclosure releases its parent watch and ignores a late promise',
+        {linked: 1, gone: 0, pending: true, opened: false, detached: 'false'}, async () => {
+            const s = scope().$new();
+            s.open = false;
+            s.request = angular.element(document.body).injector().get('$q').defer();
+            const el = angular.element('<aui-button expanded="open" on-click="request.promise"></aui-button>');
+            try {
+                compile(el, s);
+                s.$digest();
+                const linked = count(s);
+                const button = el[0].querySelector('button');
+                button.click();
+                const pending = button.getAttribute('aria-busy') === 'true';
+                el.isolateScope().$destroy();
+                s.$apply(() => s.request.resolve());
+                const opened = s.open;
+                s.$apply(() => { s.open = true; });
+                return {linked, gone: count(s), pending, opened, detached: button.getAttribute('aria-expanded')};
+            } finally {
+                s.$destroy();
+                el.remove();
+            }
+        });
+
+    T('B63 a label mutation waiting for a check does not delay the name of a newly linked button',
+        {name: 'Download'}, async () => {
+            const s = scope().$new();
+            s.words = '';
+            const group = angular.element('<div><aui-button icon="settings">Settings</aui-button></div>');
+            document.body.appendChild(group[0]);
+            let name, observer;
+            try {
+                s.$apply(() => compile(group, s));
+                // Register after the first button's observer so its label check is already queued.
+                observer = new MutationObserver(() => {
+                    const el = angular.element('<aui-button icon="download">{{words}}</aui-button>');
+                    group.append(el);
+                    s.$apply(() => compile(el, s));
+                    name = el[0].querySelector('button').getAttribute('aria-label');
+                });
+                observer.observe(group[0], {attributes: true});
+                group[0].querySelector('.aui-button__label').textContent = 'Options';
+                group[0].setAttribute('data-ready', 'true');
+                await sleep(0);
+                return {name};
+            } finally {
+                if (observer) observer.disconnect();
+                s.$destroy();
+                group.remove();
+            }
+        });
+
+    T('B64 a label hidden by page CSS has its icon name and square shape as soon as it is linked inside $apply',
+        {names: ['Download', 'Download'], square: true}, async () => {
+            const s = scope().$new();
+            const group = angular.element('<div><aui-button icon="download"><span class="page-hidden">File</span></aui-button>' +
+                '<aui-button icon="download"><span><b style="visibility:hidden">File</b></span></aui-button></div>');
+            document.body.appendChild(group[0]);
+            try {
+                return s.$apply(() => {
+                    compile(group, s);
+                    const buttons = Array.from(group[0].querySelectorAll('button'));
+                    return {names: buttons.map(b => b.getAttribute('aria-label')), square: buttons.every(b => near(rect(b).width, rect(b).height))};
+                });
+            } finally {
+                s.$destroy();
+                group.remove();
+            }
+        });
+
     AuiTest.run('aui-* family: aui-button', tests);
 })();

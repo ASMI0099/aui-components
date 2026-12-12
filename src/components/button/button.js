@@ -8,11 +8,42 @@ angular.module('aui')
      * costs nothing); unwatch(el). fn only reads: a change of a box there would be a loop of the observer (the browser
      * reports it as an error of the page). Without ResizeObserver (older browsers) nothing is called.
      */
-    .factory('auiButtonSizes', [function () {
+    .factory('auiButtonSizes', ['$rootScope', '$exceptionHandler', function ($rootScope, $exceptionHandler) {
         // (by element, weakly: a button taken off the page without its scope's end holds nothing here)
         const callbacks = new WeakMap();
         let observer = null;
+
+        // Linking a row writes classes and attributes. Reading styles between buttons makes the browser
+        // recalculate them for every button. Read the whole batch first, then redraw only changed labels.
+        let labels = new Set();
+        let afterDigest = false;
+        function run(fn) {
+            try { return fn(); } catch (e) { $exceptionHandler(e); }
+        }
+        function flushLabels() {
+            afterDigest = false;
+            if (!labels.size) return;
+            const batch = labels;
+            labels = new Set();
+            const changes = [];
+            batch.forEach(read => {
+                const update = run(read);
+                if (update) changes.push(update);
+            });
+            changes.forEach(run);
+        }
+
         return {
+            checkLabel: function (read) {
+                // A digest can start while a mutation's microtask is pending. Its newly linked
+                // buttons still need their accessible names before the digest returns.
+                if ($rootScope.$$phase) {
+                    if (!afterDigest) $rootScope.$$postDigest(flushLabels);
+                    afterDigest = true;
+                } else if (!labels.size) Promise.resolve().then(flushLabels);
+                labels.add(read);
+            },
+            cancelLabel: function (read) { labels.delete(read); },
             watch: function (el, fn) {
                 if (typeof window.ResizeObserver !== 'function' || !el) return;
                 if (!observer) {
@@ -80,7 +111,7 @@ angular.module('aui')
      *   the check's moment is over (a dialog closes after its Save showed "Saved"); the button takes no click meanwhile
      *   (the work is not over: no second save). Not after a failure, nor once the button is gone.
      * - on-click's promise may be $q's or the browser's own: it settles inside Angular's digest either way.
-     * Drawn without watchers: its attributes and parts are set when its bindings change.
+     * Its attributes and parts are set when its bindings change. A disclosure watches its expanded expression directly.
      */
     .component('auiButton', {
         transclude: true,
@@ -97,7 +128,6 @@ angular.module('aui')
             disabled: '<?',
             loading: '<?',
             loadingText: '@?',
-            expanded: '<?',
             controls: '@?',
             expandIcon: '@?',
             block: '<?',
@@ -142,10 +172,22 @@ angular.module('aui')
                 let labelWatch = null;   // follows the label's text (a {{ }} in it can become empty, or come back)
                 let lastWidth = 0;       // the button's width at its last layout (auiButtonSizes): 0 not known yet
                 let labelFrame = 0;      // a check of the label on the next frame, asked by a change of the button's size
-                // expanded: a disclosure button; the page's value written through its expression (null: not writable)
                 const disclosure = $attrs.expanded !== undefined;
-                const writeExpanded = disclosure ? ($parse($attrs.expanded).assign || null) : null;
+                const readExpanded = $attrs.expanded ? $parse($attrs.expanded) : null;
                 let destroyed = false;
+
+                // A '<' binding would deliver each expand-all batch through $onChanges in another root
+                // $apply. Follow the same parent expression in the current digest, including :: and literals.
+                if (readExpanded) {
+                    const parent = $scope.$parent;
+                    $ctrl.expanded = readExpanded(parent);
+                    const unwatch = parent.$watch(readExpanded, function (value) {
+                        if ($ctrl.expanded === value) return;
+                        $ctrl.expanded = value;
+                        if (button) render();
+                    }, readExpanded.literal);
+                    $scope.$on('$destroy', unwatch);
+                }
 
                 // the page's ARIA states and relations and its tab order, written on the element, are the native button's
                 // (the element has no role and is no tab stop of its own): moved onto the button
@@ -175,14 +217,7 @@ angular.module('aui')
                     // a label written with {{ }} (or ng-if inside it) changes without a change of the bindings: drawn
                     // again when it starts or stops having something to show (an icon with an empty label is an icon alone)
                     if (typeof MutationObserver === 'function') {
-                        labelWatch = new MutationObserver(function () {
-                            if (destroyed) return;
-                            const shown = hasLabel();
-                            if (shown !== labelShown) {
-                                labelShown = shown;
-                                render();
-                            }
-                        });
+                        labelWatch = new MutationObserver(() => sizes.checkLabel(measureLabel));
                         // (ng-show / ng-hide, [hidden] and an inline style inside it too: a text hidden there shows nothing)
                         labelWatch.observe(label, {childList: true, characterData: true, subtree: true,
                             attributes: true, attributeFilter: ['class', 'hidden', 'style']});
@@ -199,23 +234,29 @@ angular.module('aui')
                     sizes.watch(label, checkLabelSoon);
                     button.addEventListener('click', onClick);
                     kit.followNgFlags($attrs, render);
-                    labelShown = hasLabel();
+                    // Only plain text can wait for the digest's style reads. Markup the page can hide
+                    // must have its exact name and shape at link time, as must a button holding its width.
+                    const batch = labelWatch && $scope.$root.$$phase && !(busy() && $ctrl.loadingText);
+                    if (labelWatch) labelShown = hasLabel(batch);
                     render();
+                    if (batch && label.firstChild) sizes.checkLabel(measureLabel);
                 };
 
                 $ctrl.$onChanges = function () {
-                    if (button) render();
+                    if (button && !destroyed) render();
                 };
 
-                $ctrl.$onDestroy = function () {
+                // (AngularJS 1.5.3 calls $onDestroy when the parent scope ends, not this one)
+                $scope.$on('$destroy', function () {
                     destroyed = true;
                     clearTimeout(feedbackTimer);
+                    sizes.cancelLabel(measureLabel);
                     if (labelWatch) labelWatch.disconnect();
                     if (labelFrame) window.cancelAnimationFrame(labelFrame);
                     sizes.unwatch(button);
                     sizes.unwatch(label);
                     if (button) button.removeEventListener('click', onClick);
-                };
+                });
 
                 /** One of FORWARDED: set on the button and taken off the element, now and whenever it changes ({{ }}). */
                 function forward(name) {
@@ -239,11 +280,27 @@ angular.module('aui')
                  * Asked when the label changes and after a change of the button's size, not at each drawing (the page's
                  * styles read for it would be worked out again for each button of a page drawn at once).
                  */
-                function hasLabel() {
+                function hasLabel(deferPlain = false) {
+                    if (!label.firstChild) return false;
+                    const first = label.firstElementChild;
+                    const plain = !first || (label.childElementCount === 1 && !first.firstElementChild && first.classList.contains('aui-button__text'));
+                    const checkStyle = !deferPlain || !plain;
                     // hidden all together (a page's part hidden with visibility while it gets ready): nothing of its
                     // own counts as hidden then (it shows when the part shows, without a change of the button's size)
-                    const look = window.getComputedStyle(label);
-                    return shows(label, look.visibility === 'hidden');
+                    const allHidden = checkStyle && window.getComputedStyle(label).visibility === 'hidden';
+                    return shows(label, allHidden, checkStyle);
+                }
+
+                function measureLabel() {
+                    if (destroyed) return;
+                    labelWatch.takeRecords();   // this read already sees the digest's changes to the text
+                    const shown = hasLabel();
+                    if (shown === labelShown) return;
+                    return function () {
+                        if (destroyed) return;
+                        labelShown = shown;
+                        render();
+                    };
                 }
 
                 /**
@@ -264,13 +321,14 @@ angular.module('aui')
                     });
                 }
 
-                function shows(node, allHidden) {
+                function shows(node, allHidden, checkStyle) {
                     for (let child = node.firstChild; child; child = child.nextSibling) {
                         if (child.nodeType === 3) {
                             if (child.nodeValue.trim()) return true;
                         } else if (child.nodeType === 1) {
                             if (child.classList.contains('ng-hide') || child.hasAttribute('hidden')) continue;
-                            if (!/^(img|svg|i|canvas|picture|video|object)$/i.test(child.nodeName) && !shows(child, allHidden)) continue;
+                            if (!/^(img|svg|i|canvas|picture|video|object)$/i.test(child.nodeName) && !shows(child, allHidden, checkStyle)) continue;
+                            if (!checkStyle) return true;
                             // something to show in it: shown unless the page's CSS hides it (looked at only then)
                             const look = window.getComputedStyle(child);
                             if (look.display === 'none' || (!allHidden && look.visibility === 'hidden')) continue;
@@ -688,8 +746,8 @@ angular.module('aui')
                 // the page's value (when it can be written to) and the button at once; inside a digest of the page (the
                 // click's, or the promise's), which shows what it opens
                 function showExpanded(value) {
-                    if (writeExpanded) {
-                        writeExpanded($scope.$parent, value);
+                    if (readExpanded && readExpanded.assign) {
+                        readExpanded.assign($scope.$parent, value);
                         $ctrl.expanded = value;
                     }
                     render();

@@ -80,6 +80,12 @@ All notable changes to this project are documented here. The format follows
   and a form or cell field with a fixed text or number type builds only the optional parts (affixes, clear button,
   eye, count, label, message line, width style, api watch) whose attributes it has. On a page with 393 editable rows:
   half the digests while typing, and 22,000 fewer watchers (111,181 to 89,180).
+- `aui-button` costs less on pages with many buttons: the labels of the buttons linked in one digest are checked
+  together at its end (all reads, then all writes, before the next frame) instead of each button reading the page's
+  styles as it links; a label of the page's own markup, which page CSS can hide, is still checked at once. `expanded`
+  follows its expression with one watch on the page's scope, so a row's disclosures change in the row's own digest.
+  Loading 1,000 products (3,012 buttons): about 50 style recalculations instead of 2,900; opening 393 rows: 52 digests
+  instead of 101.
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
