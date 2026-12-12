@@ -65,223 +65,160 @@ angular.module('aui')
         // the page form knows the host's ngModel only (see "The box's checks" in the controller). The box's ngModel takes
         // none of the field's ng-model-options (ng-model-options="{}" on it: AngularJS 1.5 hands them to every ngModel
         // inside the element): the field's updateOn, debounce and getterSetter act on the field's ngModel only, once.
-        // Only the part of the template that the field's style and type use is kept (basic; the form and cell styles'
-        // box; aui-textarea's box): Angular compiles a field's whole template, every part, for each field, so a page
-        // with many fields paid for all three. A style or type set from an expression ({{...}}) keeps every part.
+        // Angular compiles a field's whole template, the parts behind aui-if too. Only the box the style and type use is
+        // kept (all three when either is set from an expression); a form or cell field with a fixed text or number type
+        // also keeps only the optional parts its attributes can turn on (every option is read from the field's own
+        // attributes).
         template: ['$attrs', function ($attrs) {
-            const html = `
-                  <div class="aui-input {{ $ctrl.rootClass }}"
-                       ng-class="{'aui-input--clearable-active': $ctrl.opt.clearable && $ctrl.hasValue() && !$ctrl.opt.disabled && !$ctrl.opt.readonly}"
-                       style="--aui-input-border-radius: {{$ctrl.borderRadiusStyleVal}};"
-                       ng-style="$ctrl.wrapperStyle">
-                        <!--aui-part:basic-->
-                        <div class="aui-input-container" aui-if="$ctrl.inputStyleType === 'basic' " ng-form aui-input-box-form
-                             ng-class="{'aui-input-container--invalid': $ctrl.showInvalid(), 'aui-input-container--captioned': $ctrl.opt.showLabel && $ctrl.labelText && !$ctrl.placeholder}">
-                            <span class="aui-input__affix aui-input__affix--prefix"
-                                  aui-if="$ctrl.prefixIcon || $ctrl.prefixText || $ctrl.isSearch()"
-                                  ng-mousedown="$ctrl.focusBox($event)"><span aui-if="$ctrl.isSearching()" class="aui-select__spinner aui-input__search-spinner" aria-hidden="true"></span><svg aui-if="$ctrl.isSearch() && !$ctrl.isSearching() && !$ctrl.prefixIcon" class="aui-input__search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><i aui-if="$ctrl.prefixIcon && !$ctrl.isSearching()" class="aui-input__affix-icon {{ $ctrl.prefixIcon }}" aria-hidden="true"></i><span aui-if="$ctrl.prefixText" class="aui-input__affix-text" id="{{::'prefix-' + $ctrl.compId}}">{{ $ctrl.prefixText }}</span></span>
-                            <input
-                                  id="{{::'input-' + $ctrl.compId}}"
-                                  name="{{$ctrl.name}}"
-                                  class="aui-input-field"
-                                  ng-model="$ctrl.internalValue"
-                                  ng-model-options="{}"
-                                  aui-input-box
-                                  ng-disabled="$ctrl.opt.disabled"
-                                  ng-readonly="$ctrl.opt.readonly"
-                                  ng-change="$ctrl._onChange()"
-                                  ng-blur="$ctrl._onBlur($event)"
-                                  ng-keydown="$ctrl._interceptKey($event); $ctrl._onKeyDown($event)"
-                                  ng-paste="$ctrl._interceptPaste($event)"
-                                  ng-attr-placeholder="{{$ctrl.placeholder}}"
-                                  ng-attr-type="{{ $ctrl.boxType() }}"
-                                  ng-maxlength="$ctrl.lengthCheck()"
-                                  ng-attr-min="{{$ctrl.min || undefined}}"
-                                  ng-attr-max="{{$ctrl.max || undefined}}"
-
-                                  ng-attr-pattern="{{$ctrl.pattern || undefined}}"
-                                  >
-                            <label for="{{::'input-' + $ctrl.compId}}" class="aui-input-label">{{($ctrl.opt.showLabel && $ctrl.labelText) || $ctrl.placeholder}}</label>
-                            <span class="aui-input-highlight"></span>
-                            <span class="aui-control-clear"
-                                  aui-if="$ctrl.opt.clearable"
-                                  ng-class="{'aui-control-clear--hidden': !$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly}"
-                                  ng-click="$ctrl.clearValue($event)"
-                                  ng-mousedown="$event.preventDefault()"
-                                  ng-keydown="$ctrl.onClearKeydown($event)"
-                                  tabindex="{{ (!$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly) ? -1 : 0 }}"
-                                  role="button"
-                                  aria-label="{{ ::$ctrl.t.clearLabel }}"
-                                  title="{{ ::$ctrl.t.clear }}">
-                                <svg class="aui-control-clear-svg" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle class="aui-control-clear-bg" cx="10" cy="10" r="10"/>
-                                    <path class="aui-control-clear-cross" d="M6.5 6.5L13.5 13.5M13.5 6.5L6.5 13.5" stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            <span class="aui-input__affix aui-input__affix--suffix"
-                                  aui-if="$ctrl.suffixIcon || $ctrl.suffixText"
-                                  ng-mousedown="$ctrl.focusBox($event)"><span aui-if="$ctrl.suffixText" class="aui-input__affix-text" id="{{::'suffix-' + $ctrl.compId}}">{{ $ctrl.suffixText }}</span><i aui-if="$ctrl.suffixIcon" class="aui-input__affix-icon {{ $ctrl.suffixIcon }}" aria-hidden="true"></i></span>
-                            <span class="aui-input__eye"
-                                  aui-if="$ctrl.hasEye()"
-                                  ng-class="{'aui-input__eye--on': $ctrl.passwordShown}"
-                                  role="button"
-                                  tabindex="0"
-                                  aria-label="{{ ::$ctrl.t.showPassword }}"
-                                  title="{{ ::$ctrl.t.showPassword }}"
-                                  aria-pressed="{{ $ctrl.passwordShown }}"
-                                  aria-controls="{{::'input-' + $ctrl.compId}}"
-                                  ng-mousedown="$event.preventDefault()"
-                                  ng-click="$ctrl.togglePassword($event)"
-                                  ng-keydown="$ctrl.onEyeKeydown($event)">
-                                <svg class="aui-input__eye-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path class="aui-input__eye-slash" d="M4 4l16 16"/>
-                                </svg>
-                            </span>
-                            <span class="aui-input__count"
-                                  aui-if="$ctrl.isCountShown()"
-                                  id="{{::'count-' + $ctrl.compId}}"
-                                  ng-class="{'aui-input__count--over': $ctrl.isCountOver()}">{{ $ctrl.countText() }}</span>
-                        </div>
-                        <!--/aui-part:basic-->
-                        <!--aui-part:top-->
-                        <label class="aui-field-label"
-                               aui-if="$ctrl.isBoxStyle() && !$ctrl.isCell() && $ctrl.field.isLabelTop() && $ctrl.opt.showLabel && ($ctrl.labelText || $ctrl.placeholder)"
-                               for="{{::'input-' + $ctrl.compId}}">{{$ctrl.labelText || $ctrl.placeholder}}</label>
-                        <!--/aui-part:top-->
-                        <!--aui-part:box-->
-                        <div class="aui-input__form-trigger"
-                             aui-if="$ctrl.isBoxStyle() && !$ctrl.isTextarea()"
-                             ng-form aui-input-box-form
-                             ng-class="{'aui-input__form-trigger--invalid': $ctrl.showInvalid()}"
-                             ng-style="{'border-radius': $ctrl.borderRadiusStyleVal}">
-                            <label aui-if="$ctrl.opt.showLabel && ($ctrl.labelText || $ctrl.placeholder) && !$ctrl.field.isLabelTop() && !$ctrl.isCell()"
-                                   for="{{::'input-' + $ctrl.compId}}"
-                                   class="aui-control-label">{{$ctrl.labelText || $ctrl.placeholder}}</label>
-                            <span class="aui-input__affix aui-input__affix--prefix"
-                                  aui-if="$ctrl.prefixIcon || $ctrl.prefixText || $ctrl.isSearch()"
-                                  ng-mousedown="$ctrl.focusBox($event)"><span aui-if="$ctrl.isSearching()" class="aui-select__spinner aui-input__search-spinner" aria-hidden="true"></span><svg aui-if="$ctrl.isSearch() && !$ctrl.isSearching() && !$ctrl.prefixIcon" class="aui-input__search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><i aui-if="$ctrl.prefixIcon && !$ctrl.isSearching()" class="aui-input__affix-icon {{ $ctrl.prefixIcon }}" aria-hidden="true"></i><span aui-if="$ctrl.prefixText" class="aui-input__affix-text" id="{{::'prefix-' + $ctrl.compId}}">{{ $ctrl.prefixText }}</span></span>
-                            <input id="{{::'input-' + $ctrl.compId}}"
-                                  name="{{$ctrl.name}}"
-                                  class="aui-input__form-field"
-                                  ng-model="$ctrl.internalValue"
-                                  ng-model-options="{}"
-                                  aui-input-box
-                                  ng-disabled="$ctrl.opt.disabled"
-                                  ng-readonly="$ctrl.opt.readonly"
-                                  ng-change="$ctrl._onChange()"
-                                  ng-blur="$ctrl._onBlur($event)"
-                                  ng-keydown="$ctrl._interceptKey($event); $ctrl._onKeyDown($event)"
-                                  ng-paste="$ctrl._interceptPaste($event)"
-                                  ng-attr-placeholder="{{$ctrl.placeholder}}"
-                                  ng-attr-type="{{ $ctrl.boxType() }}"
-                                  ng-maxlength="$ctrl.lengthCheck()"
-                                  ng-attr-min="{{$ctrl.min || undefined}}"
-                                  ng-attr-max="{{$ctrl.max || undefined}}"
-                                  ng-attr-pattern="{{$ctrl.pattern || undefined}}">
-                            <span class="aui-control-clear"
-                                  aui-if="$ctrl.opt.clearable"
-                                  ng-class="{'aui-control-clear--hidden': !$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly}"
-                                  ng-click="$ctrl.clearValue($event)"
-                                  ng-mousedown="$event.preventDefault()"
-                                  ng-keydown="$ctrl.onClearKeydown($event)"
-                                  tabindex="{{ (!$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly) ? -1 : 0 }}"
-                                  role="button"
-                                  aria-label="{{ ::$ctrl.t.clearLabel }}"
-                                  title="{{ ::$ctrl.t.clear }}">
-                                <svg class="aui-control-clear-svg" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle class="aui-control-clear-bg" cx="10" cy="10" r="10"/>
-                                    <path class="aui-control-clear-cross" d="M6.5 6.5L13.5 13.5M13.5 6.5L6.5 13.5" stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            <span class="aui-input__affix aui-input__affix--suffix"
-                                  aui-if="$ctrl.suffixIcon || $ctrl.suffixText"
-                                  ng-mousedown="$ctrl.focusBox($event)"><span aui-if="$ctrl.suffixText" class="aui-input__affix-text" id="{{::'suffix-' + $ctrl.compId}}">{{ $ctrl.suffixText }}</span><i aui-if="$ctrl.suffixIcon" class="aui-input__affix-icon {{ $ctrl.suffixIcon }}" aria-hidden="true"></i></span>
-                            <span class="aui-input__eye"
-                                  aui-if="$ctrl.hasEye()"
-                                  ng-class="{'aui-input__eye--on': $ctrl.passwordShown}"
-                                  role="button"
-                                  tabindex="0"
-                                  aria-label="{{ ::$ctrl.t.showPassword }}"
-                                  title="{{ ::$ctrl.t.showPassword }}"
-                                  aria-pressed="{{ $ctrl.passwordShown }}"
-                                  aria-controls="{{::'input-' + $ctrl.compId}}"
-                                  ng-mousedown="$event.preventDefault()"
-                                  ng-click="$ctrl.togglePassword($event)"
-                                  ng-keydown="$ctrl.onEyeKeydown($event)">
-                                <svg class="aui-input__eye-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path class="aui-input__eye-slash" d="M4 4l16 16"/>
-                                </svg>
-                            </span>
-                            <span class="aui-input__count"
-                                  aui-if="$ctrl.isCountShown()"
-                                  id="{{::'count-' + $ctrl.compId}}"
-                                  ng-class="{'aui-input__count--over': $ctrl.isCountOver()}">{{ $ctrl.countText() }}</span>
-                        </div>
-                        <!--/aui-part:box-->
-                        <!--aui-part:textarea-->
-                        <!-- aui-textarea (input-type="textarea"): the form style's box around a <textarea>; the label in the
-                             box at its top, the clear button at its top right, the count at its bottom right -->
-                        <div class="aui-input__form-trigger aui-input__form-trigger--textarea"
-                             aui-if="$ctrl.isTextarea()"
-                             ng-form aui-input-box-form
-                             ng-class="{'aui-input__form-trigger--invalid': $ctrl.showInvalid()}"
-                             ng-style="{'border-radius': $ctrl.borderRadiusStyleVal}">
-                            <label aui-if="$ctrl.opt.showLabel && ($ctrl.labelText || $ctrl.placeholder) && !$ctrl.field.isLabelTop()"
-                                   for="{{::'input-' + $ctrl.compId}}"
-                                   class="aui-control-label">{{$ctrl.labelText || $ctrl.placeholder}}</label>
-                            <textarea id="{{::'input-' + $ctrl.compId}}"
-                                  name="{{$ctrl.name}}"
-                                  class="aui-input__form-field aui-input__textarea"
-                                  rows="{{ $ctrl.rowsValue() }}"
-                                  ng-model="$ctrl.internalValue"
-                                  ng-model-options="{}"
-                                  aui-input-box
-                                  ng-disabled="$ctrl.opt.disabled"
-                                  ng-readonly="$ctrl.opt.readonly"
-                                  ng-change="$ctrl._onChange()"
-                                  ng-blur="$ctrl._onBlur($event)"
-                                  ng-keydown="$ctrl._onKeyDown($event)"
-                                  ng-attr-placeholder="{{$ctrl.placeholder}}"
-                                  ng-maxlength="$ctrl.lengthCheck()"
-                                  ng-attr-pattern="{{$ctrl.pattern || undefined}}"></textarea>
-                            <span class="aui-control-clear"
-                                  aui-if="$ctrl.opt.clearable"
-                                  ng-class="{'aui-control-clear--hidden': !$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly}"
-                                  ng-click="$ctrl.clearValue($event)"
-                                  ng-mousedown="$event.preventDefault()"
-                                  ng-keydown="$ctrl.onClearKeydown($event)"
-                                  tabindex="{{ (!$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly) ? -1 : 0 }}"
-                                  role="button"
-                                  aria-label="{{ ::$ctrl.t.clearLabel }}"
-                                  title="{{ ::$ctrl.t.clear }}">
-                                <svg class="aui-control-clear-svg" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle class="aui-control-clear-bg" cx="10" cy="10" r="10"/>
-                                    <path class="aui-control-clear-cross" d="M6.5 6.5L13.5 13.5M13.5 6.5L6.5 13.5" stroke-linecap="round"/>
-                                </svg>
-                            </span>
-                            <span class="aui-input__count"
-                                  aui-if="$ctrl.isCountShown()"
-                                  id="{{::'count-' + $ctrl.compId}}"
-                                  ng-class="{'aui-input__count--over': $ctrl.isCountOver()}">{{ $ctrl.countText() }}</span>
-                        </div>
-                        <!--/aui-part:textarea-->
-                        <div class="aui-field-message"
-                             aui-if="$ctrl.field.hasMessageLine()"
-                             id="{{ $ctrl.field.messageId() }}"
-                             aria-live="polite"
-                             ng-class="{'aui-field-message--error': $ctrl.field.messageIsError()}"><span aui-if="!$ctrl.field.messageIsError()">{{ $ctrl.field.messageText() }}</span><span aui-if="$ctrl.field.messageIsError()" class="aui-field-message__error">{{ $ctrl.field.messageText() }}</span></div>
-                  </div>
-                  `;
             const style = String($attrs.inputStyleType || '');
             const type = String($attrs.inputType || '');
-            if (style.indexOf('{{') >= 0 || type.indexOf('{{') >= 0) return html;   // known only at run time
-            const parts = type === 'textarea' ? ['top', 'textarea'] : (style === 'form' || style === 'cell') ? ['top', 'box'] : ['basic'];
-            return html.replace(/<!--aui-part:(\w+)-->([\s\S]*?)<!--\/aui-part:\1-->/g,
-                (all, part, body) => parts.indexOf(part) >= 0 ? body : '');
+            const dynamic = style.indexOf('{{') >= 0 || type.indexOf('{{') >= 0;
+            const form = style === 'form' || style === 'cell';
+            const useBasic = dynamic || (!form && type !== 'textarea');
+            const useForm = dynamic || (form && type !== 'textarea');
+            const useArea = dynamic || type === 'textarea';
+
+            const fixed = form && (type === '' || type === 'text' || type === 'number');
+            // declared: a bare flag, a false expression or an interpolation with no value yet keeps its part too
+            const declared = name => Object.prototype.hasOwnProperty.call($attrs, name);
+            const keep = (...names) => !fixed || names.some(declared);
+
+            const prefix = keep('prefixText', 'prefixIcon', 'search') ? `
+                <span class="aui-input__affix aui-input__affix--prefix"
+                      aui-if="$ctrl.prefixIcon || $ctrl.prefixText || $ctrl.isSearch()"
+                      ng-mousedown="$ctrl.focusBox($event)"><span aui-if="$ctrl.isSearching()" class="aui-select__spinner aui-input__search-spinner" aria-hidden="true"></span><svg aui-if="$ctrl.isSearch() && !$ctrl.isSearching() && !$ctrl.prefixIcon" class="aui-input__search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><i aui-if="$ctrl.prefixIcon && !$ctrl.isSearching()" class="aui-input__affix-icon {{ $ctrl.prefixIcon }}" aria-hidden="true"></i><span aui-if="$ctrl.prefixText" class="aui-input__affix-text" id="{{::'prefix-' + $ctrl.compId}}">{{ $ctrl.prefixText }}</span></span>` : '';
+            const suffix = keep('suffixText', 'suffixIcon') ? `
+                <span class="aui-input__affix aui-input__affix--suffix"
+                      aui-if="$ctrl.suffixIcon || $ctrl.suffixText"
+                      ng-mousedown="$ctrl.focusBox($event)"><span aui-if="$ctrl.suffixText" class="aui-input__affix-text" id="{{::'suffix-' + $ctrl.compId}}">{{ $ctrl.suffixText }}</span><i aui-if="$ctrl.suffixIcon" class="aui-input__affix-icon {{ $ctrl.suffixIcon }}" aria-hidden="true"></i></span>` : '';
+            const clearButton = keep('clearable') ? `
+                <span class="aui-control-clear"
+                      aui-if="$ctrl.opt.clearable"
+                      ng-class="{'aui-control-clear--hidden': !$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly}"
+                      ng-click="$ctrl.clearValue($event)"
+                      ng-mousedown="$event.preventDefault()"
+                      ng-keydown="$ctrl.onClearKeydown($event)"
+                      tabindex="{{ (!$ctrl.hasValue() || $ctrl.opt.disabled || $ctrl.opt.readonly) ? -1 : 0 }}"
+                      role="button"
+                      aria-label="{{ ::$ctrl.t.clearLabel }}"
+                      title="{{ ::$ctrl.t.clear }}">
+                    <svg class="aui-control-clear-svg" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="aui-control-clear-bg" cx="10" cy="10" r="10"/>
+                        <path class="aui-control-clear-cross" d="M6.5 6.5L13.5 13.5M13.5 6.5L6.5 13.5" stroke-linecap="round"/>
+                    </svg>
+                </span>` : '';
+            const eye = keep('showPassword') ? `
+                <span class="aui-input__eye"
+                      aui-if="$ctrl.hasEye()"
+                      ng-class="{'aui-input__eye--on': $ctrl.passwordShown}"
+                      role="button"
+                      tabindex="0"
+                      aria-label="{{ ::$ctrl.t.showPassword }}"
+                      title="{{ ::$ctrl.t.showPassword }}"
+                      aria-pressed="{{ $ctrl.passwordShown }}"
+                      aria-controls="{{::'input-' + $ctrl.compId}}"
+                      ng-mousedown="$event.preventDefault()"
+                      ng-click="$ctrl.togglePassword($event)"
+                      ng-keydown="$ctrl.onEyeKeydown($event)">
+                    <svg class="aui-input__eye-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path class="aui-input__eye-slash" d="M4 4l16 16"/>
+                    </svg>
+                </span>` : '';
+            const count = keep('showCount') ? `
+                <span class="aui-input__count"
+                      aui-if="$ctrl.isCountShown()"
+                      id="{{::'count-' + $ctrl.compId}}"
+                      ng-class="{'aui-input__count--over': $ctrl.isCountOver()}">{{ $ctrl.countText() }}</span>` : '';
+
+            const singleLine = className => `
+                <input id="{{::'input-' + $ctrl.compId}}"
+                      name="{{$ctrl.name}}"
+                      class="${className}"
+                      ng-model="$ctrl.internalValue"
+                      ng-model-options="{}"
+                      aui-input-box
+                      ng-disabled="$ctrl.opt.disabled"
+                      ng-readonly="$ctrl.opt.readonly"
+                      ng-change="$ctrl._onChange()"
+                      ng-blur="$ctrl._onBlur($event)"
+                      ng-attr-placeholder="{{$ctrl.placeholder}}"
+                      ng-attr-type="{{ $ctrl.boxType() }}"
+                      ng-maxlength="$ctrl.lengthCheck()"
+                      ng-attr-min="{{$ctrl.min || undefined}}"
+                      ng-attr-max="{{$ctrl.max || undefined}}"
+                      ng-attr-pattern="{{$ctrl.pattern || undefined}}">`;
+
+            const basicBox = useBasic ? `
+                <div class="aui-input-container" aui-if="$ctrl.inputStyleType === 'basic' " ng-form aui-input-box-form
+                     ng-class="{'aui-input-container--invalid': $ctrl.showInvalid(), 'aui-input-container--captioned': $ctrl.opt.showLabel && $ctrl.labelText && !$ctrl.placeholder}">
+                    ${prefix}
+                    ${singleLine('aui-input-field')}
+                    <label for="{{::'input-' + $ctrl.compId}}" class="aui-input-label">{{($ctrl.opt.showLabel && $ctrl.labelText) || $ctrl.placeholder}}</label>
+                    <span class="aui-input-highlight"></span>
+                    ${clearButton}${suffix}${eye}${count}
+                </div>` : '';
+            const label = keep('showLabel');
+            const topLabel = (useForm || useArea) && label ? `
+                <label class="aui-field-label"
+                       aui-if="$ctrl.isBoxStyle() && !$ctrl.isCell() && $ctrl.field.isLabelTop() && $ctrl.opt.showLabel && ($ctrl.labelText || $ctrl.placeholder)"
+                       for="{{::'input-' + $ctrl.compId}}">{{$ctrl.labelText || $ctrl.placeholder}}</label>` : '';
+            const boxLabel = useForm && label ? `
+                <label aui-if="$ctrl.opt.showLabel && ($ctrl.labelText || $ctrl.placeholder) && !$ctrl.field.isLabelTop() && !$ctrl.isCell()"
+                       for="{{::'input-' + $ctrl.compId}}"
+                       class="aui-control-label">{{$ctrl.labelText || $ctrl.placeholder}}</label>` : '';
+            const formBox = useForm ? `
+                <div class="aui-input__form-trigger"
+                     aui-if="$ctrl.isBoxStyle() && !$ctrl.isTextarea()"
+                     ng-form aui-input-box-form
+                     ng-class="{'aui-input__form-trigger--invalid': $ctrl.showInvalid()}"
+                     ng-style="{'border-radius': $ctrl.borderRadiusStyleVal}">
+                    ${boxLabel}${prefix}
+                    ${singleLine('aui-input__form-field')}
+                    ${clearButton}${suffix}${eye}${count}
+                </div>` : '';
+            const areaBox = useArea ? `
+                <!-- aui-textarea (input-type="textarea"): the form style's box around a <textarea>; the label in the
+                     box at its top, the clear button at its top right, the count at its bottom right -->
+                <div class="aui-input__form-trigger aui-input__form-trigger--textarea"
+                     aui-if="$ctrl.isTextarea()"
+                     ng-form aui-input-box-form
+                     ng-class="{'aui-input__form-trigger--invalid': $ctrl.showInvalid()}"
+                     ng-style="{'border-radius': $ctrl.borderRadiusStyleVal}">
+                    <label aui-if="$ctrl.opt.showLabel && ($ctrl.labelText || $ctrl.placeholder) && !$ctrl.field.isLabelTop()"
+                           for="{{::'input-' + $ctrl.compId}}"
+                           class="aui-control-label">{{$ctrl.labelText || $ctrl.placeholder}}</label>
+                    <textarea id="{{::'input-' + $ctrl.compId}}"
+                          name="{{$ctrl.name}}"
+                          class="aui-input__form-field aui-input__textarea"
+                          rows="{{ $ctrl.rowsValue() }}"
+                          ng-model="$ctrl.internalValue"
+                          ng-model-options="{}"
+                          aui-input-box
+                          ng-disabled="$ctrl.opt.disabled"
+                          ng-readonly="$ctrl.opt.readonly"
+                          ng-change="$ctrl._onChange()"
+                          ng-blur="$ctrl._onBlur($event)"
+                          ng-attr-placeholder="{{$ctrl.placeholder}}"
+                          ng-maxlength="$ctrl.lengthCheck()"
+                          ng-attr-pattern="{{$ctrl.pattern || undefined}}"></textarea>
+                    ${clearButton}${count}
+                </div>` : '';
+            const message = keep('hintText', 'errorText', 'errorMessages', 'showErrors') ? `
+                <div class="aui-field-message"
+                     aui-if="$ctrl.field.hasMessageLine()"
+                     id="{{ $ctrl.field.messageId() }}"
+                     aria-live="polite"
+                     ng-class="{'aui-field-message--error': $ctrl.field.messageIsError()}"><span aui-if="!$ctrl.field.messageIsError()">{{ $ctrl.field.messageText() }}</span><span aui-if="$ctrl.field.messageIsError()" class="aui-field-message__error">{{ $ctrl.field.messageText() }}</span></div>` : '';
+
+            return `
+                <div class="aui-input {{ $ctrl.rootClass }}"
+                     ${clearButton ? `ng-class="{'aui-input--clearable-active': $ctrl.opt.clearable && $ctrl.hasValue() && !$ctrl.opt.disabled && !$ctrl.opt.readonly}"` : ''}
+                     style="--aui-input-border-radius: {{$ctrl.borderRadiusStyleVal}};"
+                     ${keep('width') ? 'ng-style="$ctrl.wrapperStyle"' : ''}>
+                    ${basicBox}${topLabel}${formBox}${areaBox}${message}
+                </div>`;
         }],
         controller: ['$scope', '$element', '$attrs', '$timeout', 'auiControlKit', 'auiFieldExtras', 'auiTexts',
             function($scope, $element, $attrs, $timeout, kit, fieldExtras, texts) {
@@ -1468,7 +1405,7 @@ angular.module('aui')
                 $element[0].addEventListener('focusout', onFieldFocusOut);
                 $element[0].addEventListener('mousedown', onFramePress);
                 const stopLabelTip = kit.labelTip($element[0]);
-                $scope.$watch(() => $ctrl.api, bindApi);
+                if (Object.prototype.hasOwnProperty.call($attrs, 'api')) $scope.$watch(() => $ctrl.api, bindApi);
                 $scope.$on('$destroy', () => {
                     $element[0].removeEventListener('focusout', onFieldFocusOut);
                     $element[0].removeEventListener('mousedown', onFramePress);
@@ -1679,23 +1616,25 @@ angular.module('aui')
 
             $scope.$on('$destroy', cancelPendingSearch);
 
-            $ctrl._onKeyDown = (event) => {
+            // The input event takes an edit through ngModel. A key needs a digest only for the field's Enter action.
+            $ctrl.onBoxKeydown = (event) => {
                 if (isComposing(event)) return;
-                // a textarea's Enter is a new line, not the end of the field (on-finish comes when it is left)
-                if (event.keyCode === 13 && $ctrl.isTextarea()) return;
-                if (event.keyCode === 13) { // Enter key
-                    flushFocus();     // an on-focus still waiting came first
-                    hidePassword();   // before the browser acts on Enter (a form submitted with it)
-                    if ($ctrl.isSearch()) fireSearch(searchText());
-                    if ($ctrl.onFinish) {
-                        $ctrl.onFinish({
-                            $value: $ctrl.internalValue,
-                            $event: {type: 'enter'}
-                        });
-                    }
-                }
+                if (event.keyCode !== 13) return interceptKey(event);
+                if ($scope.$root.$$phase) finishOnEnter();
+                else $scope.$apply(finishOnEnter);
             };
 
+            function finishOnEnter() {
+                flushFocus();     // an on-focus still waiting came first
+                hidePassword();   // before the browser acts on Enter (a form submitted with it)
+                if ($ctrl.isSearch()) fireSearch(searchText());
+                if ($ctrl.onFinish) {
+                    $ctrl.onFinish({
+                        $value: $ctrl.internalValue,
+                        $event: {type: 'enter'}
+                    });
+                }
+            }
 
             /*
              * value-max-length on a number box: a number's characters only (digits, minus, decimal point); the length
@@ -1703,10 +1642,8 @@ angular.module('aui')
              * Home/End, Tab, Enter, Escape, F5...) and shortcuts (Ctrl, Alt, Cmd) pass; ArrowUp/ArrowDown stay blocked,
              * as they step the number (past the limit, too).
              */
-            $ctrl._interceptKey = (event) => {
+            function interceptKey(event) {
                 if ($ctrl.inputType !== 'number' || !countLimit()) return;   // 0 or unset: no limit (countLimit)
-                if (isComposing(event)) return;
-
                 if (event.ctrlKey || event.metaKey || event.altKey) return;
 
                 const pressKey = event.key;
@@ -1721,10 +1658,10 @@ angular.module('aui')
                 // number's own check shows the field red instead. Other characters type nothing here (e, +: an
                 // exponent is no amount a page asks for).
                 if (!/^[0-9.-]$/.test(pressKey)) event.preventDefault();
-            };
+            }
 
             // value-max-length on a number box: a paste that is no number is not taken (its length: onBoxInput)
-            $ctrl._interceptPaste = (event) => {
+            $ctrl.onBoxPaste = (event) => {
                 if ($ctrl.inputType !== 'number' || !countLimit()) return;   // 0 or unset: no limit (countLimit)
                 const clipboardData = (event.originalEvent && event.originalEvent.clipboardData) || event.clipboardData || window.clipboardData;
                 if (!clipboardData) return;
@@ -1791,16 +1728,36 @@ angular.module('aui')
         };
     }])
 
-    /** aui-input's box (its inner <input>): hands the box's ngModel to the aui-input around it. */
-    .directive('auiInputBox', function () {
+    /** Hands the inner box's ngModel to the aui-input around it. */
+    .directive('auiInputBox', ['$exceptionHandler', function ($exceptionHandler) {
         return {
             restrict: 'A',
             require: ['ngModel', '^^auiInput'],
             link: function (scope, element, attrs, ctrls) {
-                ctrls[1].attachBox(ctrls[0], element[0], attrs);
+                const field = ctrls[1];
+                field.attachBox(ctrls[0], element[0], attrs);
+
+                // ng-keydown and ng-paste start a page digest even when a key just moves the caret or is refused.
+                // A textarea needs neither guard, and its Enter is a new line.
+                const singleLine = element[0].nodeName === 'INPUT';
+                function onKeydown(event) {
+                    try { field.onBoxKeydown(event); } catch (e) { $exceptionHandler(e); }
+                }
+                function onPaste(event) {
+                    try { field.onBoxPaste(event); } catch (e) { $exceptionHandler(e); }
+                }
+                if (singleLine) {
+                    element.on('keydown', onKeydown);
+                    element.on('paste', onPaste);
+                }
                 scope.$on('$destroy', function () {
-                    ctrls[1].detachBox(ctrls[0]);
+                    // A style change may already have linked the replacement box.
+                    if (singleLine) {
+                        element.off('keydown', onKeydown);
+                        element.off('paste', onPaste);
+                    }
+                    field.detachBox(ctrls[0]);
                 });
             }
         };
-    });
+    }]);

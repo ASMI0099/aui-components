@@ -75,6 +75,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- `aui-input` costs less on pages with many fields: a key that changes nothing (a letter typed, an arrow, a refused key
+  or paste) no longer runs a page digest (the input event's own digest takes the edit; Enter runs one for its actions),
+  and a form or cell field with a fixed text or number type builds only the optional parts (affixes, clear button,
+  eye, count, label, message line, width style, api watch) whose attributes it has. On a page with 393 editable rows:
+  half the digests while typing, and 22,000 fewer watchers (111,181 to 89,180).
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
