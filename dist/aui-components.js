@@ -9757,7 +9757,9 @@ angular.module('aui')
      * - search="vm.sm.search": the page's search function, called on each change with (currentPage, pageItemSize) as a
      *   method of its object, after the page model is written; or an expression with $page and $pageSize.
      * - A promise returned by on-change, on-page-data-change or search (its request): the loading look until it settles.
-     * - page-size-items: the page sizes offered ([10, 20, 50, 100] by default; over 1000 left out). layout: its parts
+     * - page-size-items: the page sizes offered ([10, 20, 50, 100] by default; over max-page-size left out: 1000 by
+     *   default, a page that shows more rows at once sets it, at most 100000). The size select is as wide as its widest
+     *   option (measured when the options, the size or a font change; never narrower than its own width). layout: its parts
      *   and their order, "total, sizes, pager, jumper" by default; total-text: the total's text - "range" ("41-50 of
      *   437"), or a text with {total}, {pages}, {size}, {page}, {from}, {to} ("Total 437" by default); pager-count: page
      *   buttons with the first and the last (7 by default, odd, 5 to 21); simple: previous, "3 / 20", next;
@@ -9790,6 +9792,7 @@ angular.module('aui')
             size: '@?',
             ariaLabel: '@?',
             scrollTo: '@?',
+            maxPageSize: '@?',
             onChange: '&?'
         },
         template: `
@@ -9831,6 +9834,8 @@ angular.module('aui')
                 let digitsShown = 0;    // the digits of the last page: the page buttons' width
                 let narrow = 0;         // a narrow place: 0 as set; 1 the pager with 5 buttons; 2 simple (fit)
                 let yielded = [];       // the parts given way in a narrow place (fit)
+                let sizesKey = '';      // the options and the size the size select's width was measured for
+                let sizesDue = false;   // its width to measure in the next frame
                 let contentSized = false;   // the bar's width follows its content (a shrink-to-fit place): fitted a frame later
                 let pending = 0;        // promises the page's handlers returned, not settled yet: the loading look
                 let announce = '';      // told to screen readers after the user's change ("Page 5 of 44")
@@ -9902,9 +9907,48 @@ angular.module('aui')
                     st.page = st.pages > 0 && st.asked > st.pages ? st.pages : st.asked;
                 }
 
+                // the largest page size offered: max-page-size (1000 by default, at most 100000)
+                function maxSize() {
+                    const n = toInt($ctrl.maxPageSize);
+                    return n > 0 ? Math.min(n, 100000) : 1000;
+                }
+
                 function sizes() {
-                    const given = Array.isArray($ctrl.pageSizeItems) ? $ctrl.pageSizeItems.map(toInt).filter(n => n > 0 && n <= 1000) : [];
+                    const most = maxSize();
+                    const given = Array.isArray($ctrl.pageSizeItems) ? $ctrl.pageSizeItems.map(toInt).filter(n => n > 0 && n <= most) : [];
                     return given.length ? given : DEFAULT_SIZES;
+                }
+
+                /**
+                 * The size select as wide as its widest option: the options' texts measured in a hidden copy of the
+                 * select's text (its font), plus the select's own room around its text; its own width (the CSS) the least.
+                 * Measured in the frame after the options, the size or a font change; not while hidden (measured later).
+                 */
+                function fitSizes() {
+                    if (!sizesDue || !sizesEl || sizesEl.hidden) return;
+                    const text = sizesEl.querySelector('.aui-select__display-text');
+                    sizesEl.style.width = '';
+                    const room = text ? text.clientWidth : 0;
+                    if (!room) return;
+                    sizesDue = false;
+                    const look = window.getComputedStyle(text);
+                    const sizer = document.createElement('span');
+                    sizer.setAttribute('aria-hidden', 'true');
+                    sizer.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
+                    ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'fontVariantNumeric', 'fontFeatureSettings'].forEach(name => { sizer.style[name] = look[name]; });
+                    ($ctrl.sizeOptions || []).forEach(function (option) {
+                        const line = document.createElement('span');
+                        line.style.display = 'block';
+                        line.textContent = option.label;
+                        sizer.appendChild(line);
+                    });
+                    sizesEl.appendChild(sizer);
+                    const widest = sizer.getBoundingClientRect().width;
+                    sizesEl.removeChild(sizer);
+                    const own = sizesEl.getBoundingClientRect().width;
+                    // one pixel more: a text exactly as wide as its room is cut by a fraction at another zoom
+                    const need = Math.ceil(own - room + widest + 1);
+                    if (need > own) sizesEl.style.width = need + 'px';
                 }
 
                 // loading: a promise of the page's handler not settled, the loading binding, or (the page model's older
@@ -9939,7 +9983,7 @@ angular.module('aui')
                     }
                     // a font that arrives later changes the parts' widths, not the bar's: fitted again
                     if (document.fonts && typeof document.fonts.addEventListener === 'function') {
-                        document.fonts.addEventListener('loadingdone', fitSoon);
+                        document.fonts.addEventListener('loadingdone', fontsDone);
                     }
                     draw();
                 };
@@ -9954,9 +9998,15 @@ angular.module('aui')
                     if (fitFrame) window.cancelAnimationFrame(fitFrame);
                     if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
                     if (document.fonts && typeof document.fonts.removeEventListener === 'function') {
-                        document.fonts.removeEventListener('loadingdone', fitSoon);
+                        document.fonts.removeEventListener('loadingdone', fontsDone);
                     }
                 };
+
+                // a font arrived: the size select measured again, the parts fitted again
+                function fontsDone() {
+                    sizesDue = true;
+                    fitSoon();
+                }
 
                 function modelKey() {
                     if (!usesModel()) return '';
@@ -10169,6 +10219,11 @@ angular.module('aui')
                         $ctrl.sizeKey = optionsKey;
                         $ctrl.sizeOptions = list.map(n => ({value: n, label: fill(t.perPage, {size: n})}));
                     }
+                    if (sizesKey !== optionsKey + '|' + sizeName) {
+                        sizesKey = optionsKey + '|' + sizeName;
+                        sizesDue = true;
+                        fitSoon();
+                    }
                     $ctrl.sizeValue = st.size;
                     drawPager(locked, simple, loading);
                     jumperText.textContent = t.goTo;
@@ -10223,6 +10278,7 @@ angular.module('aui')
                     if (fitFrame || destroyed) return;
                     fitFrame = window.requestAnimationFrame(function () {
                         fitFrame = 0;
+                        fitSizes();
                         fit();
                     });
                 }

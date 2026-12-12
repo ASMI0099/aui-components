@@ -449,6 +449,33 @@
             return out;
         });
 
+    T('P29 max-page-size: sizes up to it offered (past it left out; 1000 by default); the size select as wide as its widest option - no option cut, at every size, its width the same whichever is chosen; the default sizes fit too (the small one was cut: "100 / pa..."), at md and lg in their own width',
+        {sizes: ['20 / page', '50 / page', '100 / page', '1000 / page', '10000 / page'], mdSizes: ['20 / page', '100 / page', '1000 / page'],
+            cut: [], sameWidth: true, ownWidths: [112, 124]},
+        async () => {
+            await frames(2);
+            const ctrl = id => angular.element(host(id)).controller('auiPagination');
+            const select = id => host(id).querySelector('.aui-pagination__sizes');
+            // each option's text in the select's text box: none wider than its room
+            const cut = [];
+            for (const id of ['p-big-sm', 'p-big-md', 'p-big-lg', 'p-sm', 'p-clean', 'p-lg']) {
+                const text = select(id).querySelector('.aui-select__display-text');
+                for (const option of ctrl(id).sizeOptions) {
+                    const was = text.textContent;
+                    text.textContent = option.label;
+                    if (text.scrollWidth > text.clientWidth) cut.push(id + ' ' + option.label);
+                    text.textContent = was;
+                }
+            }
+            const before = select('p-big-sm').getBoundingClientRect().width;
+            apply(s => { s.big.size = 20; });
+            await frames(2);
+            const out = {sizes: ctrl('p-big-sm').sizeOptions.map(o => o.label), mdSizes: ctrl('p-big-md').sizeOptions.map(o => o.label), cut,
+                sameWidth: select('p-big-sm').getBoundingClientRect().width === before};
+            out.ownWidths = ['p-clean', 'p-lg'].map(id => Math.round(select(id).getBoundingClientRect().width));
+            return out;
+        });
+
     T('P99 no Angular errors, no observer loop errors', {errors: [], ro: []}, async () => ({errors: window.__ngErrors.slice(), ro: window.__roErrors.slice()}));
 
     AuiTest.run('aui-* family: aui-pagination', tests);

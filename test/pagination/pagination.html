@@ -47,6 +47,11 @@
 <div class="row"><aui-pagination id="p-lg" size="large" current-page="5" page-size="10" total="1000"></aui-pagination>
     <aui-input id="f-lg" size="large" input-style-type="form" ng-model="f.b"></aui-input></div>
 <div class="row"><aui-input id="f-md" input-style-type="form" ng-model="f.c"></aui-input></div>
+<!-- large pages: sizes past 1000 offered, the size select as wide as its widest option -->
+<div class="row"><aui-pagination id="p-big-sm" size="sm" max-page-size="10000" page-size-items="[20,50,100,1000,10000,20000]" current-page="big.page"
+                                 page-size="big.size" total="12000" on-change="big.page = $page; big.size = $pageSize"></aui-pagination></div>
+<div class="row"><aui-pagination id="p-big-md" page-size-items="[20,100,1000,5000]" current-page="1" page-size="1000" total="12000"></aui-pagination></div>
+<div class="row"><aui-pagination id="p-big-lg" size="lg" max-page-size="10000" page-size-items="[20,10000]" current-page="1" page-size="10000" total="12000"></aui-pagination></div>
 <!-- nothing moves from page to page -->
 <div class="row"><aui-pagination id="p-wide" current-page="w.page" page-size="10" total="w.total"></aui-pagination></div>
 <div class="row"><aui-pagination id="p-simple2" simple="true" current-page="sw.page" page-size="10" total="200"></aui-pagination></div>

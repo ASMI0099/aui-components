@@ -46,7 +46,8 @@ vm.sm = {
 | `on-change` | After the user's change: `$page`, `$pageSize`, `$source` (`page`, `previous`, `next`, `more` (an ellipsis), `jump`, `size`, `total` - see "The total went down"). The component shows the new page at once and keeps it shown; set `current-page` / `page-size` from it, or not. |
 | `search` | The page's search function, `search="vm.sm.search"`: called on each change with `(currentPage, pageItemSize)` - exactly these two - as a method of its object (`this` is `vm.sm`), after the page model is written. Or an expression with `$page`, `$pageSize`: `search="vm.find($page, 'all')"`. |
 | `loading` | While a page loads: nothing moves - the total stays, a spinner shows in the current page (screen readers are told), the buttons take no click and keep the focus (no second request). A promise returned by `on-change`, `on-page-data-change` or `search` does the same until it settles (resolved or rejected). |
-| `page-size-items` | The page sizes offered (`[10, 20, 50, 100]` by default; over 1000 left out). |
+| `page-size-items` | The page sizes offered (`[10, 20, 50, 100]` by default; over `max-page-size` left out). The size select is as wide as its widest option, in every size and language (never narrower than its own width). |
+| `max-page-size` | The largest page size offered: 1000 by default, at most 100000. A page that shows more rows at once sets it: `max-page-size="10000"`. |
 | `layout` | Its parts and their order: `total`, `sizes`, `pager`, `jumper` (all four, in this order, by default). |
 | `total-text` | The total's text. `range`: "41–50 of 437". Or a text of the page's with `{total}`, `{pages}`, `{size}`, `{page}`, `{from}`, `{to}`: `total-text="Total {pages} pages, {size} a page, {total} items"`. "Total 437" by default. It keeps the room of its widest form: nothing after it moves from page to page. |
 | `pager-count` | Page buttons with the first and the last (7 by default; odd, 5 to 21). |

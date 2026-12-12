@@ -157,6 +157,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-pagination`: the page size select is as wide as its widest option (measured when the options, the size or a
+  font change; never narrower than before): at the small size "100 / page" was cut ("100 / pa..."), and "1000 / page"
+  at every size. `max-page-size` (1000 by default, at most 100000) offers larger page sizes; sizes over 1000 were
+  always left out.
 - The fields' clear button: its entrance (a fade and a small growth) stops with the user's reduced-motion setting, as
   the other entrances do.
 - `aui-date-picker`: the shortcuts' column is at least 116px wide with its padding on every page, as on pages with a box-sizing

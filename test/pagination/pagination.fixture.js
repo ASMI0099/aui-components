@@ -40,6 +40,7 @@ angular.module('auiTest', ['aui'])
         $scope.w = {page: 1, total: 20000};
         $scope.sw = {page: 1};
         $scope.lim = {page: 4};
+        $scope.big = {page: 1, size: 1000};
         // the total went down: the bindings (loading too), the page model
         $scope.cl = {page: 44, total: 437, busy: false, log: []};
         $scope.cl.go = function (page, source) { $scope.cl.log.push([page, source]); $scope.cl.page = page; };
