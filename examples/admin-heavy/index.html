@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:,"/>
+    <title>Performance: a heavy admin page</title>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../assets/examples.css"/>
+    <link rel="stylesheet" href="admin-heavy.css"/>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="../assets/examples.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="ah-kit.js"></script>
+    <script src="ah-templates.js"></script>
+    <script src="admin-heavy.js"></script>
+</head>
+<body class="ex ah-page" ng-app="auiExamples" ng-controller="AdminHeavyCtrl as vm">
+<ex-page heading="{{ vm.activity ? vm.activity.name : 'Price activity' }}" lead="{{ vm.activityLead }}">
+
+    <div ah-template="kpis"></div>
+
+    <form class="ah-card" name="vm.filterForm" novalidate ng-submit="vm.search()" aria-label="Filter the products">
+        <div ah-template="filters"></div>
+        <div class="ah-stage" ah-filter-stage aria-hidden="true"></div>
+    </form>
+
+    <section class="ah-panel" aria-label="Products in the activity" ng-attr-aria-busy="{{ vm.loading || !!vm.mounting }}">
+        <div ah-template="toolbar"></div>
+        <div class="ah-scroll" id="ah-table" ah-template="table"></div>
+        <div ah-template="footer"></div>
+        <div class="ah-busy" ng-if="vm.loading || vm.mounting" role="status" aria-label="Loading the products"></div>
+    </section>
+
+    <!-- the offer: tabs, the section, what Save writes; the page draws its own room (content-layout="fill") -->
+    <aui-modal is-open="vm.edit.open" width="min(1320px, 96vw)" height="min(900px, calc(100vh - 32px))" content-layout="fill" close-on-esc="true"
+               busy="vm.edit.saving" aria-labelledby="ah-edit-title">
+        <header class="ah-slot"><div class="ah-dlg-host" ah-template="editHead"></div></header>
+        <content><div class="ah-dlg-host" ah-template="edit"></div></content>
+        <footer class="ah-slot"><div class="ah-dlg-host" ah-template="editFoot"></div></footer>
+    </aui-modal>
+
+    <aui-modal is-open="vm.det.open" width="min(1180px, 94vw)" height="min(820px, calc(100vh - 48px))" close-on-esc="true" aria-labelledby="ah-det-title">
+        <header><h2 class="ah-dlg-title" id="ah-det-title">{{ vm.det.product.name }}<small>{{ vm.det.product.code }} · {{ vm.det.product.brandName }}</small></h2></header>
+        <content><div class="ah-dlg-host" ah-template="details"></div></content>
+    </aui-modal>
+
+    <aui-modal is-open="vm.batch.open" width="min(1180px, 94vw)" height="min(840px, calc(100vh - 48px))" close-on-esc="true" busy="vm.batch.saving"
+               aria-labelledby="ah-batch-title">
+        <header><h2 class="ah-dlg-title" id="ah-batch-title">Batch edit<small>{{ vm.batch.products.length | number }} products</small></h2></header>
+        <content><div class="ah-dlg-host" ah-template="batch"></div></content>
+        <footer class="ah-slot"><div class="ah-dlg-host" ah-template="batchFoot"></div></footer>
+    </aui-modal>
+
+    <aui-modal is-open="vm.imp.open" width="min(1100px, 94vw)" height="min(820px, calc(100vh - 48px))" close-on-esc="true" busy="vm.imp.saving"
+               aria-labelledby="ah-imp-title">
+        <header><h2 class="ah-dlg-title" id="ah-imp-title">Import rows<small>from a CSV file</small></h2></header>
+        <content><div class="ah-dlg-host" ah-template="importer"></div></content>
+        <footer class="ah-slot"><div class="ah-dlg-host" ah-template="importFoot"></div></footer>
+    </aui-modal>
+
+    <aui-modal is-open="vm.val.open" width="min(980px, 94vw)" height="min(760px, calc(100vh - 48px))" close-on-esc="true" aria-labelledby="ah-val-title">
+        <header><h2 class="ah-dlg-title" id="ah-val-title">Validation<small>{{ vm.val.list.length | number }} findings{{ vm.val.unloaded ? ' · ' + vm.val.unloaded + ' products not loaded' : '' }}</small></h2></header>
+        <content><div class="ah-dlg-host" ah-template="checks"></div></content>
+    </aui-modal>
+
+    <aui-modal is-open="vm.colDialog" size="medium" close-on-esc="true" show-confirm-button="true" confirm-text="Apply" aria-labelledby="ah-col-title"
+               on-confirm="vm.saveColumns()">
+        <header><h2 class="ah-dlg-title" id="ah-col-title">Columns</h2></header>
+        <content><div class="ah-dlg-host" ah-template="columns"></div></content>
+    </aui-modal>
+
+    <aui-modal is-open="vm.viewDialog" size="small" close-on-esc="true" show-confirm-button="true" confirm-text="Save the view" aria-labelledby="ah-view-title"
+               on-confirm="vm.saveView()">
+        <header><h2 class="ah-dlg-title" id="ah-view-title">Save the filters as a view</h2></header>
+        <content><div class="ah-dlg-host" ah-template="saveView"></div></content>
+    </aui-modal>
+
+    <aui-modal is-open="vm.logDialog" width="min(760px, 94vw)" height="min(720px, calc(100vh - 48px))" close-on-esc="true" aria-labelledby="ah-log-title">
+        <header><h2 class="ah-dlg-title" id="ah-log-title">Activity log<small>this visit, newest first</small></h2></header>
+        <content><div class="ah-dlg-host" ah-template="log"></div></content>
+    </aui-modal>
+
+    <aui-modal is-open="vm.keysDialog" size="small" close-on-esc="true" aria-labelledby="ah-keys-title">
+        <header><h2 class="ah-dlg-title" id="ah-keys-title">Keyboard shortcuts</h2></header>
+        <content><div class="ah-dlg-host" ah-template="keys"></div></content>
+    </aui-modal>
+</ex-page>
+</body>
+</html>

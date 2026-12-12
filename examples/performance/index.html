@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:,"/>
+    <title>Performance: large tables</title>
+    <link rel="stylesheet" href="../../dist/aui-components.css"/>
+    <link rel="stylesheet" href="../assets/examples.css"/>
+    <style>
+        .pf-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; margin: 0 0 12px; }
+        .pf-controls .ex-form__field { margin: 0; }
+        .pf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+        .pf-status { margin: 0 0 10px; font: 13px/1.5 Consolas, "Cascadia Mono", monospace; color: var(--ex-subtle); }
+        .pf-warn { margin: 0 0 12px; font-size: 13px; color: var(--ex-muted); }
+        .pf-stage-note { margin: 0 0 6px; font-size: 12px; color: var(--ex-label); }
+        .pf-stage { max-height: 460px; overflow: auto; border: 1px solid var(--ex-line); border-radius: 6px; background: var(--ex-card); }
+        .pf-stage:empty { display: none; }
+        .pf-table { margin: 0; min-width: max-content; }
+        .pf-row { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-bottom: 1px solid var(--ex-line); }
+        .pf-row--head { position: sticky; top: 0; z-index: 1; background: var(--ex-tint); font-size: 12px; font-weight: 600; color: var(--ex-subtle); }
+        .pf-num { width: 44px; flex: none; font: 12px/1 Consolas, "Cascadia Mono", monospace; color: var(--ex-label); }
+        .pf-cell { flex: none; min-width: 0; }
+        .pf-cell--check { width: 44px; }
+        .pf-cell--name { width: 190px; }
+        .pf-cell--price, .pf-cell--cost, .pf-cell--stock { width: 140px; }
+        .pf-cell--status { width: 150px; }
+        .pf-cell--date { width: 180px; }
+        .pf-cell--tag { width: 90px; }
+        .pf-cell--action { width: 70px; }
+        .pf-cell > input:not([type=checkbox]), .pf-cell > select { width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--ex-line-strong); border-radius: 4px; background: var(--ex-card); color: var(--ex-text); font: inherit; }
+        .pf-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; background: var(--ex-tint); font-size: 12px; }
+        .pf-tag.is-on { background: rgba(22, 163, 74, 0.14); }
+        .pf-btn { height: 28px; padding: 0 10px; border: 1px solid var(--ex-line-strong); border-radius: 4px; background: var(--ex-card); color: var(--ex-text); font: inherit; }
+        .pf-group__head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--ex-line); background: var(--ex-tint-2); font-size: 13px; }
+        .pf-toggle { width: 24px; height: 24px; border: 1px solid var(--ex-line-strong); border-radius: 4px; background: var(--ex-card); color: var(--ex-text); font: 14px/1 Consolas, monospace; }
+        .pf-results { overflow-x: auto; margin: 0 0 10px; }
+        .pf-results table { border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+        .pf-results th, .pf-results td { padding: 5px 8px; border-bottom: 1px solid var(--ex-line); text-align: right; }
+        .pf-results th { position: sticky; top: 0; background: var(--ex-tint); color: var(--ex-subtle); font-weight: 600; }
+        .pf-results td.pf-l, .pf-results th.pf-l { text-align: left; }
+        .pf-results tr.is-aui td { background: var(--ex-current); }
+        .pf-results .pf-hot { color: var(--ex-error); font-weight: 600; }
+        .pf-help { margin: 0; padding: 0 0 0 18px; font-size: 13px; color: var(--ex-muted); }
+        .pf-help li { margin: 0 0 4px; }
+        .pf-text { max-height: 220px; overflow: auto; white-space: pre; }
+    </style>
+    <script src="../../vendor/jquery.min.js"></script>
+    <script src="../../vendor/angular.js"></script>
+    <script src="../../vendor/floating-ui.core.min.js"></script>
+    <script src="../../vendor/floating-ui.dom.min.js"></script>
+    <script src="../assets/examples.js"></script>
+    <script src="../../dist/aui-components.js"></script>
+    <script src="performance.js"></script>
+</head>
+<body class="ex" ng-app="auiExamples" ng-controller="PerformanceCtrl as vm">
+<ex-page heading="Performance: large tables"
+         lead="The same table built from aui-* components or from native controls, measured in this browser: what it adds to the page, its first render, a click anywhere, a keystroke, and groups of rows opened while all the others stay on the page. Close other tabs and keep this one in front while it measures.">
+
+    <section class="ex-example" id="pf-bench">
+        <h2>One table</h2>
+        <p class="ex-example__text">Pick the row, the number of rows, how they are laid out and the controls, then Measure. The table stays on the page after the measurement (scroll it, type in it); Clear removes it.</p>
+        <div class="pf-controls">
+            <div class="ex-form__field">
+                <aui-select input-style-type="form" show-label label-position="top" label-text="Row" ng-model="vm.cfg.row" options="vm.rowOptions"
+                            label-field="label" value-field="value" disabled="vm.busy"></aui-select>
+            </div>
+            <div class="ex-form__field">
+                <aui-select input-style-type="form" show-label label-position="top" label-text="Rows" ng-model="vm.cfg.rows" options="vm.countOptions"
+                            label-field="label" value-field="value" disabled="vm.busy"></aui-select>
+            </div>
+            <div class="ex-form__field">
+                <aui-select input-style-type="form" show-label label-position="top" label-text="Layout" ng-model="vm.cfg.layout" options="vm.layoutOptions"
+                            label-field="label" value-field="value" disabled="vm.busy"></aui-select>
+            </div>
+            <div class="ex-form__field">
+                <aui-select input-style-type="form" show-label label-position="top" label-text="Controls" ng-model="vm.cfg.mode" options="vm.modeOptions"
+                            label-field="label" value-field="value" disabled="vm.busy"></aui-select>
+            </div>
+        </div>
+        <div class="pf-actions">
+            <aui-button variant="solid" intent="brand" on-click="vm.runOne()" disabled="vm.busy">Measure</aui-button>
+            <aui-button on-click="vm.runSet('standard')" disabled="vm.busy">{{ vm.SETS.standard.label }}</aui-button>
+            <aui-button on-click="vm.runSet('heavy')" disabled="vm.busy">Heavy set</aui-button>
+            <aui-button intent="danger" on-click="vm.stop()" disabled="!vm.busy">Stop after this run</aui-button>
+            <aui-button variant="ghost" on-click="vm.clear()" disabled="vm.busy">Clear the table</aui-button>
+        </div>
+        <p class="pf-warn">Each set measures every row with aui-* and then with native controls. The tab does not answer while a large aui table renders (1,000 busy rows: about a minute). {{ vm.SETS.heavy.label }}.</p>
+        <p class="pf-status" id="pf-status" aria-live="polite">{{ vm.status }}</p>
+        <p class="pf-stage-note" ng-if="vm.stageNote">{{ vm.stageNote }}</p>
+        <div class="pf-stage" id="pf-stage"></div>
+    </section>
+
+    <section class="ex-example" id="pf-results">
+        <h2>Results</h2>
+        <p class="ex-example__text">One line per measurement, in this browser. aui-* lines are tinted; the numbers worth a look are red (render over 1 s, a click over 16 ms, a keystroke over 30 ms).</p>
+        <div class="pf-results">
+            <table>
+                <tr>
+                    <th>#</th><th class="pf-l">Row</th><th class="pf-l">Layout</th><th class="pf-l">Controls</th><th>Rows</th><th>Fields</th>
+                    <th>Watchers</th><th>Scopes</th><th>Elements</th><th>Render ms</th><th>To paint ms</th><th>Expand all ms</th>
+                    <th>Click ms</th><th>Keystroke ms</th><th>Close 7 ms</th><th>Open 7 ms</th>
+                </tr>
+                <tr ng-repeat="r in vm.results track by r.n" ng-class="{'is-aui': r.mode === 'aui'}">
+                    <td>{{ ::r.n }}</td><td class="pf-l">{{ ::r.row }}</td><td class="pf-l">{{ ::r.layout }}</td><td class="pf-l">{{ ::r.mode }}</td>
+                    <td>{{ ::r.rows }}</td><td>{{ ::r.fields }}</td><td>{{ ::r.watchers }}</td><td>{{ ::r.scopes }}</td><td>{{ ::r.elements }}</td>
+                    <td ng-class="::{'pf-hot': r.render > 1000}">{{ ::vm.fmt(r.render, 0) }}</td>
+                    <td ng-class="::{'pf-hot': r.renderPaint > 1000}">{{ ::vm.fmt(r.renderPaint, 0) }}</td>
+                    <td ng-class="::{'pf-hot': r.expandPaint > 1000}">{{ ::vm.fmt(r.expandPaint, 0) }}</td>
+                    <td ng-class="::{'pf-hot': r.click > 16}">{{ ::vm.fmt(r.click, 1) }}</td>
+                    <td ng-class="::{'pf-hot': r.keystroke > 30}">{{ ::vm.fmt(r.keystroke, 1) }}</td>
+                    <td>{{ ::vm.fmt(r.close7, 0) }}</td><td>{{ ::vm.fmt(r.open7, 0) }}</td>
+                </tr>
+            </table>
+        </div>
+        <div class="pf-actions">
+            <aui-button on-click="vm.copy()" disabled="!vm.results.length">Copy as text</aui-button>
+            <aui-button variant="ghost" on-click="vm.clearResults()" disabled="vm.busy || !vm.results.length">Clear the results</aui-button>
+            <span class="pf-stage-note" ng-if="vm.copied">Copied.</span>
+        </div>
+        <pre class="ex-out pf-text" ng-if="vm.text">{{ vm.text }}</pre>
+        <ul class="pf-help">
+            <li><b>Watchers, scopes, elements</b>: what the table added to the page. AngularJS checks every watcher in each digest.</li>
+            <li><b>Render</b>: the digest that builds the rows; <b>to paint</b>: until the browser has drawn them. Groups: the closed heads only; <b>expand all</b>: every group opened at once.</li>
+            <li><b>Click</b>: one digest of the whole page, which any click, typing, timer or request starts before its own work.</li>
+            <li><b>Keystroke</b>: one input event in a field of the middle row (its own digest of the page).</li>
+            <li><b>Close 7 / open 7</b>: the middle group of 7 rows closed and opened again while all the others stay open, to the next frame.</li>
+        </ul>
+    </section>
+
+    <section class="ex-example" id="pf-components">
+        <h2>One of each</h2>
+        <p class="ex-example__text">What one instance of each component adds, next to the native control that does the same: 200 of them, one a row, an empty row's share taken off.</p>
+        <div class="pf-actions">
+            <aui-button on-click="vm.measureComponents()" disabled="vm.busy">Measure one of each</aui-button>
+        </div>
+        <div class="pf-results" ng-if="vm.perComponent.length">
+            <table>
+                <tr><th class="pf-l">Control</th><th class="pf-l">Controls</th><th>Watchers</th><th>Scopes</th><th>Elements</th><th>Render ms / 100</th><th>Click ms / 100</th></tr>
+                <tr ng-repeat="c in vm.perComponent" ng-class="{'is-aui': c.mode === 'aui'}">
+                    <td class="pf-l">{{ c.title }}</td><td class="pf-l">{{ c.mode }}</td><td>{{ vm.fmt(c.watchers, 1) }}</td><td>{{ vm.fmt(c.scopes, 1) }}</td>
+                    <td>{{ vm.fmt(c.elements, 1) }}</td><td>{{ vm.fmt(c.render, 1) }}</td><td>{{ vm.fmt(c.click, 2) }}</td>
+                </tr>
+            </table>
+        </div>
+    </section>
+</ex-page>
+</body>
+</html>

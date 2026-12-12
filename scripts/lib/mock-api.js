@@ -18,8 +18,29 @@
  *   /stores/list?ids=&keyword=&isPaging=&page=&size=
  *   /departments/list?storeId=&ids=&keyword=&isPaging=&page=&size=
  *   /stats                                          the sizes of the data sets
+ *
+ * The price activity of the heavy admin page (examples/admin-heavy): 3,000 products on sale, each with 6-13 SKUs, each
+ * SKU sold by 4-9 stores (an item: its activity price, limit, stock, whether stock is tracked, whether it is active;
+ * about 5% of the products are paused, none of their items active).
+ * Saves are kept in memory until the server stops; ?fail=<0..1> answers that share of saves with an error.
+ *   /activities/{id}                                the activity: name, period, how many products and items
+ *   /activities/{id}/products?keyword=&categoryIds=&storeIds=&state=&from=&to=&page=&size=&include=items
+ *                                                   its products (include=items: each with its SKUs and their items);
+ *                                                   from / to: a sale period that overlaps them
+ *   /activities/{id}/filter-fields                  the filter fields (key, label, group, type, options) the page builds
+ *                                                   its filter panel from; products take a.<key>, a.<key>.min, a.<key>.max
+ *   /activities/{id}/products/{productId}           one product's details: every attribute, a year of prices per SKU
+ *   /activities/{id}/products/{productId}/skus      one product's SKUs with their items
+ *   /activities/{id}/skus?productIds=               the SKUs with their items of several products (a large page opening them)
+ *   POST /activities/{id}/stock                     {ids: [...]}: up to 5,000 items' stock now (a share changed since:
+ *                                                   simulated sales); a POST - so many ids do not fit in a URL
+ *   /activities/{id}/shops?ids=&keyword=&isPaging=  the stores that sell in it (ids: those stores, whatever the activity)
+ *   PUT  /activities/{id}/items/{itemId}            saves one item: {price, limit, stock, track, active, channel,
+ *                                                   priority, note, startsAt} (the last four left out: kept)
+ *   POST /activities/{id}/items/bulk                saves many: {items: [{id, price, ...}]}; all or none
  */
 'use strict';
+const {ACTIVITY, buildActivity, routes: activityRoutes} = require('./mock-activity');
 
 // ------------------------------------------------------------------ data
 
@@ -174,13 +195,20 @@ function buildLargeTree(size) {
     });
 }
 
+// ------------------------------------------------------------------ the price activity (the heavy admin page): mock-activity.js
+
 // ------------------------------------------------------------------ answers
 
 function create() {
     let catalog = null;
+    let activity = null;
     const large = new Map();
     let largeIndex = null;
     const data = function () { return catalog || (catalog = buildCatalog()); };
+    const act = function (id) {
+        if (Number(id) !== ACTIVITY.id) throw notFound('activity ' + id);
+        return activity || (activity = buildActivity(data()));
+    };
     const largeTree = function (size) {
         if (!large.has(size)) large.set(size, buildLargeTree(size));
         return large.get(size);
@@ -203,7 +231,7 @@ function create() {
         return list;
     };
     const page = function (items, q, defaultSize) {
-        const size = Math.min(Math.max(Number(q.size) || defaultSize, 1), 5000);
+        const size = Math.min(Math.max(Number(q.size) || defaultSize, 1), 10000);
         const number = Math.max(Number(q.page) || 1, 1);
         const pages = Math.ceil(items.length / size);
         return {items: items.slice((number - 1) * size, number * size), total: items.length, page: number, size: size, pages: pages,
@@ -332,6 +360,10 @@ function create() {
         }
     };
 
+    // the activity's routes: their paths carry ids (method, pattern, handler(match, query, body)); see mock-activity.js
+    const dynamic = activityRoutes({act: act, data: data, page: page, ids: ids, matches: matches, listOf: listOf, notFound: notFound,
+        badRequest: badRequest});
+
     /** The rows asked by ids (in that order), or filtered by keyword and status: a plain list, or a page with isPaging. */
     function listOf(rows, q, fields) {
         if (q.ids) {
@@ -354,21 +386,68 @@ function create() {
             res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'});
             res.end(body);
         };
-        if (req.method !== 'GET') return reply(405, 'Method not allowed', null);
-        const handler = routes[route];
-        if (!handler || !url.pathname.startsWith('/api/v1/')) return reply(404, 'Not found: ' + url.pathname, null);
-        const delay = query.delay !== undefined ? Math.min(Math.max(Number(query.delay) || 0, 0), 10000) : 150 + Math.floor(Math.random() * 200);
-        const timer = setTimeout(function () {
-            let payload;
-            try {
-                payload = handler(query);
-            } catch (error) {
-                return reply(error.status || 500, error.message, null);
+        if (!url.pathname.startsWith('/api/v1/')) return reply(404, 'Not found: ' + url.pathname, null);
+        // a fixed path (GET only), or a path with ids; a known path asked with another method: 405
+        let handler = null;
+        let match = null;
+        let wrongMethod = false;
+        if (Object.prototype.hasOwnProperty.call(routes, route)) {
+            if (req.method === 'GET') handler = routes[route];
+            else wrongMethod = true;
+        } else {
+            for (const [method, pattern, fn] of dynamic) {
+                const m = pattern.exec(route);
+                if (!m) continue;
+                if (method !== req.method) {
+                    wrongMethod = true;
+                    continue;
+                }
+                handler = fn;
+                match = m;
+                break;
             }
-            reply(200, 'OK', payload);
-        }, delay);
-        // the page cancelled the request (or navigated away): no answer
-        res.on('close', function () { clearTimeout(timer); });
+        }
+        if (!handler) return wrongMethod ? reply(405, 'Method not allowed', null) : reply(404, 'Not found: ' + url.pathname, null);
+        const delay = query.delay !== undefined ? Math.min(Math.max(Number(query.delay) || 0, 0), 10000) : 150 + Math.floor(Math.random() * 200);
+        const fail = Math.min(Math.max(Number(query.fail) || 0, 0), 1);
+        const answer = function (body) {
+            const timer = setTimeout(function () {
+                if (req.method !== 'GET' && fail && Math.random() < fail) return reply(500, 'The save failed (a failure asked for by ?fail)', null);
+                let payload;
+                try {
+                    payload = match === null ? handler(query) : handler(match, query, body);
+                } catch (error) {
+                    return reply(error.status || 500, error.message, null);
+                }
+                reply(200, 'OK', payload);
+            }, delay);
+            // the page cancelled the request (or navigated away): no answer
+            res.on('close', function () { clearTimeout(timer); });
+        };
+        if (req.method === 'GET') return answer(null);
+        // a save: its JSON body (at most 8 MB)
+        const chunks = [];
+        let size = 0;
+        let refused = false;
+        req.on('data', function (chunk) {
+            size += chunk.length;
+            if (size > 8 * 1024 * 1024 && !refused) {
+                refused = true;
+                reply(413, 'The body is larger than 8 MB', null);
+            }
+            if (!refused) chunks.push(chunk);
+        });
+        req.on('end', function () {
+            if (refused) return;
+            let body = null;
+            try {
+                body = JSON.parse(Buffer.concat(chunks).toString('utf8') || 'null');
+            } catch (e) {
+                return reply(400, 'The body is not JSON', null);
+            }
+            if (!body || typeof body !== 'object') return reply(400, 'The body must be a JSON object', null);
+            answer(body);
+        });
     }
 
     return {handle: handle};

@@ -49,6 +49,10 @@
         {title: 'Use cases', links: [
             {href: 'examples/search-form/', text: 'A search form'},
             {href: 'examples/themes/', text: 'Themes'}
+        ]},
+        {title: 'Performance', links: [
+            {href: 'examples/performance/', text: 'Large tables'},
+            {href: 'examples/admin-heavy/', text: 'A heavy admin page'}
         ]}
     ];
 
