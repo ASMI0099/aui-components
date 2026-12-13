@@ -183,6 +183,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-popover`: removed while the mouse was down on its trigger (or while the trigger took the focus, its on-open ran or
+  the card was being shown), it kept a document listener until the mouse was released and its own listeners in place,
+  and could add listeners after it had ended; they now go with it (its click stopper stays: clicks inside still stay
+  inside).
 - `aui-pagination`: the size select was cut when the pager started hidden (a tab) or its options changed while the
   pager was narrow (it is measured whenever the bar is fitted, once visible); a compact pager at the end of a flex
   footer brings its parts back when the footer widens, without waiting for a page change.

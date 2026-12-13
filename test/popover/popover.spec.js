@@ -855,6 +855,82 @@
             return {icon, text};
         });
 
+    // Keep the nodes and count the listeners before any mouseup can clean up the press itself.
+    function removeDuringPress(when) {
+        const s = scope().$new();
+        const el = angular.element('<aui-popover ng-attr-trigger-on="{{mode}}" on-open="opening()">' +
+            '<popover-content>Note</popover-content><popover-footer></popover-footer></aui-popover>');
+        const compile = angular.element(document.body).injector().get('$compile');
+        const proto = EventTarget.prototype, add = proto.addEventListener, remove = proto.removeEventListener;
+        const active = [];
+        const destroy = () => s.$destroy();
+        s.mode = 'hover';
+        s.opening = () => { if (when === 'open') destroy(); };
+        document.body.appendChild(el[0]);
+        try {
+            proto.addEventListener = function (type, fn, options) {
+                if (this === document || (this.nodeType === 1 && el[0].contains(this))) {
+                    active.push({target: this, type, fn, options});
+                }
+                add.apply(this, arguments);
+            };
+            proto.removeEventListener = function (type, fn, options) {
+                const i = active.findIndex(l => l.target === this && l.type === type && l.fn === fn && l.options === options);
+                if (i >= 0) active.splice(i, 1);
+                remove.apply(this, arguments);
+            };
+            s.$apply(() => compile(el)(s));
+            const trigger = el[0].querySelector('.popover-trigger');
+            const panel = el[0].querySelector('.popover-panel');
+            if (when === 'focus') trigger.onfocus = destroy;
+            if (when === 'show') panel.onbeforetoggle = destroy;
+            if (when === 'pressed') s.$apply(() => { s.mode = undefined; });
+            press(trigger);
+            if (when === 'pressed') {
+                if (!active.some(l => l.target === document && l.type === 'mouseup')) throw new Error('No press to release');
+                destroy();
+            }
+            // (the root's click stopper stays: it uses no state, and keeps clicks inside as before)
+            return active.filter(l => !(l.target === el[0].firstElementChild && l.type === 'click')).map(l => l.type);
+        } finally {
+            proto.addEventListener = add;
+            proto.removeEventListener = remove;
+            if (!s.$$destroyed) destroy();
+            active.forEach(l => l.target.removeEventListener(l.type, l.fn, l.options));
+            el.remove();
+        }
+    }
+
+    T('P35 hover cleared, destroyed with the mouse still down: no listeners on the document, trigger, panel or container',
+        [], async () => removeDuringPress('pressed'));
+
+    T('P36 destroyed while the press focuses the trigger or opens the card: no listeners added after destruction',
+        {focus: [], open: [], show: []}, async () =>
+            ({focus: removeDuringPress('focus'), open: removeDuringPress('open'), show: removeDuringPress('show')}));
+
+    T('P37 a custom button removes the popover: its click stays inside, as later clicks on the kept nodes do (as before)',
+        {during: 0, after: 0}, async () => {
+            const s = scope().$new();
+            const row = angular.element('<div><aui-popover><popover-trigger><button type="button" ng-click="drop()">Remove</button>' +
+                '</popover-trigger><popover-content>Note</popover-content></aui-popover></div>');
+            let clicks = 0;
+            row[0].onclick = () => { clicks++; };
+            s.drop = () => s.$destroy();
+            document.body.appendChild(row[0]);
+            try {
+                const compile = angular.element(document.body).injector().get('$compile');
+                s.$apply(() => compile(row)(s));
+                const button = row[0].querySelector('button');
+                button.click();
+                const during = clicks;
+                button.click();
+                return {during, after: clicks};
+            } finally {
+                if (!s.$$destroyed) s.$destroy();
+                row.remove();
+            }
+        });
+
     T('E1 no Angular errors', {errors: 0}, async () => ({errors: window.__ngErrors.length}));
 
     AuiTest.run('aui-* family: aui-popover', tests);
