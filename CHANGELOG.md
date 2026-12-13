@@ -90,6 +90,10 @@ All notable changes to this project are documented here. The format follows
   `selected-items` or lookups) keeps only the watches of the options written on it (`searchable`, `disabled-values`,
   `max-tag-count` and its tag fitting, `selected-labels`, `value-options`, `api`, `auto-select-on-single-required`).
   393 open rows (440 selects): 3,016 fewer watchers (89,184 to 86,168).
+- `aui-checkbox` / `aui-checkbox-group` cost less in tables: only a box beside its label text is fitted to the
+  label's font (a box without a label, or in a bordered field, is centred by CSS and needs no measuring), one
+  measurement per font for every box linked together, again once a loading font is in. Loading 1,000 products: no style
+  reads or size observers for the rows' boxes (3,800 reads and 1,900 observers before).
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
@@ -172,6 +176,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-checkbox` / `aui-checkbox-group`: a removed box (its scope ended) whose element the page kept still changed the
+  model, called on-change and marked the field touched when that element was clicked or left; its listeners now go
+  with it, and a change queued behind a page action that removes it is dropped.
 - `aui-select`: `multiple` and the value changed in the same digest (a list with `multiple` turned on, one value with it
   turned off) showed nothing selected; the new selection shows, and is checked in the new mode.
 - `aui-pagination`: the page size select is as wide as its widest option (measured when the options, the size or a

@@ -89,12 +89,17 @@ angular.module('aui')
                     // a required one: red once it has been left empty
                     if ($attrs.required !== undefined || $attrs.ngRequired !== undefined) $scope.$watch(invalidShown, paint);
                     paint();
-                    checkbox.fitToFont(root);   // the box on the middle of its label's digits, in its font
                 };
 
-                $ctrl.$onDestroy = function () {
+                // AngularJS 1.5.3 calls $onDestroy when the parent scope ends. Stop with this box's scope.
+                $scope.$on('$destroy', function () {
+                    if (!input) return;
+                    input.removeEventListener('click', checkbox.redirectClick);
+                    input.removeEventListener('change', onUserChange);
+                    input.removeEventListener('blur', onBlur);
                     checkbox.forget(root);
-                };
+                    input = null;
+                });
 
                 $ctrl.$onChanges = function (changes) {
                     if (changes.indeterminate) mixed = !!$ctrl.indeterminate;
@@ -129,6 +134,8 @@ angular.module('aui')
                         bare: !text, invalid: invalidShown(), left: String($ctrl.labelPosition || '').trim().toLowerCase() === 'left'});
                     $element[0].classList.toggle('aui-checkbox-host--bare', !text);
                     $element[0].classList.toggle('aui-checkbox-host--block', border);
+                    // Bare and bordered boxes are centred by CSS without a text baseline.
+                    checkbox.fitToFont(root, !!text && !border);
                     // aria-label names it for screen readers, over its label too (a row's number with "select row 3")
                     checkbox.attr(input, 'aria-label', $ctrl.ariaLabel);
                     checkbox.attr(input, 'name', $ctrl.name);
@@ -273,7 +280,6 @@ angular.module('aui')
                     kit.followNgFlags($attrs, refresh);
                     // the page's aria-labelledby / aria-describedby name and describe the group itself (role=group)
                     checkbox.forward($element[0], $attrs, own, refresh, ['ariaLabelledby', 'ariaDescribedby']);
-                    checkbox.fitToFont(root);   // every option's box on the middle of its label's digits, in its font
                     // the options and the model's array, changed in place too
                     $scope.$watchCollection(() => $ctrl.options, build);
                     $scope.$watchCollection(() => $ctrl.ngModelCtrl.$modelValue, followModel);
@@ -292,10 +298,14 @@ angular.module('aui')
                     else refresh();
                 };
 
-                $ctrl.$onDestroy = function () {
+                $scope.$on('$destroy', function () {
+                    if (!root) return;
+                    root.removeEventListener('click', checkbox.redirectClick, true);
+                    root.removeEventListener('change', onUserChange);
                     if (stopFocusLeave) stopFocusLeave();
                     checkbox.forget(root);
-                };
+                    root = null;
+                });
 
                 function limit(name) {
                     const n = Number($ctrl[name]);
@@ -382,7 +392,10 @@ angular.module('aui')
                     const full = max > 0 && value.length >= max;
                     const border = kit.readFlag($attrs, 'containerBorder', $ctrl.containerBorder, false);
                     const invalid = invalidShown();
+                    const showAll = kit.readFlag($attrs, 'showSelectAll', $ctrl.showSelectAll, false);
+                    let hasLabel = showAll;
                     $ctrl.items.forEach(function (item) {
+                        if (item.label) hasLabel = true;
                         item.on = picked.has(item.value);
                         item.off = off || item.locked || (full && !item.on);
                         item.cls = checkbox.classes($ctrl.size, border, {checked: item.on, disabled: item.off, bare: !item.label,
@@ -406,8 +419,9 @@ angular.module('aui')
                     all.lastElementChild.textContent = $ctrl.selectAllText || texts.list.selectAll;
                     const layout = ['column', 'grid'].indexOf($ctrl.layout) >= 0 ? $ctrl.layout : 'row';
                     root.className = 'aui-checkbox-group aui-checkbox-group--' + layout +
-                        (kit.readFlag($attrs, 'showSelectAll', $ctrl.showSelectAll, false) ? ' aui-checkbox-group--all' : '') +
+                        (showAll ? ' aui-checkbox-group--all' : '') +
                         (invalid ? ' aui-checkbox-group--invalid' : '');
+                    checkbox.fitToFont(root, hasLabel && !border);
                     root.style.setProperty('--aui-checkbox-group-columns', String(Math.max(1, Number($ctrl.columns) || 3)));
                     checkbox.attr(root, 'aria-label', $ctrl.ariaLabel);
                     checkbox.attr(root, 'aria-labelledby', own.ariaLabelledby);
@@ -508,16 +522,17 @@ angular.module('aui')
          * it (canvas measureText, the digits' ascent), once per font, kept; set as --aui-checkbox-mid on the component's
          * root (the CSS keeps 0.36em where a browser cannot tell). New components are measured together after the
          * digest that links them, before the frame is drawn: all styles read first, then all written (one style pass for
-         * a table of them). A font still loading is measured again the next time (not kept).
+         * a table of them). A loading font's measurement lasts only for its batch, until the real font is ready.
          */
         const middles = new Map();
+        const fontOf = new WeakMap();   // fitted roots only, null until first measured
+        const fitQueue = new Set();
+        const refitDue = new Set();
+        let fitAgain = null;
+        let sizeWatch = null;
         let measureCtx = null;
-        let fitQueue = [];
-        let fitAgain = null;   // roots measured while fonts were loading: measured again once they have loaded
 
         function digitMiddle(family, weight) {
-            const key = weight + ' ' + family;
-            if (middles.has(key)) return middles.get(key);
             let mid = null;
             try {
                 if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
@@ -528,39 +543,52 @@ angular.module('aui')
             } catch (e) {
                 mid = null;
             }
-            const loading = document.fonts && document.fonts.status === 'loading';
-            if (!loading) middles.set(key, mid);
             return mid;
         }
 
-        function fitQueued() {
-            const roots = fitQueue;
-            fitQueue = [];
-            const fonts = roots.map(function (root) {
-                if (!root.isConnected) return null;
-                const style = window.getComputedStyle(root);
-                return style.fontFamily ? {family: style.fontFamily, weight: style.fontWeight || '400'} : null;
-            });
-            roots.forEach(function (root, i) {
-                const mid = fonts[i] ? digitMiddle(fonts[i].family, fonts[i].weight) : null;
-                if (mid !== null) root.style.setProperty('--aui-checkbox-mid', mid + 'em');
-                if (fonts[i]) fontOf.set(root, fonts[i].weight + ' ' + fonts[i].family);
-            });
-            // fonts still loading: what was measured may be a fallback's - all of them again once they are in
-            if (document.fonts && document.fonts.status === 'loading' && document.fonts.ready) {
-                if (!fitAgain) {
-                    fitAgain = [];
-                    document.fonts.ready.then(function () {
-                        const again = fitAgain.filter(function (root) { return root.isConnected; });
-                        fitAgain = null;
-                        if (again.length) {
-                            fitQueue = fitQueue.concat(again);
-                            fitQueued();
-                        }
-                    }, function () { fitAgain = null; });
+        // Initial fits, resizes and late fonts share one read pass before any style writes.
+        function fit(roots, retry) {
+            if (!roots.size) return;
+            const measured = new Map();
+            const changes = [];
+            roots.forEach(function (root) {
+                if (!root.isConnected) {
+                    // A font can finish loading while the label is detached. Recheck on its next layout.
+                    fontOf.set(root, null);
+                    return;
                 }
-                fitAgain = fitAgain.concat(roots);
+                const style = window.getComputedStyle(root);
+                const family = style.fontFamily, weight = style.fontWeight || '400';
+                if (!family) return;
+                const key = weight + ' ' + family;
+                if (!retry && fontOf.get(root) === key) return;
+                fontOf.set(root, key);
+                let mid = !retry && middles.has(key) ? middles.get(key) : measured.get(key);
+                if (mid === undefined) {
+                    mid = digitMiddle(family, weight);
+                    measured.set(key, mid);
+                }
+                changes.push({root, mid});
+            });
+            roots.clear();
+            if (!changes.length) return;
+            const loading = document.fonts && document.fonts.status === 'loading';
+            if (!loading) measured.forEach((mid, key) => middles.set(key, mid));
+            // A fallback and the final font have the same CSS name. Measure afresh when loading ends.
+            const ready = loading && !fitAgain && document.fonts.ready;
+            if (ready) {
+                fitAgain = new Set();
+                ready.then(function () {
+                    const again = fitAgain;
+                    fitAgain = null;
+                    fit(again, true);
+                }, function () { fitAgain = null; });
             }
+            changes.forEach(function ({root, mid}) {
+                if (loading && fitAgain) fitAgain.add(root);
+                if (mid === null) root.style.removeProperty('--aui-checkbox-mid');
+                else root.style.setProperty('--aui-checkbox-mid', mid + 'em');
+            });
         }
         // Boxes clicked one after another (rows of a table): a click this soon after the last counts as one of them
         const ROW_MS = 1000;
@@ -620,47 +648,26 @@ angular.module('aui')
 
         // a ResizeObserver over the components' roots: a label that changes its size (the page's font changed) has its
         // box fitted again in its font (it kept the old font's middle)
-        let sizeWatch = null;
-        const fontOf = new WeakMap();
-        let refitDue = [];
-
-        function refitChanged() {
-            const roots = refitDue;
-            refitDue = [];
-            const fonts = roots.map(function (root) {
-                if (!root.isConnected) return null;
-                const style = window.getComputedStyle(root);
-                return style.fontFamily ? {family: style.fontFamily, weight: style.fontWeight || '400'} : null;
-            });
-            roots.forEach(function (root, i) {
-                const font = fonts[i];
-                if (!font) return;
-                const key = font.weight + ' ' + font.family;
-                if (fontOf.get(root) === key) return;
-                fontOf.set(root, key);
-                const mid = digitMiddle(font.family, font.weight);
-                if (mid !== null) root.style.setProperty('--aui-checkbox-mid', mid + 'em');
-            });
-        }
-
         function watchSize(root) {
             if (typeof window.ResizeObserver !== 'function') return;
             if (!sizeWatch) {
                 sizeWatch = new window.ResizeObserver(function (entries) {
-                    const first = refitDue.length === 0;
-                    entries.forEach(function (entry) { if (refitDue.indexOf(entry.target) < 0) refitDue.push(entry.target); });
+                    const first = !refitDue.size;
+                    entries.forEach(function (entry) { if (fontOf.has(entry.target)) refitDue.add(entry.target); });
                     // on the next frame: a box moved inside the observer would be a loop of it (an error of the page)
-                    if (first && refitDue.length) window.requestAnimationFrame(refitChanged);
+                    if (first && refitDue.size) window.requestAnimationFrame(() => fit(refitDue));
                 });
             }
             sizeWatch.observe(root);
         }
 
-        // a component gone: its root no longer watched (an observed element is kept by the observer)
-        function unwatchSize(root) {
-            if (sizeWatch && root) sizeWatch.unobserve(root);
-            const at = refitDue.indexOf(root);
-            if (at >= 0) refitDue.splice(at, 1);
+        // A box removed or no longer beside text must leave every pending batch.
+        function forget(root) {
+            if (!fontOf.delete(root)) return;
+            if (sizeWatch) sizeWatch.unobserve(root);
+            fitQueue.delete(root);
+            refitDue.delete(root);
+            if (fitAgain) fitAgain.delete(root);
         }
 
         return {
@@ -720,22 +727,20 @@ angular.module('aui')
                 if (value === undefined || value === null || value === '') el.removeAttribute(name);
                 else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, String(value));
             },
-            /**
-             * The user's change (a click, Space, leaving the box): fn - the model, the page's ng-change and on-change -
-             * runs at once in the component's own digest. (ngModel's $setViewValue outside a digest applies the whole
-             * page: inside the click, before the box was drawn - on a large page the click seemed to do nothing for
-             * that long.) The page's bindings follow in one digest of the page for every box: after the next frame; for
-             * boxes clicked one after another (within ROW_MS of the last) and for leaving a box (later), once the
-             * clicking pauses - no click waits for the page's digest of the one before. A press or key anywhere else
-             * runs it first. Inside a digest (page code clicking it): at once, that digest shows it.
-             */
-            // the root of a new component: measured with the others after this digest (before the frame is drawn)
-            fitToFont: function (root) {
-                if (!root) return;
-                fitQueue.push(root);
-                if (fitQueue.length === 1) $rootScope.$$postDigest(fitQueued);
+            // Only start or stop when the need for a baseline changes.
+            fitToFont: function (root, enabled) {
+                if (!root || enabled === fontOf.has(root)) return;
+                if (!enabled) {
+                    forget(root);
+                    root.style.removeProperty('--aui-checkbox-mid');
+                    return;
+                }
+                fontOf.set(root, null);
+                fitQueue.add(root);
+                if (fitQueue.size === 1) $rootScope.$$postDigest(() => fit(fitQueue));
                 watchSize(root);
             },
+            forget,
             /**
              * A pointer's click on a box's 24px target (a box without a label reaches past its box) that lands on the
              * box of another checkbox drawn beside it: that one is clicked, this one not (two compact boxes side by side
@@ -763,18 +768,22 @@ angular.module('aui')
                 event.stopPropagation();
                 if (!other.disabled) other.click();
             },
-            /** A component's root gone (its $onDestroy). */
-            forget: function (root) {
-                unwatchSize(root);
-                const at = fitQueue.indexOf(root);
-                if (at >= 0) fitQueue.splice(at, 1);
-            },
+            /**
+             * The user's change (a click, Space, leaving the box): fn - the model, the page's ng-change and on-change -
+             * runs at once in the component's own digest. (ngModel's $setViewValue outside a digest applies the whole
+             * page: inside the click, before the box was drawn - on a large page the click seemed to do nothing for
+             * that long.) The page's bindings follow in one digest of the page for every box: after the next frame; for
+             * boxes clicked one after another (within ROW_MS of the last) and for leaving a box (later), once the
+             * clicking pauses - no click waits for the page's digest of the one before. A press or key anywhere else
+             * runs it first. Inside a digest (page code clicking it): at once, that digest shows it.
+             */
             act: function (scope, fn, later, master) {
                 if (scope.$root.$$phase) {
                     fn();
                     return;
                 }
-                scope.$evalAsync(fn);
+                // An earlier queued page action can remove the box before its turn.
+                scope.$evalAsync(() => { if (!scope.$$destroyed) fn(); });
                 kit.digestOwn(scope);
                 owePage(!!later, !!master);
             }
