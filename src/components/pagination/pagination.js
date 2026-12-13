@@ -82,7 +82,9 @@ angular.module('aui')
                 let jumperText = null;
                 let statusEl = null;
                 let fitWatch = null;
+                let parentWidth = 0;
                 let fitFrame = 0;
+                let fitKey = '';        // the parts and widths requested, before any give way
                 let scrollFrame = 0;
                 let drawn = '';         // what the pager shows now (drawn again only when it changes)
                 let lastTotal = null;   // the total and the pages known last: kept in view while a page loads (nothing moves)
@@ -178,7 +180,7 @@ angular.module('aui')
                 /**
                  * The size select as wide as its widest option: the options' texts measured in a hidden copy of the
                  * select's text (its font), plus the select's own room around its text; its own width (the CSS) the least.
-                 * Measured in the frame after the options, the size or a font change; not while hidden (measured later).
+                 * Measured when the options, the size or a font change, once the select is visible.
                  */
                 function fitSizes() {
                     if (!sizesDue || !sizesEl || sizesEl.hidden) return;
@@ -236,6 +238,8 @@ angular.module('aui')
                     if (typeof window.ResizeObserver === 'function') {
                         fitWatch = new window.ResizeObserver(onResize);
                         fitWatch.observe(nav);
+                        const parent = $element[0].parentElement;
+                        if (parent) fitWatch.observe(parent);
                     }
                     // a font that arrives later changes the parts' widths, not the bar's: fitted again
                     if (document.fonts && typeof document.fonts.addEventListener === 'function') {
@@ -478,7 +482,6 @@ angular.module('aui')
                     if (sizesKey !== optionsKey + '|' + sizeName) {
                         sizesKey = optionsKey + '|' + sizeName;
                         sizesDue = true;
-                        fitSoon();
                     }
                     $ctrl.sizeValue = st.size;
                     drawPager(locked, simple, loading);
@@ -487,7 +490,18 @@ angular.module('aui')
                     $ctrl.jumpDisabled = flag('disabled', false);
                     $ctrl.jumpReadonly = loading;
                     if (fitting !== true) {
-                        fitSoon();
+                        // The buttons have fixed widths and the changing texts reserve their widest value. Reading
+                        // the bar's width again for a page or spinner change can force layout of the whole list.
+                        const key = [hidden, sizesKey, st.pages, digits, $ctrl.layout, $ctrl.pagerCount,
+                            flag('simple', false), total.widest, t.simple, t.goTo].join('|');
+                        if (!fitWatch || key !== fitKey) fitSoon();
+                        else if (yielded.length) {
+                            // A sibling may have freed room without resizing the compact pager or its footer (a page
+                            // turn, a load ending): a fresh observation after layout, before trying the parts again.
+                            fitWatch.unobserve(nav);
+                            fitWatch.observe(nav);
+                        }
+                        fitKey = key;
                         clampLater(loading);
                         if (scrollDue && !loading) scrollSoon();
                     }
@@ -513,8 +527,19 @@ angular.module('aui')
                 // the observer: fitted at once, before the frame is painted (no frame past its place). Where the bar's
                 // width follows its content (a shrink-to-fit place, a footer's end) a frame later: the fitting's own
                 // change of its width is not to be observed in the same frame (the browser's loop error)
-                function onResize() {
+                function onResize(entries) {
                     if (destroyed || !nav) return;
+                    // A compact pager can stay at its own width when a flex footer grows. Only extra room can
+                    // bring parts back. A taller list in the same container needs no new fit.
+                    const parent = entries.find(entry => entry.target !== nav);
+                    if (parent) {
+                        const wider = parent.contentRect.width > parentWidth;
+                        parentWidth = parent.contentRect.width;
+                        if (entries.length === 1) {
+                            if (wider && yielded.length) fitSoon();
+                            return;
+                        }
+                    }
                     if (contentSized) {
                         fitSoon();
                         return;
@@ -534,7 +559,6 @@ angular.module('aui')
                     if (fitFrame || destroyed) return;
                     fitFrame = window.requestAnimationFrame(function () {
                         fitFrame = 0;
-                        fitSizes();
                         fit();
                     });
                 }
@@ -550,6 +574,8 @@ angular.module('aui')
                         yielded = [];
                         draw(true);
                     }
+                    // A hidden tab or a narrow bar may have kept the size select from being measured until now.
+                    fitSizes();
                     for (let i = 0; i < YIELD.length && over(); i += 1) {
                         yielded.push(YIELD[i]);
                         nav.classList.add('aui-pagination--no-' + YIELD[i]);

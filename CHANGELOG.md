@@ -98,6 +98,9 @@ All notable changes to this project are documented here. The format follows
   for every field (AngularJS went through the page form's controls and every error key on each removal), the form's
   reset listener is added without a lookup among its named fields, and a valid box is not cleared of a custom error it
   does not have. 393 open rows (1,965 fields) inside a form: opening them took about 7.4 s instead of 10.5 s.
+- `aui-pagination` measures its bar again only when something that sets its width changes (the parts, the sizes,
+  the page count and its digits, the texts): a page turn or a load no longer reads the page's layout (on a page of
+  1,000 products that read took 340-420 ms); a pager with parts given way still checks its room on each drawing.
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
@@ -180,6 +183,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-pagination`: the size select was cut when the pager started hidden (a tab) or its options changed while the
+  pager was narrow (it is measured whenever the bar is fitted, once visible); a compact pager at the end of a flex
+  footer brings its parts back when the footer widens, without waiting for a page change.
 - `aui-checkbox` / `aui-checkbox-group`: a removed box (its scope ended) whose element the page kept still changed the
   model, called on-change and marked the field touched when that element was clicked or left; its listeners now go
   with it, and a change queued behind a page action that removes it is dropped.

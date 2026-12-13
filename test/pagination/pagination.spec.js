@@ -476,6 +476,95 @@
             return out;
         });
 
+    T('P30 the size fits on the first frame after a hidden start and after changing options while narrow',
+        {revealed: true, narrow: true, widened: true}, async () => {
+            const s = scope().$new();
+            s.size = 10000;
+            const box = angular.element('<div style="display:none;width:1000px"><aui-pagination size="sm" current-page="1" ' +
+                'page-size="size" page-size-items="[20]" max-page-size="100000" total="120000"></aui-pagination></div>');
+            document.body.appendChild(box[0]);
+            try {
+                const compile = angular.element(document.body).injector().get('$compile');
+                s.$apply(() => compile(box)(s));
+                const n = box[0].querySelector('nav');
+                const text = n.querySelector('.aui-select__display-text');
+                const firstFrame = async () => {
+                    let fits = null;
+                    const ro = new ResizeObserver(() => {
+                        if (fits === null) fits = text.textContent.trim() === s.size + ' / page' &&
+                            text.clientWidth > 0 && text.scrollWidth <= text.clientWidth;
+                    });
+                    box[0].style.display = '';
+                    box[0].style.width = '1000px';
+                    ro.observe(n);
+                    await frames(2);
+                    ro.disconnect();
+                    return fits;
+                };
+                await frames(2);
+                const revealed = await firstFrame();
+                box[0].style.width = '180px';
+                await frames(2);
+                const narrow = !text.clientWidth;
+                s.$apply(() => { s.size = 100000; });
+                await frames(2);
+                return {revealed, narrow, widened: await firstFrame()};
+            } finally {
+                s.$destroy();
+                box.remove();
+            }
+        });
+
+    T('P31 loading and changing pages keep the same widths without measuring again; a new page count refits',
+        {loading: true, page: '6', reads: 0, refitted: true}, async () => {
+            const n = nav('p-main');
+            const width = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth').get;
+            await frames(3);
+            let reads = 0;
+            Object.defineProperty(n, 'clientWidth', {configurable: true, get: function () {
+                reads++;
+                return width.call(this);
+            }});
+            try {
+                apply(s => { s.v.busy = true; });
+                await frames(2);
+                const loading = n.getAttribute('aria-busy') === 'true' && status('p-main') === 'Loading';
+                apply(s => { s.v.busy = false; });
+                await frames(2);
+                apply(s => { s.v.page = 6; });
+                await frames(2);
+                const out = {loading, page: n.querySelector('[aria-current]').textContent, reads};
+                apply(s => { s.v.total = 80; });
+                await frames(2);
+                out.refitted = reads > out.reads;
+                return out;
+            } finally {
+                delete n.clientWidth;
+                apply(s => { s.v.busy = false; s.v.page = 5; s.v.total = 1000; });
+            }
+        });
+
+    T('P32 a compact pager expands when its flex footer widens, and on a page turn after a neighbour leaves',
+        {compact: true, restored: true, beside: true, alone: true}, async () => {
+            const foot = host('foot');
+            const full = () => ['sizes', 'total', 'jumper'].every(part => shown('p-foot', part));
+            foot.style.width = '240px';
+            await frames(4);
+            const compact = !shown('p-foot', 'sizes');
+            foot.style.width = '1000px';
+            await frames(4);
+            const restored = full();
+            const other = document.createElement('span');
+            other.style.flex = '0 0 760px';
+            foot.prepend(other);
+            await frames(4);
+            const beside = !shown('p-foot', 'sizes');
+            other.remove();
+            btn('p-foot', 'previous').click();
+            await frames(4);
+            return {compact, restored, beside, alone: full()};
+        });
+
     T('P99 no Angular errors, no observer loop errors', {errors: [], ro: []}, async () => ({errors: window.__ngErrors.slice(), ro: window.__roErrors.slice()}));
 
     AuiTest.run('aui-* family: aui-pagination', tests);
