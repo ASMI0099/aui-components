@@ -71,6 +71,14 @@ angular.module('aui')
             const $ctrl = this;
             $ctrl.t = texts.list;
 
+            // A single select with local options can skip watches for features the page never declared.
+            // Use attribute presence because even a false or unset binding can change.
+            const declared = name => Object.prototype.hasOwnProperty.call($attrs, name);
+            const staticSingle = declared('options') &&
+                !['loadOptions', 'multiple', 'selectedItems', 'lookupOptions', 'lookupEnabled'].some(declared);
+            const needs = name => !staticSingle || declared(name);
+            const needsTagFit = needs('maxTagCount');
+
             // The on/off options, read as the other fields read theirs (kit.readFlag) each time they are used: a bare
             // attribute or one written the HTML way (disabled="disabled") is on, an expression follows its value, and
             // ng-disabled (no disabled binding of its own) is the element's flag Angular sets. Their bindings are kept
@@ -546,10 +554,19 @@ angular.module('aui')
 
                 const ngModelCtrl = $ctrl.ngModelCtrl;
                 if (ngModelCtrl) {
+                    const multipleExpr = $attrs.multiple;
                     // Define $formatters: External $modelValue → Internal $viewValue (object array)
                     ngModelCtrl.$formatters.push(function (modelValue) {
+                        // ngModel can run before the multiple binding in the same digest. If the new value
+                        // fits the other mode, read the flag now so formatting, rendering and validation agree.
+                        // A one-time binding stays fixed once it has a value.
+                        const array = Array.isArray(modelValue);
+                        if (multipleExpr && ($ctrl.multiple ? isSelectionKey(modelValue) : array) &&
+                            ($ctrl.multipleFlag === undefined || !/^\s*::/.test(multipleExpr))) {
+                            $ctrl.multipleFlag = $scope.$parent.$eval(multipleExpr);
+                        }
                         const values = $ctrl.multiple
-                            ? (Array.isArray(modelValue) ? modelValue : [])
+                            ? (array ? modelValue : [])
                             : (modelValue !== undefined && modelValue !== null && modelValue !== '' ? [modelValue] : []);
                         // Preserve selected keys even when options do not contain them
                         return resolveSelectionItems(values);
@@ -591,7 +608,7 @@ angular.module('aui')
 
                 // searchable written with an expression: its change shows or hides the search box at once (it was read again
                 // only when the options changed)
-                own.$watch(() => $ctrl.searchable, (now, before) => {
+                if (needs('searchable')) own.$watch(() => $ctrl.searchable, (now, before) => {
                     if (now !== before) $ctrl.determineSearchVisibility();
                 });
 
@@ -605,7 +622,7 @@ angular.module('aui')
                     $ctrl.updateFilteredOptions();
                 });
 
-                // Watch for options changes
+                // Refresh the initial selection too, even with no value-options and a list still to come.
                 own.$watchCollection(() => $ctrl.options, (newVal) => {
                     staticIndexOf = NOT_BUILT;   // the list changed (replaced, or an option of it): built again
                     optionListOf = NOT_BUILT;
@@ -632,8 +649,7 @@ angular.module('aui')
                     }
                 });
 
-                // Watch for options changes
-                own.$watch(() => $ctrl.disabledValues, (newVal) => {
+                if (needs('disabledValues')) own.$watch(() => $ctrl.disabledValues, (newVal) => {
                     $ctrl.disabledOptionsKeySet.clear();
                     if (newVal && Array.isArray(newVal)) {
                         newVal.forEach(item => {
@@ -646,17 +662,17 @@ angular.module('aui')
                 }, true);
 
                 // max-tag-count="responsive": fit the tags again whenever one of them changes (a value, a label, a lock).
-                own.$watch(() => (tagMode().responsive && tagFit ? tagFit.sync() : 0), (version) => {
+                if (needsTagFit) own.$watch(() => (tagMode().responsive && tagFit ? tagFit.sync() : 0), (version) => {
                     if (version && tagFit) tagFit.schedule();
                 });
 
                 // selected-labels: labels for selected values whose option is not loaded (yet).
-                own.$watchCollection(() => $ctrl.selectedLabels, (labels, previous) => {
+                if (needs('selectedLabels')) own.$watchCollection(() => $ctrl.selectedLabels, (labels, previous) => {
                     if (labels !== previous) $ctrl.refreshViewValueFromModel();
                 });
 
                 // value-options: options the page already has for the current value(s).
-                own.$watch(() => $ctrl.valueOptions, (options, previous) => {
+                if (needs('valueOptions')) own.$watch(() => $ctrl.valueOptions, (options, previous) => {
                     valueOptionsByKey = new Map();
                     (Array.isArray(options) ? options : (options && typeof options === 'object' ? [options] : [])).forEach(option => {
                         const key = keyOf(option);
@@ -682,7 +698,7 @@ angular.module('aui')
                     }
                 });
 
-                own.$watch(() => $ctrl.api, bindApi);
+                if (needs('api')) own.$watch(() => $ctrl.api, bindApi);
 
                 // Cleanup on destroy
                 $scope.$on('$destroy', $ctrl.cleanup);
@@ -1034,7 +1050,7 @@ angular.module('aui')
 
             // the opt-in on and the field required (also when it becomes required later): a pick is asked for; the
             // opt-in off: a pick still waiting is dropped
-            own.$watch(() => !!($ctrl.autoSelectOnSingleRequired && $ctrl.required), (on) => {
+            if (needs('autoSelectOnSingleRequired')) own.$watch(() => !!($ctrl.autoSelectOnSingleRequired && $ctrl.required), (on) => {
                 if (on) $ctrl.autoSelectHandler();
                 else if (!$ctrl.autoSelectOnSingleRequired) cancelAutoSelect();
             });
@@ -1144,7 +1160,7 @@ angular.module('aui')
                         pageDigest.owe(true);
                     }
                 });
-                tagFit = kit.createTagFit({
+                if (needsTagFit) tagFit = kit.createTagFit({
                     scope: $scope,
                     root: $element[0],
                     total: () => (Array.isArray($ctrl.selectedItems) ? $ctrl.selectedItems.length : 0),

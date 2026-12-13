@@ -86,6 +86,10 @@ All notable changes to this project are documented here. The format follows
   follows its expression with one watch on the page's scope, so a row's disclosures change in the row's own digest.
   Loading 1,000 products (3,012 buttons): about 50 style recalculations instead of 2,900; opening 393 rows: 52 digests
   instead of 101.
+- `aui-select` costs less on pages with many fields: a single select with local options (no `load-options`, `multiple`,
+  `selected-items` or lookups) keeps only the watches of the options written on it (`searchable`, `disabled-values`,
+  `max-tag-count` and its tag fitting, `selected-labels`, `value-options`, `api`, `auto-select-on-single-required`).
+  393 open rows (440 selects): 3,016 fewer watchers (89,184 to 86,168).
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
@@ -168,6 +172,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-select`: `multiple` and the value changed in the same digest (a list with `multiple` turned on, one value with it
+  turned off) showed nothing selected; the new selection shows, and is checked in the new mode.
 - `aui-pagination`: the page size select is as wide as its widest option (measured when the options, the size or a
   font change; never narrower than before): at the small size "100 / page" was cut ("100 / pa..."), and "1000 / page"
   at every size. `max-page-size` (1000 by default, at most 100000) offers larger page sizes; sizes over 1000 were
