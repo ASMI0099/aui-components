@@ -736,6 +736,10 @@
                     });
                 };
                 vm.pages = () => Math.ceil(vm.total / vm.size);
+                // the row numbers (a CSS counter, no watcher per row): from the first row's place in the whole list, as wide as
+                // the page's largest number
+                vm.firstIndex = () => (vm.page - 1) * vm.size;
+                vm.indexDigits = () => String(vm.firstIndex() + vm.products.length).length;
                 vm.rangeText = () => (vm.total ? ((vm.page - 1) * vm.size + 1) + '-' + Math.min(vm.page * vm.size, vm.total) + ' of ' + vm.total : '0 products');
 
                 // A refused number and an empty optional box can both give the page undefined. A refused date can

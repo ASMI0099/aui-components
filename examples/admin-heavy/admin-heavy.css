@@ -210,8 +210,14 @@ textarea.ah-in { height: auto; padding: 6px 8px; }
 .ah-table > thead .ah-c--lead, .ah-table > thead .ah-c--actions { z-index: 4; }
 .ah-nofreeze .ah-c--lead, .ah-nofreeze .ah-c--actions { position: static; }
 .ah-lead { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ah-lead--sku { padding-left: 34px; }
-.ah-lead--item { padding-left: 70px; }
+/* a product's number in the whole list, before its box; the SKU and store rows under it start that much further in.
+   A registered length: the slot's width (in the table's ch) is one pixel width for the header and every row */
+@property --ah-index-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.ah-product { counter-increment: ah-index; }
+.ah-index { flex: none; width: var(--ah-index-w); font-size: 13px; text-align: right; color: var(--ex-muted); font-variant-numeric: tabular-nums; }
+.ah-product .ah-index::before { content: counter(ah-index); }
+.ah-lead--sku { padding-left: calc(42px + var(--ah-index-w)); }
+.ah-lead--item { padding-left: calc(78px + var(--ah-index-w)); }
 .ah-lead__toggle-head { flex: none; width: 92px; padding-left: 6px; }
 .ah-lead__text { display: flex; flex-direction: column; min-width: 0; }
 .ah-name, .ah-code { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
