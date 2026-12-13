@@ -449,9 +449,9 @@
             return out;
         });
 
-    T('P29 max-page-size: sizes up to it offered (past it left out; 1000 by default); the size select as wide as its widest option - no option cut, at every size, its width the same whichever is chosen; the default sizes fit too (the small one was cut: "100 / pa..."), at md and lg in their own width',
+    T('P29 max-page-size: sizes up to it offered (past it left out; 1000 by default); the size select as wide as its widest option - no option cut, at every size, its width the same whichever is chosen; the default sizes fit too (the small one was cut: "100 / pa..."), at md and lg in their own width or, in a wider font, just as wide as their widest option',
         {sizes: ['20 / page', '50 / page', '100 / page', '1000 / page', '10000 / page'], mdSizes: ['20 / page', '100 / page', '1000 / page'],
-            cut: [], sameWidth: true, ownWidths: [112, 124]},
+            cut: [], sameWidth: true, fitted: [true, true]},
         async () => {
             await frames(2);
             const ctrl = id => angular.element(host(id)).controller('auiPagination');
@@ -472,7 +472,20 @@
             await frames(2);
             const out = {sizes: ctrl('p-big-sm').sizeOptions.map(o => o.label), mdSizes: ctrl('p-big-md').sizeOptions.map(o => o.label), cut,
                 sameWidth: select('p-big-sm').getBoundingClientRect().width === before};
-            out.ownWidths = ['p-clean', 'p-lg'].map(id => Math.round(select(id).getBoundingClientRect().width));
+            // its own width, or grown to the widest option's text and no more (the room it needs: one pixel more, rounded up)
+            const ownOrFitted = id => {
+                if (!select(id).style.width) return true;
+                const text = select(id).querySelector('.aui-select__display-text'), was = text.textContent, range = document.createRange();
+                let widest = 0;
+                for (const option of ctrl(id).sizeOptions) {
+                    text.textContent = option.label;
+                    range.selectNodeContents(text);
+                    widest = Math.max(widest, range.getBoundingClientRect().width);
+                }
+                text.textContent = was;
+                return text.clientWidth - widest <= 2;
+            };
+            out.fitted = ['p-clean', 'p-lg'].map(ownOrFitted);
             return out;
         });
 

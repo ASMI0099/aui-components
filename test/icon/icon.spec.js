@@ -305,7 +305,9 @@
             const markup = '<aui-status state="v" done-text="All changes saved"></aui-status> <aui-icon name="spinner"></aui-icon>';
             const plain = mount(markup);
             const page = mount(markup, 'span-rules');
-            [plain, page].forEach(m => m.scope.$apply(() => { m.scope.v = 'done'; }));
+            // each container the offset parent: offsets inside it, not two page offsets rounded apart (a container
+            // starting at a fraction of a pixel moved a box by 1 in another font)
+            [plain, page].forEach(m => { m.box.style.position = 'relative'; m.scope.$apply(() => { m.scope.v = 'done'; }); });
             // the boxes as laid out (offsets: the spinner turns, its drawn rectangle with it), against the container
             const geometry = m => Array.prototype.map.call(m.box.querySelectorAll('.aui-status__box, .aui-status__mark, .aui-status__text, .aui-icon__spinner'), el => {
                 const inside = el.offsetParent !== m.box.offsetParent;
