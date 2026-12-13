@@ -381,6 +381,7 @@ angular.module('aui')
          */
         function onTriggerPress(cfg) {
             const trigger = cfg.trigger;
+            let stopped = false;
             let pressed = false;
             let releaseTimer = null;
             function released() {
@@ -396,6 +397,7 @@ angular.module('aui')
                 if (cfg.ignore && event.target && event.target.closest && event.target.closest(cfg.ignore)) return;
                 event.preventDefault();
                 focusQuietly(cfg.focus || trigger);
+                if (stopped) return;   // the page's focus handler removed the field
                 // a press right after the last one (input sent by a script) is a press of its own: the last one's
                 // reset is not for it
                 clearTimeout(releaseTimer);
@@ -412,6 +414,7 @@ angular.module('aui')
             trigger.addEventListener('mousedown', onMousedown);
             trigger.addEventListener('click', onClick);
             return function () {
+                stopped = true;
                 trigger.removeEventListener('mousedown', onMousedown);
                 trigger.removeEventListener('click', onClick);
                 document.removeEventListener('mouseup', released, true);

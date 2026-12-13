@@ -52,7 +52,11 @@
                          auto-select-on-single-required="true" options="[{id: 1, name: 'Only'}]"></aui-tree-select></div>
     <div class="cell" id="lo"><label>remote search, loading off</label>
         <aui-tree-select ng-model="m.lo" label-field="name" value-field="id" load-children="kids($node)" load-enabled="false"
+                         lookup-options="ask($request)" load-params="{f: 'lo', store: state.loStore}"
                          searchable="true" remote-search="search($query, 'lo')" search-delay="40"></aui-tree-select></div>
+    <div class="cell" id="fresh"><label>background refresh while open</label>
+        <aui-tree-select ng-model="m.fresh" label-field="name" value-field="id" load-options="ask($request)"
+                         load-params="{f: 'fresh'}" cache-ttl="200" selected-items="state.freshItems" api="apis.fresh"></aui-tree-select></div>
     <div class="cell" id="unl"><label>A locked, its node goes</label>
         <aui-tree-select ng-model="m.unl" label-field="name" value-field="id" multiple check-strictly="true"
                          options="state.unlOpts" disabled-values="['A']" clearable="true"></aui-tree-select></div>

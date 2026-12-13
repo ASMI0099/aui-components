@@ -101,6 +101,11 @@ All notable changes to this project are documented here. The format follows
 - `aui-pagination` measures its bar again only when something that sets its width changes (the parts, the sizes,
   the page count and its digits, the texts): a page turn or a load no longer reads the page's layout (on a page of
   1,000 products that read took 340-420 ms); a pager with parts given way still checks its room on each drawing.
+- `aui-tree-select` costs less: a closed field builds no rows until its first opening (50 closed fields of 80 options:
+  3,151 watchers instead of 7,251); only the rows in view (and the keyboard's row) are prepared for drawing (a pick in
+  a list of 20,000: 26 rows prepared instead of 20,000); a page of children loaded on demand is added to the index
+  instead of rebuilding it (100 pages of 200: one full build instead of 100); a held Enter, or an Enter or Space that
+  does nothing, no longer digests the whole page; closing the panel stops a local search still waiting for its pause.
 - `aui-date-picker` / `aui-time-picker` cost less in tables: a field whose type is written as one date or time (or not
   written) is built without the range's end box and arrow (they were hidden; 32 watchers a field instead of 46), the
   first texts of the date fields linked in one digest are measured together at its end (393 open rows: 102 layout
@@ -188,6 +193,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-tree-select`: after a large branch closed (or the options were replaced) while the list was scrolled far down,
+  the panel stayed empty for seconds; the keyboard's row could leave the visible list when the rows were taller than
+  33px (a larger font scale) and the row height was not measured at opening; a failed older server search cancelled
+  the newer one waiting for its pause; a background refresh that came while the panel was open was never shown (the
+  next openings kept the old tree); a removed field kept two listeners of its hidden input, and a native form reset
+  failed when a control of the form was named like a form method; replaced options kept the open state of branches
+  no longer there; a node marked as a leaf kept children loaded for it before.
+- Lookups (`aui-tree-select`, `aui-select`): fields of one `lookup-group` could get labels from another data set when
+  one of them changed its params while a request was running (later requests of the group took that field's new
+  params); further requests of a lookup still started after the field was removed or asked again.
+- A field removed by the page's own focus handler during a press on it kept a document listener until the release.
 - `aui-date-picker` / `aui-time-picker`: a removed field kept its listeners and could still open or focus from a
   pending callback; a native form reset failed when a control of the form was named like a form method; a width
   measured as 0 (the measuring element hidden by page CSS) was kept and reused.

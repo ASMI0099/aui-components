@@ -643,6 +643,97 @@
             return {scrolledWindow, activeRendered};
         });
 
+    async function shrinkNearBottom(change, aboveBottom = 0) {
+        const original = scope().big;
+        const roots = Array.from({length: 101}, (_, i) => ({id: i, name: 'Root ' + i}));
+        roots[0].children = original[0].children;
+        const list = host('t-big').querySelector('.aui-tree-select__tree');
+        function filled() {
+            const items = list.querySelectorAll('li.aui-tree-select__node');
+            if (!items.length) return false;
+            const view = list.getBoundingClientRect();
+            const last = items[items.length - 1];
+            return items[0].getBoundingClientRect().top <= view.top &&
+                (last.getBoundingClientRect().bottom >= view.bottom || last === rowEl('t-big', 'Root 100'));
+        }
+        try {
+            apply(s => { s.big = roots; });
+            await open('t-big');
+            apply(s => s.bigApi.expandAll());
+            list.scrollTop = list.scrollHeight - list.clientHeight - aboveBottom;
+            if (!await AuiTest.until(filled, 1000)) throw new Error('Expanded tree did not reach the requested position');
+            apply(change);
+            if (aboveBottom) await new Promise(requestAnimationFrame);
+            return {rows: ctrl('t-big').rows.length, filled: filled()};
+        } finally {
+            await close();
+            apply(s => { s.big = original; });
+        }
+    }
+
+    T('V3 collapse at the bottom fills the last viewport in the same digest',
+        {rows: 101, filled: true}, () => shrinkNearBottom(s => s.bigApi.collapseAll()));
+
+    T('V4 replacing options at the bottom fills the last viewport even with just 81 rows',
+        {rows: 81, filled: true}, () => shrinkNearBottom(s => { s.big = s.big.slice(20); }));
+
+    // Above the bottom, Chrome can keep a surviving row in place as the rows above it disappear.
+    T('V5 collapse near the bottom covers the anchored viewport by the next frame',
+        {rows: 101, filled: true}, () => shrinkNearBottom(s => s.bigApi.collapseAll(), 405));
+
+    function activeInView(label) {
+        const item = rowEl('t-big', label);
+        if (!item || trig('t-big').getAttribute('aria-activedescendant') !== item.id) return false;
+        const view = item.parentNode.getBoundingClientRect();
+        const row = item.getBoundingClientRect();
+        return row.top >= view.top - 1 && row.bottom <= view.bottom + 1;
+    }
+
+    T('V6 expanding the only root after opening at larger text keeps the keyboard row in view',
+        true, async () => {
+            const original = scope().big;
+            const style = document.documentElement.style;
+            const scale = style.getPropertyValue('--aui-font-scale');
+            const children = Array.from({length: 200}, (_, i) => ({id: i, name: 'Child ' + i}));
+            try {
+                style.setProperty('--aui-font-scale', '1.25');
+                apply(s => { s.big = [{id: 'parent', name: 'Parent', children}]; });
+                await open('t-big');
+                const input = searchBox('t-big');
+                key(input, 'ArrowRight');
+                for (let i = 0; i < 24; i += 1) key(input, 'ArrowDown');
+                return await AuiTest.until(() => activeInView('Child 23'), 1000);
+            } finally {
+                await close();
+                style.setProperty('--aui-font-scale', scale);
+                apply(s => { s.big = original; });
+            }
+        });
+
+    T('V7 End shows the whole last row and keeps it in view when the option size changes',
+        {end: true, resized: true, loop: false}, async () => {
+            const original = scope().big;
+            const style = host('t-big').style;
+            let loop = false;
+            const onError = e => { if (/ResizeObserver loop/.test(e.message)) loop = true; };
+            try {
+                apply(s => { s.big = Array.from({length: 200}, (_, i) => ({id: i, name: 'Root ' + i})); });
+                await open('t-big');
+                key(trig('t-big'), 'End');
+                const end = activeInView('Root 199');
+                window.addEventListener('error', onError);
+                style.setProperty('--aui-control-option-size', '18px');
+                const resized = await AuiTest.until(() => activeInView('Root 199'), 1000);
+                await AuiTest.frames(2);
+                return {end, resized, loop};
+            } finally {
+                window.removeEventListener('error', onError);
+                await close();
+                style.removeProperty('--aui-control-option-size');
+                apply(s => { s.big = original; });
+            }
+        });
+
     // ------------------------------------------------------------------ placement (page scrolled far down)
     async function placementAt(where) {
         const t = trig('t-child');

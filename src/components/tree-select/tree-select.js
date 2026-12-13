@@ -163,9 +163,14 @@ angular.module('aui')
             let domSeq = 0;
             let rowIndex = new Map();
             let rowsByDomId = new Map();
+            let rowMarks = null;
             let tipRowEl = null;
             let virtual = false;
             let pitch = 0;
+            let listPadding = 0;
+            let pitchRow = null;
+            let pitchObserver = null;
+            let pitchFrame = null;
             let windowStart = -1;
             let windowEnd = -1;
 
@@ -453,6 +458,10 @@ angular.module('aui')
 
             function rebuildIndex() {
                 index = engine.build(rootData(), fields, {lazy: hasLoader(), loaded: lazy.loaded});
+                indexChanged();
+            }
+
+            function indexChanged() {
                 // new data: selected-items take their records from it again (new objects with the same ids and the same
                 // count gave the same signature, and the records of the list before stayed)
                 knownVersion += 1;
@@ -465,7 +474,7 @@ angular.module('aui')
                 renderFromView();
                 showChoiceOnArrival(entering);
                 if (remote.raw) refreshResultIndex();
-                else if (searchState && !hasRemoteSearch()) runSearch();
+                else if ($ctrl.isOpen && searchState && !hasRemoteSearch()) runSearch();
                 scheduleAutoSelect();
                 pruneDomIds();
             }
@@ -488,6 +497,10 @@ angular.module('aui')
                     resetLazy();
                 }
                 rebuildIndex();
+                // Keep the user's open branches across replacements only while those nodes still exist.
+                expanded.forEach(function (sid) {
+                    if (!index.bySid.has(sid)) expanded.delete(sid);
+                });
             }
 
             /** Forget every child loaded on demand (and stop the loads still running). */
@@ -638,26 +651,28 @@ angular.module('aui')
                     if (!read) {
                         warnOnce('load-children answered neither an array nor {items: [...]}');
                         more.error = true;
-                        rebuildRows();
+                        refreshMoreRow(sid);
                         return;
                     }
-                    const seen = new Set();
-                    current.forEach(function (raw) {
+                    // The loader's first answer was copied. Append to that private list and deduplicate
+                    // against the indexed siblings when they describe the same page sequence.
+                    const parent = node ? index.bySid.get(sid) : null;
+                    const siblings = node ? parent && !Array.isArray(parent.raw[fields.children]) && parent.children
+                        : rootData() === current && index.roots;
+                    const indexed = siblings && siblings.length === current.length && !fields.parent && !index.warnings.length;
+                    const seen = indexed ? new Set() : new Set(current.map(rawKey));
+                    const added = read.items.filter(function (raw) {
                         const key = rawKey(raw);
-                        if (key !== null) seen.add(key);
+                        if (key === null) return true;
+                        const existing = indexed && index.byKey.get(key);
+                        if (seen.has(key) || (existing && existing.parent === parent)) return false;
+                        seen.add(key);
+                        return true;
                     });
-                    const next = current.slice();
-                    let added = 0;
-                    read.items.forEach(function (raw) {
-                        const key = rawKey(raw);
-                        if (key !== null && seen.has(key)) return;
-                        if (key !== null) seen.add(key);
-                        next.push(raw);
-                        added += 1;
-                    });
+                    added.forEach(function (raw) { current.push(raw); });
                     let ended = read.ended;
-                    if (read.total !== null) ended = next.length >= read.total;
-                    if (!ended && added === 0) {
+                    if (read.total !== null) ended = current.length >= read.total;
+                    if (!ended && !added.length) {
                         ended = true;
                         warnOnce('a page of children brought only nodes that were already loaded; check that the page ' +
                             'parameter reaches the server');
@@ -665,9 +680,13 @@ angular.module('aui')
                     more.page += 1;
                     more.cursor = read.cursor;
                     more.total = read.total;
-                    lazy.loaded.set(sid, next);
                     if (ended) lazy.more.delete(sid);
-                    withHeightAnimation(rebuildIndex);
+                    withHeightAnimation(function () {
+                        if (indexed && engine.appendPage(index, parent, added, fields, lazy.loaded)) {
+                            inertGroups = new WeakMap();
+                            indexChanged();
+                        } else rebuildIndex();
+                    });
                     if ($ctrl.isOpen && panelCtl) panelCtl.update();
                     afterRender(checkMoreRows);
                 }, function (error) {
@@ -675,9 +694,19 @@ angular.module('aui')
                     more.loading = null;
                     more.error = true;
                     if (typeof console !== 'undefined' && console.warn) console.warn('aui-tree-select: loading more children failed', error);
-                    rebuildRows();
+                    refreshMoreRow(sid);
                 });
-                rebuildRows();
+                refreshMoreRow(sid);
+            }
+
+            // Loading and retry change just the paging row. The siblings stay where they are.
+            function refreshMoreRow(sid) {
+                const i = rowIndex.get('m:' + sid);
+                if (i === undefined) return;
+                const row = $ctrl.rows[i];
+                rowsByDomId.delete(row.domId);
+                $ctrl.rows[i] = moreRow(sid, row.node, row.depth);
+                if (i >= windowStart && i < windowEnd) updateWindow(true);
             }
 
             /** A "Load more" row near the visible part of the list loads by itself. */
@@ -790,7 +819,9 @@ angular.module('aui')
                 }
                 if (listMode || $attrs.loadParams !== undefined || $attrs.loadEnabled !== undefined) {
                     own.$watch(function () {
-                        return kit.readFlag($attrs, 'loadEnabled', $ctrl.loadEnabled, true) ? remoteData.paramsKey($ctrl.loadParams) : null;
+                        if (kit.readFlag($attrs, 'loadEnabled', $ctrl.loadEnabled, true)) return remoteData.paramsKey($ctrl.loadParams);
+                        // A dedicated lookup still uses the params while loading the tree is off.
+                        return typeof $ctrl.lookupOptions === 'function' ? 'off:' + remoteData.paramsKey($ctrl.loadParams) : null;
                     }, onTreeParamsChange);
                 }
                 if ($attrs.resetOnParams === 'clear' && $attrs.ngModel) {
@@ -812,11 +843,13 @@ angular.module('aui')
                 }
             }
 
-            function onTreeParamsChange(id, previous) {
+            function onTreeParamsChange(key, previous) {
                 if (destroyed) return;
-                const changed = id !== previous;
+                const id = kit.readFlag($attrs, 'loadEnabled', $ctrl.loadEnabled, true) ? key : null;
+                const changed = key !== previous && id !== paramsId;
                 paramsId = id;
                 if (list) list.configure(id, id === null ? null : $ctrl.loadParams);
+                if (lookup && key !== previous) lookup.newRound();
                 if (changed) {
                     // Another data set: what was loaded for the old params no longer applies.
                     resetLazy();
@@ -825,11 +858,13 @@ angular.module('aui')
                     choicePending = $ctrl.isOpen;   // the new data shows the choice when it arrives
                     // Search results of the old params no longer apply; a typed query runs again on the new data.
                     clearRemote();
-                    if (lookup) lookup.newRound();
                     rebuildIndex();
+                } else if (key !== previous && unresolvedCount) {
+                    // Loading stayed off: only the dedicated lookup has a new data set.
+                    renderFromView();
                 }
                 // the params themselves changed (not only load-enabled): a lookup still running asks again
-                const params = remoteData.paramsKey($ctrl.loadParams);
+                const params = id === null ? remoteData.paramsKey($ctrl.loadParams) : id;
                 if (lookup && params !== lookupParams) {
                     if (lookupParams !== null) lookup.askAgain();
                     lookupParams = params;
@@ -841,18 +876,30 @@ angular.module('aui')
                 if (id !== null && ($ctrl.isOpen || readPreload())) {
                     if (list) ensureTreeList($ctrl.isOpen ? 'params' : 'preload');
                     else if (hasLoader() && $ctrl.isOpen && index.nodes.length === 0 && !lazy.loaded.has(ROOT_SID)) loadChildren(null);
+                } else if (list && key === previous && unresolvedCount && !lookupActive() && $attrs.valueOptions === undefined) {
+                    // ngModel can render before the list is configured. A bound value-options gets its
+                    // own first pass below and may already have the saved value's label.
+                    ensureTreeList('values');
                 }
                 if ($ctrl.isOpen) rebuildRows();
             }
 
             function ensureTreeList(reason) {
                 if (!list || !loadReady()) return;
+                const session = list.plain();
+                const fresh = session && session.fresh;
+                // A lookup for a missing label must not replace the list the user is reading.
+                if (fresh && reason === 'values' && $ctrl.isOpen) return;
                 list.ensure(reason);
-                if ($ctrl.isOpen) rebuildRows();
+                if (fresh) {
+                    rebuildIndex();
+                    if ($attrs.selectedItems !== undefined && viewValues().length && !$scope.$root.$$phase) pageDigest.owe();
+                } else if ($ctrl.isOpen) rebuildRows();
             }
 
             function onTreeListUpdate(session, info) {
-                if (destroyed) return;
+                // A background answer kept for the next open has not changed the current tree yet.
+                if (destroyed || session.fresh) return;
                 if (info.page === 1 && !info.error && session.page > 0) {
                     if ($ctrl.isOpen) fadeOutLoadingBlock();
                     withFirstRows(function () {
@@ -927,8 +974,7 @@ angular.module('aui')
              * After each render: keep lookups only for selected values, and find labels for the unknown values no
              * source knows (a lookup, or the whole tree from load-options).
              */
-            function syncLabels() {
-                const keys = new Set(viewValues().map(String));
+            function syncLabels(keys) {
                 if (lookup) lookup.retain(keys);
                 const unresolved = new Map();
                 selection.unknown.forEach(function (value) {
@@ -1042,46 +1088,50 @@ angular.module('aui')
             }
 
             /** Rebuild selection state from the current $viewValue against the current index (never writes the model). */
-            function renderFromView() {
+            function renderFromView(modelChanged) {
                 const values = viewValues();
-                lastViewSignature = signature(values);
-                applyValues(values);
-                forgetUnselected(new Set(values.map(String)));
+                const next = signature(values);
+                if (modelChanged && next !== lastViewSignature) freshPaths = true;
+                lastViewSignature = next;
+                const keys = applyValues(values);
+                forgetUnselected(keys);
                 rememberLoadedValues();
-                syncLabels();
+                syncLabels(keys);
                 refreshSelectionView();
-                rebuildRows();
+                if (modelChanged) refreshRowState();
+                else rebuildRows();
             }
 
             /** Selection state from a list of values, against the current index (never writes the model). */
             function applyValues(values) {
-                const known = [];
+                const known = new Set();
                 const unknown = [];
                 const seen = new Set();
                 values.forEach(function (value) {
                     const key = String(value);
                     if (seen.has(key)) return;
                     seen.add(key);
-                    if (index.byKey.has(key)) known.push(key);
+                    if (index.byKey.has(key)) known.add(key);
                     else unknown.push(value);
                 });
                 if (opt.multiple) {
-                    if (cascade()) {
-                        const conducted = engine.conductCheck(index, new Set(known), conductDisabled);
+                    if (known.size && cascade()) {
+                        const conducted = engine.conductCheck(index, known, conductDisabled);
                         selection.checked = conducted.checked;
                         selection.half = conducted.half;
                     } else {
-                        selection.checked = new Set(known);
+                        selection.checked = known;
                         selection.half = new Set();
                     }
                     selection.selectedKey = null;
                     selection.unknown = unknown;
                 } else {
-                    selection.selectedKey = known.length > 0 ? known[0] : null;
-                    selection.unknown = known.length === 0 && unknown.length > 0 ? [unknown[0]] : [];
+                    selection.selectedKey = known.size ? known.values().next().value : null;
+                    selection.unknown = !known.size && unknown.length > 0 ? [unknown[0]] : [];
                     selection.checked = new Set();
                     selection.half = new Set();
                 }
+                return seen;
             }
 
             /**
@@ -1098,20 +1148,11 @@ angular.module('aui')
                 if (typeof ngm.$$runValidators === 'function') ngm.$$runValidators(modelValue, viewValue, angular.noop);
             }
 
-            /** Values for the model, derived from the selection state. */
-            function deriveValues() {
-                if (!opt.multiple) {
-                    if (selection.selectedKey !== null) return [index.byKey.get(selection.selectedKey).value];
-                    return selection.unknown.slice(0, 1);
-                }
-                const nodes = cascade()
-                    ? engine.strategyNodes(index, selection.checked, opt.strategy, conductDisabled)
+            function checkedNodes(strategy) {
+                if (!selection.checked.size) return [];
+                return cascade()
+                    ? engine.strategyNodes(index, selection.checked, strategy, conductDisabled)
                     : index.nodes.filter(function (node) { return node.key !== null && selection.checked.has(node.key); });
-                return nodes.map(function (node) { return node.value; }).concat(selection.unknown);
-            }
-
-            function sameValues(a, b) {
-                return signature(a) === signature(b);
             }
 
             /**
@@ -1119,22 +1160,27 @@ angular.module('aui')
              * (kit.reportChange's triggerSource); unset: the pick being handled (pickSource).
              */
             function commitSelection(sourceNode, source) {
-                const values = deriveValues();
+                // In strict mode and the parent strategy the tags follow the same ordered nodes as the model.
+                const nodes = opt.multiple ? checkedNodes(opt.strategy) : null;
+                const tagNodes = !cascade() || opt.strategy === 'parent' ? nodes : null;
+                const values = nodes ? nodes.map(function (node) { return node.value; }).concat(selection.unknown)
+                    : (selection.selectedKey !== null ? [index.byKey.get(selection.selectedKey).value] : selection.unknown.slice(0, 1));
                 // Values that are no longer selected need not be remembered, nor looked up.
                 const selectedKeys = new Set(values.map(String));
                 forgetUnselected(selectedKeys);
                 if (lookup) lookup.retain(selectedKeys);
-                if (sameValues(values, viewValues())) {
-                    refreshSelectionView();
-                    rebuildRows();
+                const current = viewValues();
+                if (values.length === current.length && values.every(function (v, i) { return v === current[i]; })) {
+                    refreshSelectionView(tagNodes);
+                    refreshRowState();
                     return false;
                 }
                 const oldValue = angular.copy(ngm.$modelValue);
                 ngm.$setViewValue(values.slice());
                 lastViewSignature = signature(values);
                 rememberLoadedValues();
-                refreshSelectionView();
-                rebuildRows();
+                refreshSelectionView(tagNodes);
+                refreshRowState();
                 notifyChange(sourceNode, source || pickSource, oldValue);
                 if ($ctrl.isOpen && panelCtl) panelCtl.update();
                 return true;
@@ -1217,12 +1263,10 @@ angular.module('aui')
             }
 
             /** Tags, display text, hidden input, host value and selected-items from the current state and model. */
-            function refreshSelectionView() {
+            function refreshSelectionView(tagNodes) {
                 const separator = $ctrl.pathSeparator || ' / ';
                 if (opt.multiple) {
-                    const nodes = cascade()
-                        ? engine.strategyNodes(index, selection.checked, 'parent', conductDisabled)
-                        : index.nodes.filter(function (node) { return node.key !== null && selection.checked.has(node.key); });
+                    const nodes = tagNodes || checkedNodes('parent');
                     // A tag's tooltip is its path: worked out for the tags that can be drawn (kit.TAG_RENDER_CAP at most,
                     // see visibleTagLimit) - thousands of values selected built every path, for tags never shown
                     const drawable = kit.TAG_RENDER_CAP;
@@ -1282,8 +1326,7 @@ angular.module('aui')
                     : (modelValue !== undefined && modelValue !== null ? modelValue : '');
 
                 // selected-items: replaced only when the selection or the data changed (avoids two-way churn).
-                const itemsSignature = signature(values) + '\u0002' + index.nodes.length + '\u0002' + (index.roots[0] ? index.roots[0].id : 0)
-                    + '\u0002' + knownVersion;
+                const itemsSignature = lastViewSignature + '\u0002' + knownVersion;
                 if (itemsSignature !== lastItemsSignature) {
                     lastItemsSignature = itemsSignature;
                     $ctrl.selectedItems = values.map(itemFor);
@@ -1304,21 +1347,22 @@ angular.module('aui')
              *   value again (a page resets a field through its model).
              */
             let resetForm = null;
+            function onHiddenInvalid() {
+                if (!destroyed && ngm && !ngm.$touched) settle(false, markTouched);
+            }
+            function onHiddenFocus() {
+                if (!destroyed && triggerEl && !opt.disabled) triggerEl.focus();
+            }
             function attachHiddenInput() {
                 const input = hiddenInputEl;
                 if (!input) return;
-                input.addEventListener('invalid', function () {
-                    if (destroyed || !ngm || ngm.$touched) return;
-                    settle(false, markTouched);
-                });
-                input.addEventListener('focus', function () {
-                    if (!destroyed && triggerEl && !opt.disabled) triggerEl.focus();
-                });
+                input.addEventListener('invalid', onHiddenInvalid);
+                input.addEventListener('focus', onHiddenFocus);
                 if (input.form) {
                     resetForm = input.form;
-                    resetForm.addEventListener('reset', onFormReset);
+                    HTMLFormElement.prototype.addEventListener.call(resetForm, 'reset', onFormReset);
                 }
-                $scope.$watch(function () { return input.matches(':disabled') && !opt.ownDisabled; }, function (now) {
+                own.$watch(function () { return input.matches(':disabled') && !opt.ownDisabled; }, function (now) {
                     if (now === fieldsetDisabled) return;
                     fieldsetDisabled = now;
                     readOptions();
@@ -1644,7 +1688,7 @@ angular.module('aui')
                 });
             }
 
-            function decorate(visible, enterIndex, marks) {
+            function decorate(visible, marks) {
                 const node = visible.node;
                 const multiple = opt.multiple;
                 const disabled = isDisabled(node);
@@ -1664,7 +1708,7 @@ angular.module('aui')
                 if (node.group) checked = half = false;
                 const loading = lazy.pending.has(node.sid);
                 const error = lazy.errors.has(node.sid);
-                const entering = enterParents.has(node.parent ? node.parent.sid : ROOT_SID);
+                const entering = marks.entering && visible.enterOrder !== undefined;
                 // Opened by the user but still loading: the caret already shows "open" (immediate feedback).
                 const opening = loading && (searchState ? searchOpen.has(node.sid) : expanded.has(node.sid));
                 let cls = '';
@@ -1694,36 +1738,59 @@ angular.module('aui')
                     ariaChecked: multiple && isCheckable(node) ? (checked ? 'true' : (half ? 'mixed' : 'false')) : undefined,
                     cls: cls,
                     busy: loading,
-                    enterIndex: entering ? enterIndex() : 0,
+                    enterIndex: entering ? visible.enterOrder : 0,
                     caretTitle: error ? T.retryNode : '',
                     segs: kit.highlightSegments(node.label, searchState ? searchQueryUsed : '', node.lower)
                 };
             }
 
             function rebuildRows() {
+                // The model, labels and API use the index. The panel needs rows only from its first opening.
+                if (!$ctrl.isOpen && !$ctrl.rows.length) {
+                    enterParents.clear();
+                    return;
+                }
                 const source = remote.index || index;
                 const visible = resultsPending() ? [] : engine.visibleRows(source, expanded, searchState, searchOpen, searchClosed);
-                const marks = remote.index ? resultMarks() : {result: false, extraHalf: unknownAncestorKeys()};
-                let entered = 0;
-                const nextEnterIndex = function () { entered += 1; return entered - 1; };
-                const decorated = visible.map(function (item) { return decorate(item, nextEnterIndex, marks); });
                 // Children that come in pages: a "Load more" row after the last loaded child (not in search results).
-                const rows = lazy.more.size > 0 ? withMoreRows(decorated) : decorated;
+                const rows = lazy.more.size > 0 ? withMoreRows(visible) : visible;
                 moreRowIndexes = [];
-                rows.forEach(function (row, i) {
-                    if (row.more) moreRowIndexes.push(i);
-                });
-                enterParents = new Set();   // the enter animation plays once, for the rows just revealed
                 rowIndex = new Map();
-                rowsByDomId = new Map();
+                let entered = 0;
                 rows.forEach(function (row, i) {
                     rowIndex.set(row.sid, i);
-                    rowsByDomId.set(row.domId, row);
+                    if (row.more) moreRowIndexes.push(i);
+                    else if (enterParents.size && enterParents.has(row.node.parent ? row.node.parent.sid : ROOT_SID)) {
+                        row.enterOrder = entered++;
+                    }
                 });
-                tipRowEl = null;
+                enterParents = new Set();   // the enter animation plays once, for the rows just revealed
                 $ctrl.rows = rows;
                 if ($ctrl.activeSid !== null && !rowIndex.has($ctrl.activeSid)) $ctrl.activeSid = null;
+                refreshRowState(entered > 0);
+            }
+
+            // A selection changes the marks, not the order. Keep the full keyboard index and prepare the
+            // presentation only for rows actually visited, including a keyboard row scrolled out of view.
+            function refreshRowState(entering) {
+                if (!$ctrl.isOpen && !$ctrl.rows.length) return;
+                tipRowEl = null;
+                rowsByDomId.clear();
+                rowMarks = remote.index ? resultMarks() : {result: false, extraHalf: unknownAncestorKeys()};
+                rowMarks.entering = entering;
+                const active = activeIndex();
+                if (active >= 0) prepareRow(active);
                 updateWindow(true);
+            }
+
+            function prepareRow(i) {
+                let row = $ctrl.rows[i];
+                if (rowsByDomId.has(row.domId)) return;
+                if (!row.more) {
+                    row = decorate(row, rowMarks);
+                    $ctrl.rows[i] = row;
+                }
+                rowsByDomId.set(row.domId, row);
             }
 
             function moreRow(sid, node, depth) {
@@ -1774,8 +1841,10 @@ angular.module('aui')
             function updateWindow(force) {
                 const rows = $ctrl.rows;
                 if (rows.length <= VIRTUAL_MIN_ROWS) {
+                    if (virtual) stopPitchWatch();
                     virtual = false;
                     if (force || $ctrl.viewRows !== rows) {
+                        for (let i = 0; i < rows.length; i += 1) prepareRow(i);
                         $ctrl.viewRows = rows;
                         $ctrl.padTop = 0;
                         $ctrl.padBottom = 0;
@@ -1787,14 +1856,21 @@ angular.module('aui')
                 virtual = true;
                 const rowPitch = pitch || DEFAULT_ROW_PITCH;
                 const scrollTop = listEl ? listEl.scrollTop : 0;
-                const start = Math.max(0, Math.floor(scrollTop / rowPitch) - OVERSCAN_ROWS);
-                const end = Math.min(rows.length, start + Math.ceil(viewportHeight() / rowPitch) + OVERSCAN_ROWS * 2);
+                const viewportRows = Math.ceil(viewportHeight() / rowPitch);
+                // After a collapse or data change, scrollTop still belongs to the old, longer list.
+                const first = Math.min(Math.floor(scrollTop / rowPitch), rows.length - viewportRows);
+                const start = Math.max(0, first - OVERSCAN_ROWS);
+                const end = Math.min(rows.length, start + viewportRows + OVERSCAN_ROWS * 2);
                 if (!force && start === windowStart && end === windowEnd) return false;
+                // The browser may anchor a surviving row above the new bottom. Recheck its offset after rendering.
+                if (force && $ctrl.isOpen && windowEnd > rows.length) onListScroll();
                 windowStart = start;
                 windowEnd = end;
+                for (let i = start; i < end; i += 1) prepareRow(i);
                 $ctrl.viewRows = rows.slice(start, end);
                 $ctrl.padTop = start * rowPitch;
                 $ctrl.padBottom = (rows.length - end) * rowPitch;
+                if ($ctrl.isOpen) afterRender(watchPitch);
                 return true;
             }
 
@@ -1812,15 +1888,55 @@ angular.module('aui')
                 });
             }
 
-            function measurePitch() {
-                if (!listEl) return;
+            // The first window may arrive after opening. Observe one row while the list is virtual, replacing it
+            // only when it leaves the window. The list itself can keep its height when the text size changes.
+            function watchPitch() {
+                if (!$ctrl.isOpen || !virtual || !listEl || (pitchRow && pitchRow.parentNode === listEl)) return;
                 const items = listEl.querySelectorAll('li.aui-tree-select__node');
-                if (items.length < 2) return;
-                const measured = items[1].offsetTop - items[0].offsetTop;
-                if (measured > 0 && Math.abs(measured - pitch) > 0.5) {
-                    pitch = measured;
-                    if (virtual && updateWindow(true)) localDigest();
+                if (!items.length) return;
+                pitchRow = items[Math.floor(items.length / 2)];
+                if (typeof window.ResizeObserver !== 'function') {
+                    schedulePitch();
+                    return;
                 }
+                if (!pitchObserver) pitchObserver = new window.ResizeObserver(schedulePitch);
+                else pitchObserver.disconnect();
+                pitchObserver.observe(pitchRow);
+            }
+
+            function stopPitchWatch() {
+                if (pitchObserver) pitchObserver.disconnect();
+                if (pitchFrame !== null) window.cancelAnimationFrame(pitchFrame);
+                pitchFrame = null;
+                pitchRow = null;
+            }
+
+            // A refit can replace the observed row. Never do that inside ResizeObserver delivery.
+            function schedulePitch() {
+                if (!pitchRow || pitchFrame !== null) return;
+                pitchFrame = window.requestAnimationFrame(function () {
+                    pitchFrame = null;
+                    // A late measurement must not undo a scroll to the next page of children.
+                    if (measurePitch() && $ctrl.keyboardMode) onListLimited();
+                });
+            }
+
+            function measurePitch() {
+                if (!$ctrl.isOpen || !listEl) return false;
+                const items = listEl.querySelectorAll('li.aui-tree-select__node');
+                if (items.length < 2) return false;
+                const measured = items[1].offsetTop - items[0].offsetTop;
+                if (measured <= 0) return false;
+                const padding = parseFloat(window.getComputedStyle(listEl).paddingTop) || 0;
+                const resized = measured !== (pitch || DEFAULT_ROW_PITCH);
+                if (!resized && padding === listPadding) return false;
+                pitch = measured;
+                listPadding = padding;
+                if (virtual && resized) {
+                    updateWindow(true);
+                    localDigest();
+                }
+                return true;
             }
 
             function onListScroll() {
@@ -1871,7 +1987,7 @@ angular.module('aui')
                 if (virtual) {
                     const rowPitch = pitch || DEFAULT_ROW_PITCH;
                     const top = i * rowPitch;
-                    const height = viewportHeight();
+                    const height = viewportHeight() - listPadding;
                     const current = listEl.scrollTop;
                     if (center) listEl.scrollTop = Math.max(0, top - (height - rowPitch) / 2);
                     else if (top < current) listEl.scrollTop = top;
@@ -1925,8 +2041,15 @@ angular.module('aui')
             function setActiveIndex(i, center) {
                 const row = $ctrl.rows[i];
                 if (!row) return;
+                listMoved = false;   // navigation has taken over from the last wheel or pointer move
                 $ctrl.activeSid = row.sid;
                 revealRow(i, center);
+                // New results can be longer than the DOM still on screen. A scroll limited by the old
+                // height must be retried once the spacers exist. Enter can already act on the row.
+                if (virtual && (i < windowStart || i >= windowEnd)) {
+                    prepareRow(i);
+                    afterRender(centerActiveRow);
+                }
             }
 
             function moveActive(delta) {
@@ -2066,7 +2189,7 @@ angular.module('aui')
                 if (virtual) {
                     const rowPitch = pitch || DEFAULT_ROW_PITCH;
                     const top = i * rowPitch;
-                    if (top >= listEl.scrollTop && top + rowPitch <= listEl.scrollTop + listEl.clientHeight) return;
+                    if (top >= listEl.scrollTop && top + rowPitch + listPadding <= listEl.scrollTop + listEl.clientHeight) return;
                 }
                 centerActiveRow();
             }
@@ -2107,11 +2230,15 @@ angular.module('aui')
                 return String($ctrl.searchQuery === undefined || $ctrl.searchQuery === null ? '' : $ctrl.searchQuery).trim().toLowerCase();
             }
 
-            function runSearch() {
+            function cancelSearchTimer() {
                 if (searchTimer) {
                     $timeout.cancel(searchTimer);
                     searchTimer = null;
                 }
+            }
+
+            function runSearch() {
+                cancelSearchTimer();
                 const query = normalizedQuery();
                 const custom = typeof $ctrl.filterMethod === 'function';
                 const rawQuery = String($ctrl.searchQuery || '').trim();
@@ -2137,19 +2264,18 @@ angular.module('aui')
                 if (listEl) listEl.scrollTop = 0;
                 updateWindow(true);
                 const first = $ctrl.rows.findIndex(function (row) { return !searchState || searchState.matched.has(row.sid); });
-                $ctrl.activeSid = first >= 0 ? $ctrl.rows[first].sid : null;
-                if (first >= 0) revealRow(first, false);
+                if (first >= 0) setActiveIndex(first, false);
+                else $ctrl.activeSid = null;
                 if ($ctrl.isOpen && panelCtl) panelCtl.update();
             }
 
             function onSearchQuery(query, previous) {
-                if (query === previous || !initialized) return;
+                if (query === previous || !initialized || !$ctrl.isOpen) return;
                 if (hasRemoteSearch()) {
                     onRemoteQuery();
                     return;
                 }
-                if (searchTimer) $timeout.cancel(searchTimer);
-                searchTimer = null;
+                cancelSearchTimer();
                 // Same effective query as the one shown (e.g. the reset on open, or added spaces): nothing to redo.
                 if (normalizedQuery() === searchQueryUsed) return;
                 if (index.nodes.length >= SEARCH_DEBOUNCE_MIN_NODES && normalizedQuery() !== '') {
@@ -2166,10 +2292,7 @@ angular.module('aui')
             }
 
             function clearSearch() {
-                if (searchTimer) {
-                    $timeout.cancel(searchTimer);
-                    searchTimer = null;
-                }
+                cancelSearchTimer();
                 const wasRemote = !!(remote.raw || remote.pending || remote.error);
                 clearRemote();
                 const wasSearching = wasRemote || searchState !== null || $ctrl.searchQuery !== '';
@@ -2257,19 +2380,16 @@ angular.module('aui')
 
             /** A new query typed: ask the server once typing pauses (search-delay). */
             function onRemoteQuery() {
-                if (remote.timer) {
-                    $timeout.cancel(remote.timer);
-                    remote.timer = null;
-                }
-                const query = normalizedQuery();
-                if (!query) {
+                // The text is sent as typed (case kept): a case change is a new search, outer spaces are not.
+                const text = String($ctrl.searchQuery || '').trim();
+                if (!text) {
                     clearRemoteSearch();
                     return;
                 }
-                // The text is sent as typed (case kept): a case change is a new search, outer spaces are not.
-                const text = String($ctrl.searchQuery || '').trim();
-                const current = remote.pending ? remote.pending.text : (remote.raw || remote.error ? remote.text : null);
-                if (text === current) return;
+                if (remote.pending && remote.pending.text === text) return;
+                // Retire the old request now: even its failure during the delay must not cancel the next search.
+                cancelRemote();
+                if ((remote.raw || remote.error) && remote.text === text) return;
                 remote.timer = $timeout(runRemoteSearch, remoteDelay());
             }
 
@@ -2651,7 +2771,7 @@ angular.module('aui')
             /** Panel status of the server-side search: 'searching' (nothing to show yet), 'error', or ''. */
             $ctrl.remoteState = function () {
                 if (!hasRemoteSearch()) return '';
-                if (remote.pending && !remote.index) return 'searching';
+                if (!remote.index && (remote.pending || (remote.timer && !$ctrl.rows.length))) return 'searching';
                 if (remote.error && !remote.pending) return 'error';
                 return '';
             };
@@ -2688,9 +2808,10 @@ angular.module('aui')
             function retryEnter(event) {
                 const search = $ctrl.remoteState() === 'error';
                 if (!search && !$ctrl.rootError()) return false;
-                if (kit.isRepeat(event)) return true;
-                if (search) $ctrl.retryRemoteSearch(null);
-                else $ctrl.retryRoot(null);
+                if (!kit.isRepeat(event)) settle(true, function () {
+                    if (search) $ctrl.retryRemoteSearch(null);
+                    else $ctrl.retryRoot(null);
+                });
                 return true;
             }
 
@@ -2699,7 +2820,12 @@ angular.module('aui')
             function initialActiveIndex() {
                 const rows = $ctrl.rows;
                 for (let i = 0; i < rows.length; i += 1) {
-                    if (opt.multiple ? rows[i].ariaChecked === 'true' : rows[i].selected) return i;
+                    const node = rows[i].node;
+                    if (rows[i].more || node.key === null) continue;
+                    if (opt.multiple ? selection.checked.has(node.key) && isCheckable(node) : node.key === selection.selectedKey) {
+                        prepareRow(i);   // a key can arrive before the panel has centred the choice
+                        return i;
+                    }
                 }
                 return rows.length > 0 ? 0 : -1;
             }
@@ -2707,6 +2833,10 @@ angular.module('aui')
             function open() {
                 if ($ctrl.isOpen || destroyed || opt.disabled || opt.readonly || opt.loading || !panelCtl) return;
                 clearSearch();
+                // Adopt a deferred refresh before finding the paths and keyboard position for this opening.
+                const session = listSession();
+                const fresh = session && session.fresh;
+                if (fresh) ensureTreeList('open');
                 // Show the choice: the branches down to it open. After a value the page set (another record, a reset),
                 // branches opened by hand for the old value close first.
                 if (freshPaths) {
@@ -2726,7 +2856,7 @@ angular.module('aui')
                     });
                 }
                 if (hasListLoader()) {
-                    pageAsk.ask(function () { ensureTreeList('open'); });
+                    if (!fresh) pageAsk.ask(function () { ensureTreeList('open'); });
                 } else if (rootLazyUnloaded()) {
                     pageAsk.ask(function () { loadChildren(null); });
                 }
@@ -2784,7 +2914,9 @@ angular.module('aui')
             function closePanel(options) {
                 pageAsk.flush();   // an opening's calls still waiting for its frame: now (on-open before on-close)
                 $ctrl.isOpen = false;
+                stopPitchWatch();
                 $ctrl.keyboardMode = false;
+                cancelSearchTimer();
                 stopRemoteOnClose();
                 if (dismiss) dismiss.stop();
                 if (panelCtl) panelCtl.close();
@@ -2829,27 +2961,6 @@ angular.module('aui')
                 if (!inResult(node)) return true;
                 const loaded = node.key !== null ? index.byKey.get(node.key) : null;
                 return !loaded || isSelectable(loaded);
-            }
-
-            /** Enter / Space would pick the active row and so close the panel (see pickRow). */
-            function keyPickCloses(event) {
-                if (kit.isRepeat(event) || !$ctrl.keyboardMode || !$ctrl.rowsAnswerQuery()) return false;
-                const active = activeIndex();
-                return pickCloses(active >= 0 ? $ctrl.rows[active] : null);
-            }
-
-            /** Enter / Space would only check or uncheck the active row (see pickRow, togglesInPlace). */
-            function keyTogglesInPlace(event) {
-                if (kit.isRepeat(event) || !$ctrl.keyboardMode || !$ctrl.rowsAnswerQuery()) return false;
-                const active = activeIndex();
-                return togglesInPlace(active >= 0 ? $ctrl.rows[active] : null);
-            }
-
-            /** Enter / Space would only open or close the active row's branch (see pickRow, rowOnlyToggles). */
-            function keyOnlyToggles(event) {
-                if (kit.isRepeat(event) || !$ctrl.keyboardMode || !$ctrl.rowsAnswerQuery()) return false;
-                const active = activeIndex();
-                return rowOnlyToggles(active >= 0 ? $ctrl.rows[active] : null);
             }
 
             /**
@@ -2996,10 +3107,9 @@ angular.module('aui')
                 Home: true, End: true});
 
             /**
-             * Keys: Escape / Tab / Alt+ArrowUp close, as does Enter / Space picking a value in single mode
-             * (closeFromInput: the page's code at once, the page's digest after the close's first frame); Enter /
-             * Space opening or closing a branch, and ArrowLeft / ArrowRight: a branch action (branchScope); Enter /
-             * Space otherwise: the whole page; an opening key as a click; moving through the rows and typeahead change
+             * Keys: Escape / Tab / Alt+ArrowUp close; ArrowLeft / ArrowRight: a branch action (branchScope).
+             * Enter and Space in the panel choose their digest only when they act (retryEnter, pickRow).
+             * An opening key works as a click; moving through the rows and typeahead change
              * only this component (near the end of loaded rows, checkMoreRows asks for more and digests the page
              * itself); keys typed into the search box need no digest here (the search box hands the text over itself).
              */
@@ -3008,26 +3118,19 @@ angular.module('aui')
                 const fromSearch = isSearchInput(event.target);
                 let scope = 'none';
                 if (!$ctrl.isOpen) {
-                    if (key === 'Enter' || key === ' ' || key === 'Spacebar' || key === 'ArrowDown' || key === 'ArrowUp') {
+                    if (!kit.isRepeat(event) && (key === 'Enter' || key === ' ' || key === 'Spacebar' || key === 'ArrowDown' || key === 'ArrowUp')) {
                         scope = openAsksPage() ? 'opening' : 'own';
                     }
                 } else if (key === 'Escape' || key === 'Tab' || (key === 'ArrowUp' && event.altKey)) {
                     scope = 'own';   // a close: closeFromInput
-                } else if (key === 'Enter' || ((key === ' ' || key === 'Spacebar') && !fromSearch)) {
-                    // a value picked in single mode closes the panel (closeFromInput); a check in place; anything
-                    // else: the page now
-                    if (keyPickCloses(event)) scope = 'own';
-                    else if (keyTogglesInPlace(event)) scope = 'in place';
-                    else scope = keyOnlyToggles(event) ? branchScope() : 'page';
                 } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
                     scope = branchScope();
-                } else if (NAVIGATION_KEYS[key] || (!fromSearch && key && key.length === 1)) {
+                } else if (NAVIGATION_KEYS[key] || (!fromSearch && key && key.length === 1 && key !== ' ')) {
                     scope = 'own';
                 }
                 if (scope === 'none') $ctrl.onKeydown(event);
-                else if (scope === 'in place') pickInPlace(function () { $ctrl.onKeydown(event); });
                 else if (scope === 'opening') pageAsk.open(function () { $ctrl.onKeydown(event); });
-                else settle(scope === 'page', function () { $ctrl.onKeydown(event); });
+                else settle(false, function () { $ctrl.onKeydown(event); });
             }
 
             function onPanelMousedownEvent(event) {
@@ -3105,14 +3208,15 @@ angular.module('aui')
             function pickRow($event, row) {
                 if (kit.isRepeat($event) || !row || !$ctrl.rowsAnswerQuery()) return;
                 if (!$ctrl.keyboardMode) {
-                    $ctrl.keyboardMode = true;
+                    settle(false, function () { $ctrl.keyboardMode = true; });
                     return;
                 }
+                const pick = function () { byKeyboard(function () { activateRow(row); }); };
                 if (pickCloses(row)) {
-                    closeFromInput({restoreFocus: true}, function () { byKeyboard(function () { activateRow(row); }); });
-                    return;
-                }
-                byKeyboard(function () { activateRow(row); });
+                    settle(false, function () { closeFromInput({restoreFocus: true}, pick); });
+                } else if (togglesInPlace(row)) pickInPlace(pick);
+                else if (rowOnlyToggles(row)) branchAction(pick);
+                else if (row.more || row.expandable || (row.checkbox && !row.disabled)) settle(true, pick);
             }
 
             /** fn's changes are the keyboard's (on-change's triggerSource 'keyboard'; else a pick is the pointer's). */
@@ -3429,12 +3533,9 @@ angular.module('aui')
                 };
                 // A value the page set (not a pick here; also a model array changed in place, refreshFromModel): the
                 // next opening starts from its paths. A copy of the same values is no new value.
-                ngm.$render = function () {
-                    if (signature(viewValues()) !== lastViewSignature) freshPaths = true;
-                    renderFromView();
-                };
+                ngm.$render = function () { renderFromView(true); };
                 setUpRemoteData();
-                own.$watch(function () { return $ctrl.valueOptions; }, function (options, previous) {
+                if ($attrs.valueOptions !== undefined) own.$watch(function () { return $ctrl.valueOptions; }, function (options) {
                     valueOptionsByKey = new Map();
                     (Array.isArray(options) ? options : (options && typeof options === 'object' ? [options] : [])).forEach(function (raw) {
                         const key = rawKey(raw);
@@ -3449,7 +3550,7 @@ angular.module('aui')
                 }, true);
 
                 own.$watchCollection(function () { return $ctrl.options; }, onOptionsChange);
-                own.$watchCollection(function () { return $ctrl.disabledValues; }, function (values) {
+                if ($attrs.disabledValues !== undefined) own.$watchCollection(function () { return $ctrl.disabledValues; }, function (values) {
                     const keys = new Set();
                     if (Array.isArray(values)) {
                         values.forEach(function (value) {
@@ -3460,7 +3561,7 @@ angular.module('aui')
                     inertGroups = new WeakMap();
                     renderFromView();
                 });
-                own.$watchCollection(function () { return $ctrl.selectedLabels; }, function (labels, previous) {
+                if ($attrs.selectedLabels !== undefined) own.$watchCollection(function () { return $ctrl.selectedLabels; }, function (labels, previous) {
                     if (labels === previous) return;
                     lastItemsSignature = null;
                     refreshSelectionView();
@@ -3602,21 +3703,27 @@ angular.module('aui')
                 refreshSelectionView();
             };
 
-            $ctrl.$onDestroy = function () {
+            // AngularJS 1.5.3 invokes $onDestroy on the parent scope, which can outlive this field.
+            $scope.$on('$destroy', function () {
                 const wasOpen = $ctrl.isOpen;
                 destroyed = true;
                 pageAsk.cancel();
                 pageDigest.forget();
                 $ctrl.isOpen = false;
-                if (searchTimer) $timeout.cancel(searchTimer);
+                cancelSearchTimer();
                 if (autoSelectTimer) $timeout.cancel(autoSelectTimer);
                 cancelRemote();
                 if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+                stopPitchWatch();
                 if (heightTimer) clearTimeout(heightTimer);
                 if (heightFrame !== null) window.cancelAnimationFrame(heightFrame);
                 if (dismiss) dismiss.stop();
                 if (stopFocusLeave) stopFocusLeave();
-                if (resetForm) resetForm.removeEventListener('reset', onFormReset);
+                if (hiddenInputEl) {
+                    hiddenInputEl.removeEventListener('invalid', onHiddenInvalid);
+                    hiddenInputEl.removeEventListener('focus', onHiddenFocus);
+                }
+                if (resetForm) HTMLFormElement.prototype.removeEventListener.call(resetForm, 'reset', onFormReset);
                 resetForm = null;
                 if (listEl) {
                     listEl.removeEventListener('scroll', onListScroll);
@@ -3643,7 +3750,7 @@ angular.module('aui')
                     try { $ctrl.onClose(); } catch (e) { console.error('Error in aui-tree-select on-close:', e); }
                 }
                 releaseState();
-            };
+            });
 
             /**
              * Let go of the data. AngularJS 1.5 keeps the watchers of a destroyed child scope, and ng-repeat keeps its
@@ -3672,6 +3779,7 @@ angular.module('aui')
                 domIds.clear();
                 rowIndex = new Map();
                 rowsByDomId = new Map();
+                rowMarks = null;
                 hiddenTitleCache = null;
                 lastOptionsRef = undefined;
                 $ctrl.rows = [];
