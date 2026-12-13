@@ -101,6 +101,11 @@ All notable changes to this project are documented here. The format follows
 - `aui-pagination` measures its bar again only when something that sets its width changes (the parts, the sizes,
   the page count and its digits, the texts): a page turn or a load no longer reads the page's layout (on a page of
   1,000 products that read took 340-420 ms); a pager with parts given way still checks its room on each drawing.
+- `aui-date-picker` / `aui-time-picker` cost less in tables: a field whose type is written as one date or time (or not
+  written) is built without the range's end box and arrow (they were hidden; 32 watchers a field instead of 46), the
+  first texts of the date fields linked in one digest are measured together at its end (393 open rows: 102 layout
+  passes instead of 576), one font listener serves every field (also for fonts that load later), and the api watch is
+  kept only where api is written. 393 open rows: opened in 5.7 s instead of 6.9 s (6.8 s instead of 8.7 s in a form).
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
@@ -183,6 +188,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-date-picker` / `aui-time-picker`: a removed field kept its listeners and could still open or focus from a
+  pending callback; a native form reset failed when a control of the form was named like a form method; a width
+  measured as 0 (the measuring element hidden by page CSS) was kept and reused.
 - `aui-popover`: removed while the mouse was down on its trigger (or while the trigger took the focus, its on-open ran or
   the card was being shown), it kept a document listener until the mouse was released and its own listeners in place,
   and could add listeners after it had ended; they now go with it (its click stopper stays: clicks inside still stay

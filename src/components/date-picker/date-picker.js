@@ -30,7 +30,14 @@ angular.module('aui')
         // A function, not an object as the other components: its definition is registered twice (aui-date-picker and
         // aui-time-picker, below), and what comes first here is shared by every date field - made once, kept private.
 
-        // one element measuring texts for every date field: the width a text takes in a box's own font
+        // The kind of each type: what it picks (date: days; datetime: days and times; time: times; month, quarter,
+        // year: those; week: a week in the calendar; dates: several days).
+        const KINDS = {date: 'date', daterange: 'date', datetime: 'datetime', datetimerange: 'datetime', time: 'time', timerange: 'time',
+            month: 'month', monthrange: 'month', quarter: 'quarter', quarterrange: 'quarter', year: 'year', yearrange: 'year',
+            week: 'week', dates: 'dates'};
+        const RANGES = {daterange: true, datetimerange: true, timerange: true, monthrange: true, quarterrange: true, yearrange: true};
+
+        // One reusable element for individual measurements, in the box's own font.
         let measureEl = null;
         // the letter spacing of a box a little too narrow (as .aui-date-picker__input--tight in the CSS)
         const TIGHT_SPACING = '-0.025em';
@@ -297,7 +304,34 @@ angular.module('aui')
         const KEPT_BODIES = 10;
         const keptBodies = [];
 
-        function textWidth(text, box, spacing) {
+        // One completion event per font load, including fonts requested after the fields were linked.
+        // Reading document.fonts.ready for each new field would force layout while linking a table.
+        const fontFits = new Set();
+
+        function fontsLoaded() {
+            widthCache.clear();
+            fontFits.forEach(refit => refit());
+        }
+
+        function watchFonts(refit) {
+            fontFits.add(refit);
+            if (fontFits.size === 1 && document.fonts) document.fonts.addEventListener('loadingdone', fontsLoaded);
+        }
+
+        function unwatchFonts(refit) {
+            if (!fontFits.delete(refit) || fontFits.size) return;
+            if (document.fonts) document.fonts.removeEventListener('loadingdone', fontsLoaded);
+            widthCache.clear();   // a font can change while there are no fields
+        }
+
+        function rememberWidth(key, width) {
+            if (!width) return 0;   // page CSS can hide the measuring element; retry on the next fit
+            if (widthCache.size >= 5000) widthCache.delete(widthCache.keys().next().value);
+            widthCache.set(key, width);
+            return width;
+        }
+
+        function textWidth(text, box, spacing, probes) {
             let font = fontOf.get(box);
             if (!font) {
                 const cs = window.getComputedStyle(box);
@@ -310,14 +344,17 @@ angular.module('aui')
             const key = font.key + '|' + letters + '|' + text;
             const known = widthCache.get(key);
             if (known !== undefined) return known;
-            if (!measureEl || !measureEl.isConnected) {
-                measureEl = document.createElement('span');
-                measureEl.setAttribute('aria-hidden', 'true');
+            if (probes && (probes.has(key) || probes.size >= 256)) return;
+            let el = measureEl;
+            if (probes || !el || !el.isConnected) {
+                el = document.createElement('span');
+                el.setAttribute('aria-hidden', 'true');
                 // nothing of the page's CSS (a page's span { padding; display } would change the width), then the box's font
-                measureEl.style.cssText = 'all:initial;position:absolute;left:-10000px;top:-10000px;visibility:hidden;white-space:pre;pointer-events:none;';
-                document.body.appendChild(measureEl);
+                el.style.cssText = 'all:initial;position:absolute;left:-10000px;top:-10000px;visibility:hidden;white-space:pre;pointer-events:none;';
+                if (probes) probes.set(key, el);
+                else measureEl = document.body.appendChild(el);
             }
-            const st = measureEl.style;
+            const st = el.style;
             st.fontFamily = font.family;
             st.fontSize = font.size;
             st.fontWeight = font.weight;
@@ -325,11 +362,32 @@ angular.module('aui')
             st.fontStretch = font.stretch;
             st.letterSpacing = letters;
             st.fontVariantNumeric = font.numeric;
-            measureEl.textContent = text;
-            const width = measureEl.getBoundingClientRect().width;
-            if (widthCache.size > 5000) widthCache.clear();
-            widthCache.set(key, width);
-            return width;
+            el.textContent = text;
+            if (!probes) return rememberWidth(key, el.getBoundingClientRect().width);
+        }
+
+        // First paint of ordinary dates in a table: read all boxes before attaching the distinct texts,
+        // measure those together, then use the usual fitting rules for any that are too wide.
+        const firstFits = new Set();
+
+        function fitDates() {
+            const group = Array.from(firstFits);
+            firstFits.clear();
+            const probes = new Map();
+            const finish = [];
+            group.forEach(prepare => prepare(probes, finish));
+            if (probes.size) {
+                const tray = document.createElement('div');
+                tray.style.cssText = 'all:initial;position:absolute;visibility:hidden;pointer-events:none;';
+                probes.forEach(el => tray.appendChild(el));
+                document.body.appendChild(tray);
+                try {
+                    probes.forEach((el, key) => rememberWidth(key, el.getBoundingClientRect().width));
+                } finally {
+                    tray.remove();
+                }
+            }
+            finish.forEach(fit => fit());
         }
 
         const definition = {
@@ -401,12 +459,6 @@ angular.module('aui')
             function ($scope, $element, $attrs, $timeout, kit, dropdownPanel, fieldExtras, E, allTexts, $compile, $exceptionHandler) {
             const $ctrl = this;
             const texts = allTexts.date;
-            // the kind of each type: what it picks (date: days; datetime: days and times; time: times; month, quarter,
-            // year: those; week: a week in the calendar; dates: several days)
-            const KINDS = {date: 'date', daterange: 'date', datetime: 'datetime', datetimerange: 'datetime', time: 'time', timerange: 'time',
-                month: 'month', monthrange: 'month', quarter: 'quarter', quarterrange: 'quarter', year: 'year', yearrange: 'year',
-                week: 'week', dates: 'dates'};
-            const RANGES = {daterange: true, datetimerange: true, timerange: true, monthrange: true, quarterrange: true, yearrange: true};
             const FORMATS = {date: 'YYYY-MM-DD', datetime: 'YYYY-MM-DD HH:mm:ss', time: 'HH:mm:ss', month: 'YYYY-MM',
                 quarter: 'YYYY-[Q]Q', year: 'YYYY', dates: 'YYYY-MM-DD'};
             const DAY_GRID = {date: true, datetime: true, week: true, dates: true};     // a calendar of days
@@ -502,6 +554,7 @@ angular.module('aui')
             // seemed to do nothing for its length)
             const pageAsk = kit.createOpening($scope, localDigest);
             function openFromInput(focusInside) {
+                if (destroyed) return;
                 if ($ctrl.onOpen) pageAsk.open(() => openPanel(focusInside));
                 else settle(false, () => openPanel(focusInside));
             }
@@ -1181,10 +1234,12 @@ angular.module('aui')
                 m.$parsers.push(function (viewValue) {
                     return modelOf(viewValue);
                 });
+                let first = true;
                 m.$render = function () {
                     value = m.$viewValue === undefined ? null : m.$viewValue;
                     followDraft();
-                    paintBoxes();
+                    paintBoxes(first);
+                    first = false;
                 };
             }
 
@@ -1332,13 +1387,13 @@ angular.module('aui')
 
             /** The boxes show the value (what was typed and not taken is replaced; a value the page gave that is not a
              * date is shown as it is, the field invalid). */
-            function paintBoxes() {
+            function paintBoxes(first) {
                 const r = rangeParts();
                 $ctrl.boxTexts = valueTexts();
                 boxRefused = ['', ''];
                 $ctrl.boxBad = $ctrl.isRange() ? [isBad(r.start), isBad(r.end)] : [isBad(value), false];
                 if ($ctrl.isRange() && isBad(value)) $ctrl.boxBad = [true, false];
-                writeBoxes($ctrl.boxTexts);
+                writeBoxes($ctrl.boxTexts, first);
                 setTextValidity();
                 writeFormValue();
             }
@@ -1392,10 +1447,32 @@ angular.module('aui')
             // the texts this field put in the boxes: a box holding another text was typed in
             let written = ['', ''];
 
-            function writeBoxes(list) {
-                showTexts(list, false);
+            function writeBoxes(list, first) {
                 const boxes = boxEls();
+                if (first && list[0] && $ctrl.type === 'date' && !$ctrl.isOpen && boxes[0] && !editing(boxes[0]) && $scope.$root.$$phase) {
+                    // Only fitting waits. The model, the value in the box and the native form agree immediately.
+                    fullTexts = list.slice();
+                    written[0] = list[0];
+                    boxes[0].value = list[0];
+                    if (!firstFits.size) $scope.$$postDigest(fitDates);
+                    firstFits.add(prepareDate);
+                } else {
+                    firstFits.delete(prepareDate);
+                    showTexts(list, false);
+                }
                 for (let i = 0; i < boxes.length; i += 1) boxes[i].classList.remove('aui-date-picker__input--preview');
+            }
+
+            function prepareDate(probes, finish) {
+                const box = boxEls()[0];
+                const list = fullTexts;
+                const current = () => !destroyed && !$ctrl.isOpen && $ctrl.type === 'date' && box.isConnected &&
+                    !editing(box) && fullTexts === list && box.value === written[0];
+                if (!box || !current() || !roomOf(box)) return;
+                textWidth(list[0], box, 'normal', probes);
+                finish.push(() => {
+                    if (current() && !fits(list[0], box, false)) showTexts(list, true);
+                });
             }
 
             // ---- a box too narrow for its text: the text made shorter where it says nothing more, then an ellipsis
@@ -1565,7 +1642,7 @@ angular.module('aui')
             }
 
             function refitSoon() {
-                if (fitFrame === null) fitFrame = setTimeout(refit, 0);
+                if (!destroyed && fitFrame === null) fitFrame = setTimeout(refit, 0);
             }
 
             // a key in a box shown shorter or tighter: its whole text first, spaced as typed (the key then edits it)
@@ -2602,6 +2679,7 @@ angular.module('aui')
                 buildTime();
                 paintDraft();
                 refreshRange(true);
+                if (destroyed) return;   // a page rule can remove the field while the panel is being built
                 if (panelCtl) panelCtl.open();
                 if (dismiss) dismiss.start();
                 if (focusInside) focusInsideSoon();
@@ -3473,6 +3551,7 @@ angular.module('aui')
                 }
                 chooseTime(next);
                 $timeout(() => {
+                    if (destroyed) return;
                     const again = panelEl && panelEl.querySelector('.aui-date-picker__column[data-unit="' + column.getAttribute('data-unit') +
                         '"][data-group="' + column.getAttribute('data-group') + '"] .aui-date-picker__time--selected');
                     if (again) kit.focusQuietly(again);
@@ -3824,7 +3903,7 @@ angular.module('aui')
                         if (!same) pullTwoModels();
                     });
                 }
-                $scope.$watch(() => $ctrl.api, bindApi);
+                if (Object.prototype.hasOwnProperty.call($attrs, 'api')) $scope.$watch(() => $ctrl.api, bindApi);
                 // locked while open (ng-disabled, ng-readonly, a disabled fieldset): the panel closes, taking nothing
                 $scope.$watch(() => $ctrl.isOpen && !canInput(), locked => {
                     if (!locked) return;
@@ -3922,10 +4001,7 @@ angular.module('aui')
                     panelEl.addEventListener('mouseover', onPanelOver, {passive: true});
                     panelEl.addEventListener('mouseleave', onPanelLeave, {passive: true});
                     panelEl.addEventListener('focusout', onPanelFocusOut);
-                    // a press in the panel keeps the focus where it is (a button takes it only from the keyboard)
-                    panelEl.addEventListener('mousedown', event => {
-                        if (!(event.target && event.target.closest && event.target.closest('input'))) event.preventDefault();
-                    });
+                    panelEl.addEventListener('mousedown', onPanelPress);
                     triggerEl.addEventListener('mousedown', onTriggerPress);
                     triggerEl.addEventListener('pointerdown', onTriggerPointer, {passive: true});
                     // focused after a pick with the pointer, the field looks as it does without focus (no ring, no
@@ -3938,16 +4014,10 @@ angular.module('aui')
                     triggerEl.addEventListener('focusout', onBoxBlur);
                     $element[0].addEventListener('focusout', onFieldLeave);
                     resetForm = (triggerEl.querySelector('input.aui-date-picker__input') || {}).form || null;
-                    if (resetForm) resetForm.addEventListener('reset', onFormReset);
+                    if (resetForm) HTMLFormElement.prototype.addEventListener.call(resetForm, 'reset', onFormReset);
                     // a named field: its form value left out of the native form while the field is disabled
                     if (Object.prototype.hasOwnProperty.call($attrs, 'name')) $scope.$watch(() => $ctrl.isDisabled(), writeFormValue);
-                    // a box's own native change goes no further: the field tells its change once, on the host (the
-                    // page's listener got both, one without detail)
-                    triggerEl.addEventListener('change', event => {
-                        if (event.target !== triggerEl && event.target.classList && event.target.classList.contains('aui-date-picker__input')) {
-                            event.stopPropagation();
-                        }
-                    });
+                    triggerEl.addEventListener('change', onBoxChange);
                     // fitted again when the focus comes or goes (after the quiet focus is set) and when the size changes
                     triggerEl.addEventListener('focusin', refitSoon);
                     triggerEl.addEventListener('focusout', refitSoon);
@@ -3959,8 +4029,9 @@ angular.module('aui')
                     } else {
                         window.addEventListener('resize', refitSoon);
                         stopFit = () => window.removeEventListener('resize', refitSoon);
+                        refitSoon();   // linked before insertion, with no initial resize observation
                     }
-                    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { widthCache.clear(); refitSoon(); });
+                    watchFonts(refitSoon);
                 }
                 $element[0].addEventListener('keydown', onRootKeydown);
                 dismiss = kit.createDismiss({
@@ -4015,6 +4086,18 @@ angular.module('aui')
                 for (let i = 0; i < boxes.length; i += 1) {
                     if (away) boxes[i].setAttribute('inputmode', 'none');
                     else if (boxes[i].hasAttribute('inputmode')) boxes[i].removeAttribute('inputmode');
+                }
+            }
+
+            // A press in the panel keeps the focus where it is (a button takes it only from the keyboard).
+            function onPanelPress(event) {
+                if (!(event.target && event.target.closest && event.target.closest('input'))) event.preventDefault();
+            }
+
+            // A box's native change goes no further: the field tells its change once, on the host.
+            function onBoxChange(event) {
+                if (event.target !== triggerEl && event.target.classList && event.target.classList.contains('aui-date-picker__input')) {
+                    event.stopPropagation();
                 }
             }
 
@@ -4223,8 +4306,10 @@ angular.module('aui')
                 };
             }
 
-            $ctrl.$onDestroy = function () {
+            // AngularJS 1.5.3 calls $onDestroy on the parent scope. Stop with the field's own scope.
+            $scope.$on('$destroy', function () {
                 destroyed = true;
+                $ctrl.isOpen = false;
                 unbindApi();
                 pageAsk.cancel();
                 pageDigest.forget();
@@ -4235,15 +4320,39 @@ angular.module('aui')
                 if (stopLabelTip) stopLabelTip();
                 window.removeEventListener('resize', onWindowResize);
                 if (resizeFrame !== null) window.cancelAnimationFrame(resizeFrame);
+                if (tipFrame !== null) window.cancelAnimationFrame(tipFrame);
+                firstFits.delete(prepareDate);
+                unwatchFonts(refitSoon);
                 if (stopFit) stopFit();
                 if (fitFrame !== null) clearTimeout(fitFrame);
-                if (resetForm) resetForm.removeEventListener('reset', onFormReset);
+                if (resetForm) HTMLFormElement.prototype.removeEventListener.call(resetForm, 'reset', onFormReset);
                 resetForm = null;
+                if (panelEl) {
+                    panelEl.removeEventListener('click', onPanelClick);
+                    panelEl.removeEventListener('mouseover', onPanelOver);
+                    panelEl.removeEventListener('mouseleave', onPanelLeave);
+                    panelEl.removeEventListener('focusout', onPanelFocusOut);
+                    panelEl.removeEventListener('mousedown', onPanelPress);
+                }
+                if (triggerEl) {
+                    triggerEl.removeEventListener('mousedown', onTriggerPress);
+                    triggerEl.removeEventListener('pointerdown', onTriggerPointer);
+                    triggerEl.removeEventListener('focusin', onBoxFocus);
+                    triggerEl.removeEventListener('input', onBoxInput);
+                    triggerEl.removeEventListener('focusout', onBoxBlur);
+                    triggerEl.removeEventListener('change', onBoxChange);
+                    triggerEl.removeEventListener('focusin', refitSoon);
+                    triggerEl.removeEventListener('focusout', refitSoon);
+                }
                 if (panelCtl) panelCtl.destroy();
+                $element[0].removeEventListener('focusout', onFieldLeave);
                 $element[0].removeEventListener('keydown', onRootKeydown);
-            };
+            });
         }],
-        template: `
+        template: ['$attrs', function ($attrs) {
+            // Both aliases default to one box. Keep the end for ranges and types not known until linking.
+            const single = !$attrs.$attr.type || (Object.prototype.hasOwnProperty.call(KINDS, $attrs.type) && !RANGES[$attrs.type]);
+            return `
                     <div class="aui-select aui-date-picker"
                          ng-class="{
                              'aui-select--open': $ctrl.isOpen,
@@ -4286,7 +4395,7 @@ angular.module('aui')
                                        ng-attr-placeholder="{{ $ctrl.isRange() ? $ctrl.startText : $ctrl.placeholderText }}"
                                        ng-disabled="$ctrl.isDisabled()" ng-readonly="$ctrl.isReadonly()"
                                        autocomplete="off" spellcheck="false">
-                                <span class="aui-date-picker__to" role="img" aria-label="{{ $ctrl.texts.rangeTo }}"></span>
+                                ${single ? '' : `<span class="aui-date-picker__to" role="img" aria-label="{{ $ctrl.texts.rangeTo }}"></span>
                                 <input type="text" class="aui-date-picker__input aui-date-picker__input--end" data-box="1"
                                        ng-class="{'aui-date-picker__input--bad': $ctrl.boxBad[1]}"
                                        role="combobox" aria-haspopup="dialog" aria-autocomplete="none"
@@ -4301,7 +4410,7 @@ angular.module('aui')
                                        autocomplete="off" spellcheck="false">
                                 <!-- a range being set: the underline under the text of the end the next pick sets (in
                                      the boxes' area, which clips it: never outside the field) -->
-                                <span class="aui-date-picker__bar" aria-hidden="true" aui-if="$ctrl.isRange()"></span>
+                                <span class="aui-date-picker__bar" aria-hidden="true" aui-if="$ctrl.isRange()"></span>`}
                             </div>
                             <span class="aui-control-clear"
                                   aui-if="$ctrl.isClearable()"
@@ -4336,7 +4445,8 @@ angular.module('aui')
                              id="{{ $ctrl.field.messageId() }}"
                              aria-live="polite"
                              ng-class="{'aui-field-message--error': $ctrl.field.messageIsError()}"><span aui-if="!$ctrl.field.messageIsError()">{{ $ctrl.field.messageText() }}</span><span aui-if="$ctrl.field.messageIsError()" class="aui-field-message__error">{{ $ctrl.field.messageText() }}</span></div>
-                    </div>`
+                    </div>`;
+        }]
         };
         // aui-time-picker: the same field, its type time unless given
         angular.module('aui').component('auiTimePicker', definition);
