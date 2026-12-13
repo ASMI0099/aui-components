@@ -134,9 +134,10 @@
             btn({text: 'Search', icon: 'search', variant: 'solid', intent: 'brand', size: 'sm', click: 'vm.search()'}) +
             `</div></div></div></div>`,
 
-        // the figures over the table: the activity and this page
+        // the figures over the table: the activity and this page; shown or hidden by the Summary button (hidden: not built)
         kpis: () =>
-            `<dl class="ah-kpis">` +
+            `<div class="ah-kpis-head">` + btn({text: 'Summary', size: 'sm', variant: 'ghost', click: 'vm.toggleKpis()', expanded: '!!vm.kpisOpen', controls: 'ah-kpis'}) + `</div>` +
+            `<div id="ah-kpis"><dl class="ah-kpis" ng-if="vm.kpisOpen">` +
             `<div><dt>Products in the activity</dt><dd>{{ vm.activity.productCount | number }}</dd><small>{{ vm.total | number }} match the filters</small></div>` +
             `<div><dt>On this page</dt><dd>{{ vm.sum.products | number }}</dd><small>{{ vm.sum.skus | number }} SKUs · {{ vm.sum.rows | number }} rows</small></div>` +
             `<div><dt>Active rows</dt><dd>{{ vm.activeRows | number }}</dd><small>{{ vm.sum.rows ? (vm.activeRows / vm.sum.rows * 100 | number: 0) : 0 }}% of the page</small></div>` +
@@ -144,7 +145,7 @@
             `<div ng-class="{'is-bad': vm.sum.belowCost}"><dt>Below cost</dt><dd>{{ vm.sum.belowCost | number }}</dd><small>rows loaded</small></div>` +
             `<div><dt>Average margin</dt><dd>{{ vm.sum.margin | number: 1 }}%</dd><small>discount {{ vm.sum.discount | number: 1 }}%</small></div>` +
             `<div><dt>Revenue, 30 days</dt><dd>{{ vm.sum.revenue | currency: '$': 0 }}</dd><small>{{ vm.sum.sales | number }} sold</small></div>` +
-            `</dl>`,
+            `</dl></div>`,
 
         // the table's top bar; with products selected, the batch bar instead
         toolbar: () =>

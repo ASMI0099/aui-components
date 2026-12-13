@@ -41,6 +41,7 @@
     ['delay', 'fail'].forEach(function (key) { if (query.has(key)) PASS_ON[key] = query.get(key); });
     const STORE_VIEWS = 'aui-admin-heavy.views';
     const STORE_COLUMNS = 'aui-admin-heavy.columns';
+    const STORE_KPIS = 'aui-admin-heavy.summary';
 
     /** The product table's columns: key, label, width (px); lead and actions always shown (and frozen). */
     const COLUMNS = [
@@ -194,6 +195,9 @@
                 vm.log = [];
                 vm.live = {on: false, text: '', busy: false};
                 vm.views = read(STORE_VIEWS, []);
+                // the figures over the table: shown by default, hidden or shown as last chosen on this browser
+                vm.kpisOpen = read(STORE_KPIS, true);
+                vm.toggleKpis = () => { vm.kpisOpen = !vm.kpisOpen; write(STORE_KPIS, vm.kpisOpen); };
                 const items = new Map();   // row id -> {item, sku, product}, of the loaded rows
 
                 // ---------------------------------------------------------- the API
