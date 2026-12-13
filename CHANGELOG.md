@@ -193,6 +193,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-popover`: its own trigger (the edit icon, with or without its text) sat 3px higher than the text beside it in a
+  row lined up by the text's baseline (`align-items: baseline`), and so higher than an `aui-button` with the same icon
+  and text: it took the drawn icon's bottom edge as its baseline. It takes its text's now, as `aui-button` does;
+  nothing moves in other rows, and its accessible name is unchanged.
 - `aui-tree-select`: after a large branch closed (or the options were replaced) while the list was scrolled far down,
   the panel stayed empty for seconds; the keyboard's row could leave the visible list when the rows were taller than
   33px (a larger font scale) and the row height was not measured at opening; a failed older server search cancelled

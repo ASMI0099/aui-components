@@ -2780,6 +2780,25 @@ aui-status {
     white-space: nowrap;
 }
 
+/* its baseline is its text's, as aui-button's: a row lined up by the text (align-items: baseline; an aui-button with
+   the same icon and text beside it) took the drawn icon's bottom edge and set the trigger 3px higher. Its first item:
+   an empty line of the trigger's own type, in the middle as its text is, which takes no room (no width; with a text,
+   the gap after it given back) and is not read (an empty alternative; a browser without one reads nothing at a zero
+   width space either). An icon alone: the empty line in the middle of its target, as aui-button's icon alone. */
+.aui-popover .aui-popover__trigger--icon:not(#aui):not(#aui)::before, .aui-popover .aui-popover__trigger--icon#aui#aui::before,
+.aui-popover .aui-popover__trigger--labelled:not(#aui):not(#aui)::before, .aui-popover .aui-popover__trigger--labelled#aui#aui::before {
+    content: '\200b';
+    content: '\200b' / '';
+    flex: none;
+    width: 0;
+}
+.aui-popover .aui-popover__trigger--icon:not(#aui):not(#aui)::before, .aui-popover .aui-popover__trigger--icon#aui#aui::before {
+    line-height: normal;
+}
+.aui-popover .aui-popover__trigger--labelled:not(#aui):not(#aui)::before, .aui-popover .aui-popover__trigger--labelled#aui#aui::before {
+    margin-right: -4px;
+}
+
 /* its text: cut with an ellipsis when its room is too narrow (a narrow cell; then its tooltip); a page's span rule
    (padding, bold) does not reach it */
 .aui-popover .aui-popover__trigger-text:not(#aui):not(#aui), .aui-popover .aui-popover__trigger-text#aui#aui {
