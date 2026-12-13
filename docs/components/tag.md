@@ -51,7 +51,9 @@ vm.removeLabel = label => api.remove(label).then(() => {
 ```
 
 When a tag is removed while the keyboard focus is in it, the focus moves to the next tag's remove button (else the
-previous one's), among the tags of the same list (`ul`, `ol`, `role="list"`, or the same parent).
+previous one's), among the tags of the same list (an `aui-tag-group`, `ul`, `ol`, `role="list"`, or the same parent).
+It moves once, when the removal is done (many tags removed together: one move, in a group to the tag it shows in their
+place); a disabled or hidden tag is passed over, and a focus the page has moved elsewhere (a dialog) stays there.
 
 ## A group of tags
 

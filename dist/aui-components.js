@@ -9531,6 +9531,40 @@ angular.module('aui')
 
         const isOn = value => value !== undefined && value !== null && value !== false && value !== 'false';
 
+        const listOf = tag => tag.closest('aui-tag-group, ul, ol, [role="list"]') || tag.parentNode;
+        const focusTimers = new WeakMap();
+
+        function handOffFocus(host, remove) {
+            const list = listOf(host);
+            if (!list) return;
+
+            // Remember the order before ng-repeat removes or moves siblings. Wait for the whole batch
+            // and the group's child observer (max may reveal the next tag) before moving focus.
+            const buttons = Array.from(list.querySelectorAll('aui-tag > .aui-tag__remove'));
+            const group = host.closest('aui-tag-group');
+            clearTimeout(focusTimers.get(list));   // the page may have focused and removed another tag
+            const timer = setTimeout(() => {
+                focusTimers.delete(list);
+                const active = document.activeElement;
+                if (!list.isConnected || (active && active !== document.body)) return;
+                const at = buttons.indexOf(remove);
+                if (at < 0) return;
+
+                function find(start, step) {
+                    for (let i = start; i >= 0 && i < buttons.length; i += step) {
+                        const button = buttons[i];
+                        if (!list.contains(button) || listOf(button.parentElement) !== list) continue;
+                        if (button.matches(':disabled') || isOn(button.parentElement.getAttribute('disabled'))) continue;
+                        if (button.closest('[inert]')) continue;
+                        if (button.getClientRects().length && getComputedStyle(button).visibility === 'visible') return button;
+                    }
+                }
+                const target = find(at + 1, 1) || find(at - 1, -1) || group;
+                if (target) target.focus();
+            }, 0);
+            focusTimers.set(list, timer);
+        }
+
         // What its letters reach, for centring them down (tag.css): short letters only ("success": no capital, digit,
         // tall letter or other mark) are centred by the lowercase height; a tail below the line (g, p, y) is counted.
         const TALL = /[^acegmnopqrsuvwxyz\s.,:;_~=+<>-]/;
@@ -9642,17 +9676,8 @@ angular.module('aui')
                         $q.when(result).finally(() => host.removeAttribute('aria-busy'));
                     });
 
-                    // removed while the focus was in it (the page's data let it go): to the next tag, else the previous
                     element.on('$destroy', () => {
-                        if (!host.contains(document.activeElement)) return;
-                        const tags = Array.from((host.closest('ul, ol, [role="list"]') || host.parentNode).querySelectorAll('aui-tag'));
-                        const at = tags.indexOf(host);
-                        const nearby = tags.slice(at + 1).concat(tags.slice(0, at).reverse())
-                            .map(tag => tag.querySelector('.aui-tag__remove'))
-                            .find(button => button && !isOn(button.closest('aui-tag').getAttribute('disabled')) && button.getClientRects().length);
-                        const group = host.closest('aui-tag-group');
-                        if (nearby) nearby.focus();
-                        else if (group) group.focus();   // the last of a group: the group itself
+                        if (host.contains(document.activeElement)) handOffFocus(host, remove);
                     });
                 }
 

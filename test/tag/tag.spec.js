@@ -382,6 +382,110 @@
             return {failing, kept};
         });
 
+    async function withGroup(labels, max, check) {
+        const $compile = angular.element(document.body).injector().get('$compile');
+        const s = scope().$new();
+        s.labels = labels;
+        s.drop = label => { s.labels.splice(s.labels.indexOf(label), 1); };
+        const el = $compile(`<aui-tag-group max="${max}">
+            <aui-tag ng-repeat="label in labels track by label" closable ng-disabled="label === 'Off'" on-close="drop(label)">{{ label }}</aui-tag>
+        </aui-tag-group>`)(s);
+        document.body.appendChild(el[0]);
+        try {
+            s.$digest();
+            await sleep(0);
+            return await check(s, el[0], Array.from(el[0].querySelectorAll('.aui-tag__remove')));
+        } finally {
+            s.$destroy();
+            el.remove();
+        }
+    }
+
+    function bulkRemoval(keep) {
+        const labels = Array.from({length: 40}, (_, i) => 'Tag ' + i);
+        return withGroup(labels, labels.length, async (s, group, buttons) => {
+            buttons[0].focus();
+            let moves = 0;
+            let scanned = 0;
+            group.addEventListener('focusin', () => { moves += 1; });
+            // Count the entries returned by list scans, independent of the speed of the machine.
+            [group, group.querySelector('.aui-tag-group__items')].forEach(list => {
+                const query = list.querySelectorAll.bind(list);
+                list.querySelectorAll = selector => {
+                    const matches = query(selector);
+                    scanned += matches.length;
+                    return matches;
+                };
+            });
+            s.$apply(() => { s.labels = labels.slice(labels.length - keep); });
+            await sleep(0);
+            const target = keep ? buttons[buttons.length - keep] : group;
+            return {moves, linear: scanned <= 2 * buttons.length, focused: document.activeElement === target};
+        });
+    }
+
+    T('TG17 bulk removal keeps list scans linear and focuses the first survivor directly',
+        {moves: 1, linear: true, focused: true}, () => bulkRemoval(2));
+
+    T('TG18 removing all tags with the first focused hands focus straight to the group',
+        {moves: 1, linear: true, focused: true}, () => bulkRemoval(0));
+
+    function removeVisible(labels, max, index) {
+        return withGroup(labels, max, async (s, group, buttons) => {
+            buttons[index].focus();
+            click(buttons[index]);
+            await sleep(0);
+            return buttons.indexOf(document.activeElement);
+        });
+    }
+
+    T('TG19 max 1: removing the only visible tag focuses the newly revealed one',
+        1, () => removeVisible(['A', 'B', 'C'], 1, 0));
+
+    T('TG20 max 2: the newly revealed next tag wins over the previous one',
+        2, () => removeVisible(['A', 'B', 'C'], 2, 1));
+
+    T('TG21 a disabled neighbour is skipped on the way to the newly revealed tag',
+        2, () => removeVisible(['A', 'Off', 'C'], 2, 0));
+
+    T('TG22 on-close opens a dialog after the digest: no other tag takes focus even briefly',
+        {removed: true, dialog: true, moves: 0}, () => withGroup(['A', 'B'], 2, async (s, group, buttons) => {
+            const dialog = document.createElement('dialog');
+            const ok = dialog.appendChild(document.createElement('button'));
+            document.body.appendChild(dialog);
+            try {
+                buttons[0].focus();
+                let moves = 0;
+                group.addEventListener('focusin', () => { moves += 1; });
+                s.drop = () => {
+                    s.labels.shift();
+                    // A non-modal dialog leaves the other buttons focusable, so a late handoff would steal focus.
+                    s.$$postDigest(() => {
+                        dialog.show();
+                        ok.focus();
+                    });
+                };
+                click(buttons[0]);
+                await sleep(0);
+                return {removed: !buttons[0].isConnected, dialog: document.activeElement === ok, moves};
+            } finally {
+                dialog.close();
+                dialog.remove();
+            }
+        }));
+
+    T('TG23 a second focused removal in the same turn uses the latest list and hands off focus only once',
+        {moves: 1, focused: true}, () => withGroup(['A', 'B'], 2, async (s, group, buttons) => {
+            buttons[0].focus();
+            let moves = 0;
+            buttons[1].addEventListener('focus', () => { moves += 1; });
+            s.$apply(() => { s.labels = ['B', 'C']; });
+            group.querySelectorAll('.aui-tag__remove')[1].focus();
+            s.$apply(() => s.drop('C'));
+            await sleep(0);
+            return {moves, focused: document.activeElement === buttons[1]};
+        }));
+
     T('TG0 no Angular errors on the page',
         {errors: []},
         async () => ({errors: AuiTest.angularErrors()}));

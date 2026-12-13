@@ -193,6 +193,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-tag`: removing many tags at once with the focus in the first one moved the focus through every removed tag (40
+  tags: 40 moves, a scan of the list each time); in a group showing `max` tags it went to a previous tag instead of the
+  one shown in place of the removed one. The focus now moves once, when the removal is done: to the next tag that shows
+  (in a group, the one revealed), else the previous, else the group; a disabled or hidden tag is passed over, and a
+  focus the page has moved elsewhere (a dialog) stays there.
 - `aui-popover`: its own trigger (the edit icon, with or without its text) sat 3px higher than the text beside it in a
   row lined up by the text's baseline (`align-items: baseline`), and so higher than an `aui-button` with the same icon
   and text: it took the drawn icon's bottom edge as its baseline. It takes its text's now, as `aui-button` does;
