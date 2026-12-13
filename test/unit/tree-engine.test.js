@@ -46,6 +46,35 @@ function sampleNested() {
     ];
 }
 
+test('a page at the end of a lazy branch matches a fresh build, including sibling positions and checking', () => {
+    const roots = [{id: 1}, {id: 2}];
+    const first = [{id: 3, isLeaf: true}];
+    const next = [{id: 4, disabled: true, isLeaf: true}, {id: 5}];
+    const loaded = new Map([['k:2', first]]);
+    const index = E.build(roots, F, {lazy: true, loaded});
+    const original = index.byKey.get('3');
+    assert.equal(E.appendPage(index, index.byKey.get('2'), next, F, loaded), true);
+    loaded.set('k:2', first.concat(next));
+    const rebuilt = E.build(roots, F, {lazy: true, loaded});
+    assert.equal(index.byKey.get('3'), original);
+    assert.deepEqual(index, rebuilt);
+    const checked = E.conductCheck(index, new Set(['2']), node => node.disabled);
+    assert.deepEqual(keys(checked.checked), ['2', '3', '5']);
+    assert.equal(E.appendPage(index, null, [{id: 6}], F, loaded), false);   // the last root has children
+    assert.deepEqual(index, rebuilt);
+});
+
+test('paging roots accepts new keys and declines conflicting or nested pages without changing the index', () => {
+    const roots = [{id: 0, isLeaf: true}];
+    const index = E.build(roots, F, {lazy: true});
+    const page = [{id: 1, isLeaf: true}];
+    assert.equal(E.appendPage(index, null, page, F), true);
+    for (const items of [[{id: 2}, {id: '1'}], [{id: 2}, {id: 2}], [{id: 3, children: [{id: 4}]}], [{}]]) {
+        assert.equal(E.appendPage(index, null, items, F), false);
+        assert.deepEqual(index, E.build(roots.concat(page), F, {lazy: true}));
+    }
+});
+
 // ---------------------------------------------------------------- kit
 test('kit.isSelectionKey matches the aui-select rule', () => {
     assert.equal(kit.isSelectionKey('a'), true);

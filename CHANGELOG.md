@@ -75,6 +75,42 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- `aui-input` costs less on pages with many fields: a key that changes nothing (a letter typed, an arrow, a refused key
+  or paste) no longer runs a page digest (the input event's own digest takes the edit; Enter runs one for its actions),
+  and a form or cell field with a fixed text or number type builds only the optional parts (affixes, clear button,
+  eye, count, label, message line, width style, api watch) whose attributes it has. On a page with 393 editable rows:
+  half the digests while typing, and 22,000 fewer watchers (111,181 to 89,180).
+- `aui-button` costs less on pages with many buttons: the labels of the buttons linked in one digest are checked
+  together at its end (all reads, then all writes, before the next frame) instead of each button reading the page's
+  styles as it links; a label of the page's own markup, which page CSS can hide, is still checked at once. `expanded`
+  follows its expression with one watch on the page's scope, so a row's disclosures change in the row's own digest.
+  Loading 1,000 products (3,012 buttons): about 50 style recalculations instead of 2,900; opening 393 rows: 52 digests
+  instead of 101.
+- `aui-select` costs less on pages with many fields: a single select with local options (no `load-options`, `multiple`,
+  `selected-items` or lookups) keeps only the watches of the options written on it (`searchable`, `disabled-values`,
+  `max-tag-count` and its tag fitting, `selected-labels`, `value-options`, `api`, `auto-select-on-single-required`).
+  393 open rows (440 selects): 3,016 fewer watchers (89,184 to 86,168).
+- `aui-checkbox` / `aui-checkbox-group` cost less in tables: only a box beside its label text is fitted to the
+  label's font (a box without a label, or in a bordered field, is centred by CSS and needs no measuring), one
+  measurement per font for every box linked together, again once a loading font is in. Loading 1,000 products: no style
+  reads or size observers for the rows' boxes (3,800 reads and 1,900 observers before).
+- `aui-input` costs less inside a page form: the box's own form no longer joins the page form and leaves it again
+  for every field (AngularJS went through the page form's controls and every error key on each removal), the form's
+  reset listener is added without a lookup among its named fields, and a valid box is not cleared of a custom error it
+  does not have. 393 open rows (1,965 fields) inside a form: opening them took about 7.4 s instead of 10.5 s.
+- `aui-pagination` measures its bar again only when something that sets its width changes (the parts, the sizes,
+  the page count and its digits, the texts): a page turn or a load no longer reads the page's layout (on a page of
+  1,000 products that read took 340-420 ms); a pager with parts given way still checks its room on each drawing.
+- `aui-tree-select` costs less: a closed field builds no rows until its first opening (50 closed fields of 80 options:
+  3,151 watchers instead of 7,251); only the rows in view (and the keyboard's row) are prepared for drawing (a pick in
+  a list of 20,000: 26 rows prepared instead of 20,000); a page of children loaded on demand is added to the index
+  instead of rebuilding it (100 pages of 200: one full build instead of 100); a held Enter, or an Enter or Space that
+  does nothing, no longer digests the whole page; closing the panel stops a local search still waiting for its pause.
+- `aui-date-picker` / `aui-time-picker` cost less in tables: a field whose type is written as one date or time (or not
+  written) is built without the range's end box and arrow (they were hidden; 32 watchers a field instead of 46), the
+  first texts of the date fields linked in one digest are measured together at its end (393 open rows: 102 layout
+  passes instead of 576), one font listener serves every field (also for fonts that load later), and the api watch is
+  kept only where api is written. 393 open rows: opened in 5.7 s instead of 6.9 s (6.8 s instead of 8.7 s in a form).
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The
@@ -157,6 +193,36 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-popover`: its own trigger (the edit icon, with or without its text) sat 3px higher than the text beside it in a
+  row lined up by the text's baseline (`align-items: baseline`), and so higher than an `aui-button` with the same icon
+  and text: it took the drawn icon's bottom edge as its baseline. It takes its text's now, as `aui-button` does;
+  nothing moves in other rows, and its accessible name is unchanged.
+- `aui-tree-select`: after a large branch closed (or the options were replaced) while the list was scrolled far down,
+  the panel stayed empty for seconds; the keyboard's row could leave the visible list when the rows were taller than
+  33px (a larger font scale) and the row height was not measured at opening; a failed older server search cancelled
+  the newer one waiting for its pause; a background refresh that came while the panel was open was never shown (the
+  next openings kept the old tree); a removed field kept two listeners of its hidden input, and a native form reset
+  failed when a control of the form was named like a form method; replaced options kept the open state of branches
+  no longer there; a node marked as a leaf kept children loaded for it before.
+- Lookups (`aui-tree-select`, `aui-select`): fields of one `lookup-group` could get labels from another data set when
+  one of them changed its params while a request was running (later requests of the group took that field's new
+  params); further requests of a lookup still started after the field was removed or asked again.
+- A field removed by the page's own focus handler during a press on it kept a document listener until the release.
+- `aui-date-picker` / `aui-time-picker`: a removed field kept its listeners and could still open or focus from a
+  pending callback; a native form reset failed when a control of the form was named like a form method; a width
+  measured as 0 (the measuring element hidden by page CSS) was kept and reused.
+- `aui-popover`: removed while the mouse was down on its trigger (or while the trigger took the focus, its on-open ran or
+  the card was being shown), it kept a document listener until the mouse was released and its own listeners in place,
+  and could add listeners after it had ended; they now go with it (its click stopper stays: clicks inside still stay
+  inside).
+- `aui-pagination`: the size select was cut when the pager started hidden (a tab) or its options changed while the
+  pager was narrow (it is measured whenever the bar is fitted, once visible); a compact pager at the end of a flex
+  footer brings its parts back when the footer widens, without waiting for a page change.
+- `aui-checkbox` / `aui-checkbox-group`: a removed box (its scope ended) whose element the page kept still changed the
+  model, called on-change and marked the field touched when that element was clicked or left; its listeners now go
+  with it, and a change queued behind a page action that removes it is dropped.
+- `aui-select`: `multiple` and the value changed in the same digest (a list with `multiple` turned on, one value with it
+  turned off) showed nothing selected; the new selection shows, and is checked in the new mode.
 - `aui-pagination`: the page size select is as wide as its widest option (measured when the options, the size or a
   font change; never narrower than before): at the small size "100 / page" was cut ("100 / pa..."), and "1000 / page"
   at every size. `max-page-size` (1000 by default, at most 100000) offers larger page sizes; sizes over 1000 were

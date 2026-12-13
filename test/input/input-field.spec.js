@@ -560,5 +560,239 @@
             return {unfocused, focused};
         });
 
+    // Count just the synchronous event, before the browser sends input for a real edit.
+    function digestsDuring(send) {
+        const root = scope().$root;
+        const digest = root.$digest;
+        let calls = 0;
+        root.$digest = function () {
+            calls++;
+            return digest.apply(this, arguments);
+        };
+        try {
+            send();
+            return calls;
+        } finally {
+            root.$digest = digest;
+        }
+    }
+
+    T('IF35 ordinary keys reach the page without a digest',
+        {digests: 0, heard: ['a', 'ArrowLeft'], prevented: []}, async () => {
+            const heard = [], prevented = [];
+            const listen = e => heard.push(e.key);
+            const parent = host('finish');
+            parent.addEventListener('keydown', listen);
+            try {
+                const digests = digestsDuring(() => {
+                    if (press(box('finish'), {key: 'a', keyCode: 65})) prevented.push('a');
+                    if (press(box('finish'), {key: 'ArrowLeft', keyCode: 37})) prevented.push('ArrowLeft');
+                    if (press(box('count-basic'), {key: 'b', keyCode: 66})) prevented.push('b');
+                });
+                return {digests, heard, prevented};
+            } finally {
+                parent.removeEventListener('keydown', listen);
+            }
+        });
+
+    T('IF36 composing Enter does nothing, plain Enter finishes once and uses the current digest if there is one',
+        {composing: 0, plain: 1, inside: 1, finishes: ['enter', 'enter']}, async () => {
+            apply(s => { s.finishes.length = 0; });
+            const input = box('finish');
+            const enter = {key: 'Enter', keyCode: 13, which: 13};
+            const composing = digestsDuring(() => {
+                press(input, Object.assign({}, enter, {isComposing: true}));
+                press(input, {key: 'Enter', keyCode: 229, which: 229});
+            });
+            const plain = digestsDuring(() => press(input, enter));
+            const inside = digestsDuring(() => apply(() => press(input, enter)));
+            return {composing, plain, inside, finishes: scope().finishes.slice()};
+        });
+
+    T('IF37 number keys and pastes are checked before insertion without a digest',
+        {digests: 0, blocked: ['e', 'ArrowDown', 'bad']}, async () => {
+            const input = box('prec');
+            const blocked = [];
+            const digests = digestsDuring(() => {
+                ['e', 'ArrowDown', '-', '.', '4'].forEach(key => {
+                    if (press(input, {key})) blocked.push(key);
+                });
+                if (press(input, {key: 'v', ctrlKey: true})) blocked.push('Ctrl+V');
+                if (press(input, {key: 'v', metaKey: true})) blocked.push('Cmd+V');
+                if (press(input, {key: 'a', keyCode: 229})) blocked.push('IME');
+                if (paste(input, 'bad')) blocked.push('bad');
+                if (paste(input, '-4.25')) blocked.push('-4.25');
+            });
+            return {digests, blocked};
+        });
+
+    T('IF38 only the live box handles keys and paste after a style change and scope destruction',
+        {old: [false, false], live: [true, true], gone: [false, false], finishes: ['enter']}, async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const s = scope().$new();
+            s.style = 'cell';
+            s.calls = [];
+            const field = $compile('<aui-input ng-model="amount" input-type="number" value-max-length="4" ' +
+                'input-style-type="{{style}}" on-finish="calls.push($event.type)"></aui-input>')(s);
+            const check = input => {
+                press(input, {key: 'Enter', keyCode: 13, which: 13});
+                return [press(input, {key: 'e'}), paste(input, 'bad')];
+            };
+            try {
+                s.$digest();
+                const first = field[0].querySelector('input');
+                s.$apply(() => { s.style = 'basic'; });
+                const second = field[0].querySelector('input');
+                const old = check(first);
+                const live = check(second);
+                s.$destroy();
+                return {old, live, gone: check(second), finishes: s.calls};
+            } finally {
+                if (!s.$$destroyed) s.$destroy();
+                field.remove();
+            }
+        });
+
+    function withField(attrs, check) {
+        const $compile = angular.element(document.body).injector().get('$compile');
+        const s = scope().$new();
+        s.opts = {};
+        const field = $compile('<aui-input ng-model="opts.value" ' + attrs + '></aui-input>')(s);
+        try {
+            s.$digest();
+            return check(field[0], s);
+        } finally {
+            s.$destroy();
+            field.remove();
+        }
+    }
+
+    T('IF39 fixed text and number boxes omit the watches for options the page did not declare',
+        {form: true, text: true, cell: true}, async () => {
+            // Count the field and its children only. The page watches the bindings on its own scope.
+            const watches = attrs => withField(attrs, el => angular.element(el).isolateScope().$$watchersCount);
+            const options = ['show-label="opts.on"', 'show-count="opts.on"', 'clearable="opts.on"', 'search="opts.on"',
+                'suffix-text="{{opts.unit}}"', 'hint-text="{{opts.hint}}"', 'width="{{opts.width}}"', 'api="opts.api"'];
+            const fewer = attrs => {
+                const plain = watches(attrs);
+                return options.every(option => watches(attrs + ' ' + option) > plain);
+            };
+            return {form: fewer('input-style-type="form"'), text: fewer('input-style-type="form" input-type="text"'),
+                cell: fewer('input-style-type="cell" input-type="number"')};
+        });
+
+    T('IF40 declared options that start unset can come and go, including label placement, descriptions and a replaced API',
+        {before: true, top: true, active: true, descriptions: ['3', 'kg', 'Help'], width: '160px', inside: true,
+            bound: true, replaced: true, after: true, released: true}, async () => {
+            const first = {}, second = {};
+            const out = withField('input-style-type="form" label-text="Amount" data-show-label="opts.on" ' +
+                'label-position="{{opts.position}}" clearable="opts.on" show-count="opts.on" search="opts.on" ' +
+                'suffix-text="{{opts.unit}}" ng-attr-hint-text="{{opts.hint}}" width="{{opts.width}}" api="opts.api"', (el, s) => {
+                const find = selector => el.querySelector(selector);
+                const empty = () => !find('label, .aui-control-clear, .aui-input--clearable-active, .aui-input__count, ' +
+                    '.aui-input__affix, .aui-field-message') && !find('input').hasAttribute('aria-describedby');
+                const before = empty();
+                s.$apply(() => { s.opts = {on: true, value: '123', position: 'top', unit: 'kg', hint: 'Help', width: 160, api: first}; });
+                const top = !!find('.aui-field-label');
+                const active = !!find('.aui-input--clearable-active .aui-control-clear') && !!find('.aui-input__search-icon');
+                const descriptions = find('input').getAttribute('aria-describedby').split(' ').map(id => find('#' + id).textContent);
+                const width = find('.aui-input').style.width;
+                const bound = typeof first.focus === 'function';
+                s.$apply(() => { s.opts.position = ''; s.opts.api = second; });
+                const inside = !!find('.aui-control-label') && !find('.aui-field-label');
+                const replaced = !first.focus && typeof second.focus === 'function';
+                s.$apply(() => { s.opts.on = false; s.opts.unit = ''; s.opts.hint = ''; s.opts.width = ''; });
+                return {before, top, active, descriptions, width, inside, bound, replaced, after: empty() && !find('.aui-input').style.width};
+            });
+            out.released = !second.focus;
+            return out;
+        });
+
+    T('IF41 a type set from an expression can still switch boxes', {types: ['INPUT', 'TEXTAREA', 'INPUT']}, async () =>
+        ({types: withField('input-style-type="form" input-type="{{opts.type}}"', (el, s) =>
+            ['text', 'textarea', 'text'].map(type => {
+                s.$apply(() => { s.opts.type = type; });
+                return el.querySelector('input, textarea').nodeName;
+            }))}));
+
+    T('IF42 a cell without a counter still validates its length', {count: false, errors: ['maxlength']}, async () =>
+        withField('input-style-type="cell" value-max-length="3"', el => {
+            type(el.querySelector('input'), 'abcd');
+            return {count: !!el.querySelector('.aui-input__count'), errors: errors(angular.element(el).controller('ngModel'))};
+        }));
+
+    T('IF43 only the host joins and leaves the page form, even while the box changes style or type',
+        {added: ['title'], removed: ['title'], boxes: ['INPUT', 'INPUT', 'TEXTAREA'], registered: true, data: ['New']}, async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const s = scope().$new();
+            const page = $compile('<form name="outer"></form>')(s);
+            const field = angular.element('<aui-input name="title" ng-model="text" input-style-type="{{style}}" input-type="{{kind}}"></aui-input>');
+            const added = [], removed = [], boxes = [];
+            const add = s.outer.$addControl, remove = s.outer.$removeControl;
+            s.outer.$addControl = ctrl => { added.push(ctrl.$name); add(ctrl); };
+            s.outer.$removeControl = ctrl => { removed.push(ctrl.$name); remove(ctrl); };
+            page.append(field);
+            try {
+                s.$apply(() => $compile(field)(s));
+                const hostModel = field.controller('ngModel');
+                let registered = true;
+                for (const [style, kind] of [['basic', 'text'], ['form', 'text'], ['form', 'textarea']]) {
+                    s.$apply(() => { s.style = style; s.kind = kind; });
+                    const input = field[0].querySelector('input, textarea');
+                    boxes.push(input.nodeName);
+                    const inner = angular.element(input).controller('form');
+                    registered = registered && s.outer.title === hostModel && field.children().controller('form') === s.outer && inner !== s.outer &&
+                        inner.title === angular.element(input).controller('ngModel') && input.form === page[0];
+                }
+                type(field[0].querySelector('textarea'), 'New');
+                const data = new FormData(page[0]).getAll('title');
+                s.$destroy();
+                return {added, removed, boxes, registered, data};
+            } finally {
+                if (!s.$$destroyed) s.$destroy();
+                page.remove();
+            }
+        });
+
+    T('IF44 precision skips redundant native clears and still clears an existing custom error',
+        {redundant: 0, states: [false, true, false, false]}, async () =>
+            withField('input-type="number" precision="0" min="0.5"', el => {
+                const input = el.querySelector('input');
+                const set = input.setCustomValidity;
+                let redundant = 0;
+                input.setCustomValidity = function (message) {
+                    if (!message && !this.validity.customError) redundant++;
+                    set.call(this, message);
+                };
+                const states = ['1', '1.25', '2'].map(text => {
+                    type(input, text);
+                    return input.validity.customError;
+                });
+                input.setCustomValidity('External error');
+                angular.element(input).controller('ngModel').$validate();
+                states.push(input.validity.customError);
+                return {redundant, states};
+            }));
+
+    T('IF45 native reset still follows the model when a form control shadows a listener method',
+        {value: 'Edited', model: 'Edited'}, async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const s = scope().$new();
+            const page = angular.element('<form><input name="addEventListener"><input name="removeEventListener"></form>');
+            const field = angular.element('<aui-input ng-model="text"></aui-input>');
+            page.append(field);
+            try {
+                s.$apply(() => $compile(field)(s));
+                const input = field[0].querySelector('input');
+                type(input, 'Edited');
+                page[0].reset();
+                await sleep(20);
+                return {value: input.value, model: s.text};
+            } finally {
+                s.$destroy();
+                page.remove();
+            }
+        });
+
     AuiTest.run('aui-input: the page form, options, show-count', tests, {delay: 0});
 })();

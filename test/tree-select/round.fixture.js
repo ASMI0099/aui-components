@@ -55,7 +55,7 @@ angular.module('auiTest', ['aui'])
         };
         $scope.state.tlOpts = [{id: 7, name: 'Old shelf'}, {id: 8, name: 'Other shelf'}];
         $scope.expOpts = [{id: 1, name: 'Parent', children: [{id: 11, name: 'Child'}]}];
-        $scope.apis = {lock: {}, exp: {}};
+        $scope.apis = {lock: {}, exp: {}, fresh: {}};
         $scope.expanded = [];
         // lookup-options: each request waits for the check
         $scope.requests = [];

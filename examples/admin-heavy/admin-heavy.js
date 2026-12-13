@@ -41,6 +41,7 @@
     ['delay', 'fail'].forEach(function (key) { if (query.has(key)) PASS_ON[key] = query.get(key); });
     const STORE_VIEWS = 'aui-admin-heavy.views';
     const STORE_COLUMNS = 'aui-admin-heavy.columns';
+    const STORE_KPIS = 'aui-admin-heavy.summary';
 
     /** The product table's columns: key, label, width (px); lead and actions always shown (and frozen). */
     const COLUMNS = [
@@ -194,6 +195,9 @@
                 vm.log = [];
                 vm.live = {on: false, text: '', busy: false};
                 vm.views = read(STORE_VIEWS, []);
+                // the figures over the table: shown by default, hidden or shown as last chosen on this browser
+                vm.kpisOpen = read(STORE_KPIS, true);
+                vm.toggleKpis = () => { vm.kpisOpen = !vm.kpisOpen; write(STORE_KPIS, vm.kpisOpen); };
                 const items = new Map();   // row id -> {item, sku, product}, of the loaded rows
 
                 // ---------------------------------------------------------- the API
@@ -736,6 +740,10 @@
                     });
                 };
                 vm.pages = () => Math.ceil(vm.total / vm.size);
+                // the row numbers (a CSS counter, no watcher per row): from the first row's place in the whole list, as wide as
+                // the page's largest number
+                vm.firstIndex = () => (vm.page - 1) * vm.size;
+                vm.indexDigits = () => String(vm.firstIndex() + vm.products.length).length;
                 vm.rangeText = () => (vm.total ? ((vm.page - 1) * vm.size + 1) + '-' + Math.min(vm.page * vm.size, vm.total) + ' of ' + vm.total : '0 products');
 
                 // A refused number and an empty optional box can both give the page undefined. A refused date can

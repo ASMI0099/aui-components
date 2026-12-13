@@ -445,5 +445,137 @@
             return {select: over('box-select'), tree: over('box-tree')};
         });
 
+    function withSelect(attrs, check) {
+        const $compile = angular.element(document.body).injector().get('$compile');
+        const s = scope().$new();
+        s.data = {value: 0, options: [{id: 0, label: 'Zero'}]};
+        const field = angular.element('<aui-select ng-model="data.value" options="data.options" ' + attrs + '></aui-select>');
+        try {
+            $compile(field)(s);
+            s.$digest();
+            return check(field, s);
+        } finally {
+            s.$destroy();
+            field.remove();
+        }
+    }
+
+    T('T35 a static single select watches only the optional features declared on it',
+        {optional: [1, 1, 1, 1, 1, 1, 1], general: [7, 7, 7]}, async () => {
+            // Count the field and its children only. The page watches the bindings on its own scope.
+            const count = attrs => withSelect(attrs, field => field.isolateScope().$$watchersCount);
+            const plain = count('');
+            const extra = attrs => count(attrs) - plain;
+            const optional = ['searchable="false"', 'disabled-values="data.locked"', 'selected-labels="data.labels"',
+                'value-options="data.known"', 'max-tag-count="data.limit"', 'data-api="data.api"', 'auto-select-on-single-required'];
+            const general = ['multiple="false"', 'selected-items="data.items"', 'lookup-enabled="false"'];
+            return {optional: optional.map(extra), general: general.map(extra)};
+        });
+
+    T('T36 the selected label follows an option replacement, a missing list, a reload and a model change',
+        {labels: ['Zero', 'Renamed', '0', 'Reloaded', 'One'], value: 1, form: '1'}, async () =>
+            withSelect('', (field, s) => {
+                const label = () => field[0].querySelector('.aui-select__display-text').textContent.trim();
+                const labels = [label()];
+                s.data.options[0] = {id: 0, label: 'Renamed'};
+                s.$digest();
+                labels.push(label());
+                s.data.options = null;
+                s.$digest();
+                labels.push(label());
+                s.data.options = [{id: 0, label: 'Reloaded'}, {id: 1, label: 'One'}];
+                s.$digest();
+                labels.push(label());
+                s.data.value = 1;
+                s.$digest();
+                labels.push(label());
+                return {labels, value: field[0].value, form: field[0].querySelector('.aui-select__hidden-input').value};
+            }));
+
+    T('T37 declared labels, value options and API can arrive later, change in place or be replaced',
+        {labels: ['Fallback', 'Changed', 'Known', 'Updated'], replaced: true, released: true}, async () => {
+            const first = {}, second = {};
+            const out = withSelect('selected-labels="data.labels" value-options="data.known" api="data.api"', (field, s) => {
+                const c = field.controller('auiSelect');
+                s.data.value = 2;
+                s.data.labels = {2: 'Fallback'};
+                s.data.api = first;
+                s.$digest();
+                const labels = [c.displayText];
+                s.data.labels[2] = 'Changed';
+                s.$digest();
+                labels.push(c.displayText);
+                s.data.known = [{id: 2, label: 'Known'}];
+                s.$digest();
+                labels.push(first.getSelectedItems()[0].label);
+                s.data.known[0].label = 'Updated';
+                s.data.api = second;
+                s.$digest();
+                labels.push(second.getSelectedItems()[0].label);
+                return {labels, replaced: !first.getSelectedItems};
+            });
+            out.released = !second.getSelectedItems;
+            return out;
+        });
+
+    T('T38 changing multiple and the model together formats and validates the new selection in both directions',
+        {many: {labels: ['Zero', 'One'], view: [0, 1], items: [0, 1], form: '0,1', valid: true},
+            one: {labels: ['Zero'], view: [0], items: [0], form: '0', valid: true}, pristine: true, changes: 0},
+        async () => withSelect('multiple="data.multi" selected-items="data.items" required ng-change="data.changed()" on-change="data.changed()"',
+            (field, s) => {
+                const model = field.controller('ngModel');
+                let changes = 0;
+                s.data.changed = () => { changes++; };
+                field.on('change', s.data.changed);
+                s.data.options.push({id: 1, label: 'One'});
+                s.$digest();
+                const switchTo = (multi, value) => {
+                    s.data.multi = multi;
+                    s.data.value = value;
+                    s.$digest();
+                    const labels = field[0].querySelectorAll('.aui-select__tag-text, .aui-select__display-text');
+                    return {labels: Array.from(labels, el => el.textContent.trim()), view: model.$viewValue.map(item => item.id),
+                        items: s.data.items.map(item => item.id), form: field[0].querySelector('.aui-select__hidden-input').value, valid: model.$valid};
+                };
+                const many = switchTo(true, [0, 1]);
+                const one = switchTo(false, 0);
+                return {many, one, pristine: model.$pristine, changes};
+            }));
+
+    T('T39 a one-time multiple binding can resolve with the model, then stays fixed even if the model changes shape',
+        {resolved: [0], frozen: true, wrongShape: []}, async () => withSelect('multiple="::data.multi"', (field, s) => {
+            const model = field.controller('ngModel');
+            s.data.multi = true;
+            s.data.value = [0];
+            s.$digest();
+            const resolved = model.$viewValue.map(item => item.id);
+            s.data.multi = false;
+            s.data.value = 0;
+            s.$digest();
+            return {resolved, frozen: field.controller('auiSelect').multiple, wrongShape: model.$viewValue};
+        }));
+
+    T('T40 a deferred pick after switching to multiple keeps the new selection through rollback and commit',
+        {pending: [0, 1], before: [0], restored: [0], committed: [0, 1], changes: 1},
+        async () => withSelect('multiple="data.multi" ng-model-options="{updateOn: \'blur\'}" on-change="data.changed()"', (field, s) => {
+            const model = field.controller('ngModel');
+            const view = () => model.$viewValue.map(item => item.id);
+            const pick = () => field.controller('auiSelect').selectOption(s.data.options[1], null, 'keyboard');
+            let changes = 0;
+            s.data.changed = () => { changes++; };
+            s.data.options.push({id: 1, label: 'One'});
+            s.$digest();
+            s.data.multi = true;
+            s.data.value = [0];
+            s.$digest();
+            pick();
+            const pending = view(), before = s.data.value;
+            model.$rollbackViewValue();
+            const restored = view();
+            pick();
+            s.$apply(() => model.$commitViewValue());
+            return {pending, before, restored, committed: s.data.value, changes};
+        }));
+
     AuiTest.run('aui-select: core', tests, {delay: 0});
 })();

@@ -367,6 +367,142 @@
             return out;
         });
 
+    T('DR23 fixed single dates and times link only one box; ranges and interpolated types keep both ends',
+        {counts: [1, 1, 1, 1, 2, 2, 2], arrows: 3, range: true}, async () => {
+            const s = scope().$new();
+            s.type = 'date';
+            const fields = svc('$compile')('<div><aui-date-picker></aui-date-picker><aui-time-picker></aui-time-picker>' +
+                '<aui-date-picker type="dates"></aui-date-picker><aui-date-picker type="datetime"></aui-date-picker>' +
+                '<aui-date-picker type="daterange"></aui-date-picker><aui-time-picker type="timerange"></aui-time-picker>' +
+                '<aui-date-picker type="{{type}}"></aui-date-picker></div>')(s);
+            try {
+                s.$digest();
+                const counts = Array.from(fields[0].children, el => el.querySelectorAll('[role="combobox"]').length);
+                const arrows = fields[0].querySelectorAll('.aui-date-picker__to').length;
+                const last = fields[0].lastElementChild;
+                const end = last.querySelector('[data-box="1"]');
+                s.$apply(() => { s.type = 'daterange'; });
+                return {counts, arrows, range: !!end && !end.disabled && !!last.querySelector('.aui-date-picker__bar')};
+            } finally {
+                s.$destroy();
+                fields.remove();
+            }
+        });
+
+    T('DR24 a batch of single dates writes the values and form before measuring; edits and removed fields are left alone',
+        {first: ['2001-03-10', '2001-03-11', 'day=2001-03-10'], reads: [0, 1], cut: true, typed: '2001-0'}, async () => {
+            const s = scope().$new();
+            s.days = ['2001-03-10', '2001-03-11', '2001-03-12', '2001-03-13'];
+            const form = angular.element('<form style="width:300px"><aui-date-picker name="day" ng-model="days[0]"></aui-date-picker>' +
+                '<aui-date-picker ng-model="days[1]"></aui-date-picker><aui-date-picker ng-model="days[2]"></aui-date-picker>' +
+                '<aui-date-picker ng-model="days[3]"></aui-date-picker></form>');
+            document.body.appendChild(form[0]);
+            try {
+                svc('$compile')(form)(s);
+                const boxes = form[0].querySelectorAll('[data-box="0"]');
+                const reads = [];
+                let first;
+                boxes.forEach((b, i) => Object.defineProperty(b, 'clientWidth', {get() {
+                    if (!first) first = [boxes[0].value, boxes[1].value, formEntries(form[0])[0]];
+                    reads.push(i);
+                    return i === 1 ? 54 : 200;
+                }}));
+                s.$$postDigest(() => {
+                    boxes[2].value = '2001-0';
+                    angular.element(form[0].lastElementChild).isolateScope().$destroy();
+                });
+                s.$digest();
+                const cut = boxes[1].value.endsWith('…') && boxes[1].parentNode.title === s.days[1];
+                return {first, reads, cut, typed: boxes[2].value};
+            } finally {
+                s.$destroy();
+                form.remove();
+            }
+        });
+
+    T('DR25 a font loading after the initial fit refits the display without replacing typed text',
+        {cut: true, typed: '2001-0', whole: true}, async () => {
+            const s = scope().$new();
+            s.day = '2001-04-10';
+            const fields = angular.element('<div style="width:320px"><aui-date-picker ng-model="day"></aui-date-picker>' +
+                '<aui-date-picker ng-model="day"></aui-date-picker></div>');
+            document.body.appendChild(fields[0]);
+            try {
+                s.$apply(() => svc('$compile')(fields)(s));
+                const boxes = fields[0].querySelectorAll('[data-box="0"]');
+                await AuiTest.frames(3);
+                boxes[1].value = '2001-0';
+                boxes[0].style.setProperty('font-size', '80px', 'important');
+                document.fonts.dispatchEvent(new Event('loadingdone'));
+                const cut = await until(() => boxes[0].value.endsWith('…') && boxes[0].parentNode.title === s.day, 500);
+                boxes[0].style.removeProperty('font-size');
+                document.fonts.dispatchEvent(new Event('loadingdone'));
+                const whole = await until(() => boxes[0].value === s.day && !boxes[0].parentNode.title, 500);
+                return {cut, typed: boxes[1].value, whole};
+            } finally {
+                s.$destroy();
+                fields.remove();
+            }
+        });
+
+    T('DR26 after destruction the retained panel no longer takes a press and the box leaves change events alone',
+        {press: true, changes: 1}, async () => {
+            const s = scope().$new();
+            const field = svc('$compile')('<aui-date-picker ng-model="day"></aui-date-picker>')(s);
+            let changes = 0;
+            field[0].onchange = () => { changes++; };
+            s.$digest();
+            s.$destroy();
+            field.remove();
+            const press = field[0].querySelector('.aui-date-picker__panel').dispatchEvent(new MouseEvent('mousedown', {cancelable: true}));
+            field[0].querySelector('[data-box="0"]').dispatchEvent(new Event('change', {bubbles: true}));
+            return {press, changes};
+        });
+
+    T('DR27 native reset still works when form controls have the names of event methods',
+        '2001-05-10', async () => {
+            const s = scope().$new();
+            s.day = '2001-05-10';
+            const form = angular.element('<form><input name="addEventListener"><input name="removeEventListener"></form>');
+            const field = angular.element('<aui-date-picker ng-model="day"></aui-date-picker>');
+            form.append(field);
+            document.body.appendChild(form[0]);
+            try {
+                s.$apply(() => svc('$compile')(field)(s));
+                form[0].reset();
+                await sleep(30);
+                return field[0].querySelector('[data-box="0"]').value;
+            } finally {
+                s.$destroy();
+                form.remove();
+            }
+        });
+
+    T('DR28 a hidden text measurement is retried when the field fits again',
+        {whole: '2001-07-09', cut: true}, async () => {
+            const s = scope().$new();
+            s.day = '2001-07-09';
+            const field = angular.element('<div style="width:110px"><aui-date-picker ng-model="day"></aui-date-picker></div>');
+            const style = document.createElement('style');
+            style.textContent = 'body > span[aria-hidden="true"], body > div > span[aria-hidden="true"] { display: none !important; }';
+            document.head.appendChild(style);
+            document.body.appendChild(field[0]);
+            try {
+                s.$apply(() => svc('$compile')(field)(s));
+                const box = field[0].querySelector('[data-box="0"]');
+                await AuiTest.frames(3);
+                const whole = box.value;
+                style.remove();
+                field[0].style.width = '95px';
+                const cut = await until(() => box.value.endsWith('…') && box.parentNode.title === s.day, 500);
+                return {whole, cut};
+            } finally {
+                style.remove();
+                s.$destroy();
+                field.remove();
+            }
+        });
+
     T('DR99 no Angular errors other than the ones thrown on purpose',
         {errors: []},
         async () => ({errors: window.__ngErrors.slice()}));

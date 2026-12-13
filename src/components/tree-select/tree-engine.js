@@ -102,7 +102,7 @@ angular.module('aui')
                     const fetched = loaded.get(node.sid);
                     if (Array.isArray(own) && own.length > 0) {
                         stack.push({list: own, i: 0, parent: node, out: node.children});
-                    } else if (!Array.isArray(own) && fetched) {
+                    } else if (!Array.isArray(own) && fetched && !node.leafHint) {
                         stack.push({list: fetched, i: 0, parent: node, out: node.children});
                     } else if (lazy && !Array.isArray(own) && !node.leafHint) {
                         node.children = null;
@@ -161,7 +161,7 @@ angular.module('aui')
                 items.forEach(function (node) {
                     if (node.children.length > 0) return;
                     const fetched = loaded.get(node.sid);
-                    if (fetched) {
+                    if (fetched && !node.leafHint) {
                         attachNested(fetched, node);
                     } else if (lazy && !node.leafHint) {
                         node.children = null;
@@ -198,6 +198,33 @@ angular.module('aui')
             }
 
             return {roots: roots, nodes: nodes, levels: levels, byKey: byKey, bySid: bySid, warnings: warnings};
+        }
+
+        // A page of new keyed siblings at the end of the tree cannot move any existing node in tree
+        // order or in its level. Validate the whole page before changing the index. For nested answers,
+        // ambiguous keys or insertions into the middle, the caller uses the ordinary full build.
+        function appendPage(index, parent, items, fields, loaded) {
+            const siblings = parent ? parent.children : index.roots;
+            if (!siblings || !siblings.length || siblings[siblings.length - 1] !== index.nodes[index.nodes.length - 1]
+                || fields.parent || index.warnings.length || !items.length) return false;
+            const page = build(items, fields, {lazy: true, loaded: loaded});
+            if (page.warnings.length || page.roots.length !== items.length || page.nodes.length !== items.length
+                || page.nodes.some(function (node) { return node.key === null || index.byKey.has(node.key); })) return false;
+
+            const depth = parent ? parent.depth + 1 : 0;
+            page.nodes.forEach(function (node) {
+                node.id = index.nodes.length + 1;
+                node.parent = parent;
+                node.depth = depth;
+                node.pos = siblings.length + 1;
+                siblings.push(node);
+                index.nodes.push(node);
+                index.levels[depth].push(node);
+                index.byKey.set(node.key, node);
+                index.bySid.set(node.sid, node);
+            });
+            siblings.forEach(function (node) { node.setSize = siblings.length; });
+            return true;
         }
 
         function kidsOf(node) {
@@ -357,7 +384,7 @@ angular.module('aui')
                     open = expanded.has(node.sid);
                 }
                 open = open && expandable && kids !== null;
-                rows.push({node: node, expandable: expandable, expanded: open});
+                rows.push({sid: node.sid, depth: node.depth, node: node, expandable: expandable, expanded: open});
                 if (open) {
                     for (let i = kids.length - 1; i >= 0; i -= 1) stack.push({node: kids[i], filtered: childFiltered});
                 }
@@ -399,6 +426,7 @@ angular.module('aui')
             ROOT_SID: ROOT_SID,
             keyOf: keyOf,
             build: build,
+            appendPage: appendPage,
             conductCheck: conductCheck,
             check: check,
             uncheck: uncheck,

@@ -134,9 +134,10 @@
             btn({text: 'Search', icon: 'search', variant: 'solid', intent: 'brand', size: 'sm', click: 'vm.search()'}) +
             `</div></div></div></div>`,
 
-        // the figures over the table: the activity and this page
+        // the figures over the table: the activity and this page; shown or hidden by the Summary button (hidden: not built)
         kpis: () =>
-            `<dl class="ah-kpis">` +
+            `<div class="ah-kpis-head">` + btn({text: 'Summary', size: 'sm', variant: 'ghost', click: 'vm.toggleKpis()', expanded: '!!vm.kpisOpen', controls: 'ah-kpis'}) + `</div>` +
+            `<div id="ah-kpis"><dl class="ah-kpis" ng-if="vm.kpisOpen">` +
             `<div><dt>Products in the activity</dt><dd>{{ vm.activity.productCount | number }}</dd><small>{{ vm.total | number }} match the filters</small></div>` +
             `<div><dt>On this page</dt><dd>{{ vm.sum.products | number }}</dd><small>{{ vm.sum.skus | number }} SKUs · {{ vm.sum.rows | number }} rows</small></div>` +
             `<div><dt>Active rows</dt><dd>{{ vm.activeRows | number }}</dd><small>{{ vm.sum.rows ? (vm.activeRows / vm.sum.rows * 100 | number: 0) : 0 }}% of the page</small></div>` +
@@ -144,7 +145,7 @@
             `<div ng-class="{'is-bad': vm.sum.belowCost}"><dt>Below cost</dt><dd>{{ vm.sum.belowCost | number }}</dd><small>rows loaded</small></div>` +
             `<div><dt>Average margin</dt><dd>{{ vm.sum.margin | number: 1 }}%</dd><small>discount {{ vm.sum.discount | number: 1 }}%</small></div>` +
             `<div><dt>Revenue, 30 days</dt><dd>{{ vm.sum.revenue | currency: '$': 0 }}</dd><small>{{ vm.sum.sales | number }} sold</small></div>` +
-            `</dl>`,
+            `</dl></div>`,
 
         // the table's top bar; with products selected, the batch bar instead
         toolbar: () =>
@@ -254,7 +255,7 @@
             const head = `<thead><tr>` + window.AH.COLUMNS.map(function (c) {
                 const resize = c.key === 'actions' ? '' : `<span class="ah-resize" ah-resize="${c.key}" ah-resize-done="vm.resized($key, $width)" aria-hidden="true"></span>`;
                 if (c.key === 'lead') {
-                    return th('lead', `<span class="ah-lead">` + C.check({model: 'vm.sel.all', aria: 'Select every product on this page', change: 'vm.selectAll(vm.sel.all)',
+                    return th('lead', `<span class="ah-lead"><span class="ah-index" aria-hidden="true">#</span>` + C.check({model: 'vm.sel.all', aria: 'Select every product on this page', change: 'vm.selectAll(vm.sel.all)',
                         indeterminate: 'vm.sel.count > 0 && vm.sel.count < vm.products.length', disabled: 'vm.loading || !vm.products.length'}) +
                         `<span class="ah-lead__toggle-head">SKUs</span><span class="ah-lead__text">Product</span>` +
                         `<span class="ah-sort" ng-if="vm.word">matches “{{ vm.word }}” marked</span></span>` + resize, ' ng-style="vm.widthOf(\'lead\')"');
@@ -268,7 +269,7 @@
             const product =
                 `<tbody class="ah-product" ng-repeat="p in vm.products track by p.id" ng-class="{'is-selected': p.selected}">` +
                 `<tr class="ah-product__row">` +
-                td('lead', `<span class="ah-lead">` + C.check({model: 'p.selected', aria: 'Select {{ ::p.code }}', change: 'vm.selChanged()'}) +
+                td('lead', `<span class="ah-lead"><span class="ah-index" aria-hidden="true"></span>` + C.check({model: 'p.selected', aria: 'Select {{ ::p.code }}', change: 'vm.selChanged()'}) +
                     btn({text: '{{ ::p.skuCount }} SKUs', size: 'sm', variant: 'ghost', click: 'vm.toggleProduct(p)', expanded: 'p.open && !p.closing',
                         controls: 'ah-product-{{ ::p.id }}'}) +
                     `<span class="ah-avatar" ng-attr-style="--ah-hue: {{ ::p.hue }}" aria-hidden="true">{{ ::p.initials }}</span>` +
@@ -309,7 +310,7 @@
                 `<tr class="ah-detail" ng-if="p.open"><td class="ah-detail__cell" colspan="${window.AH.COLUMNS.length}">` +
                 `<div class="ah-collapse" id="ah-product-{{ ::p.id }}" ah-collapse="p" ah-collapse-size="p.skus.length * 45" ah-collapse-done="vm.motionDone(p, $phase)">` +
                 skus + `</div></td></tr></tbody>`;
-            const rows = `<table class="ah-table" ng-style="{width: vm.tableWidth + 'px'}">` + head + product + `</table>` +
+            const rows = `<table class="ah-table" ng-attr-style="width: {{ vm.tableWidth }}px; counter-reset: ah-index {{ vm.firstIndex() }}; --ah-index-w: {{ vm.indexDigits() }}ch">` + head + product + `</table>` +
                 `<p class="ah-empty" ng-if="!vm.loading && !vm.products.length">No products match the filters.</p>`;
             return AH.IN_FORM ? `<form name="vm.tableForm" novalidate>${rows}</form>` : `<div>${rows}</div>`;
         },

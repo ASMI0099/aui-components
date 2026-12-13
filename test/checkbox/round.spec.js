@@ -253,6 +253,117 @@
             return out;
         });
 
+    async function withBoxes(html, check) {
+        const s = scope().$new();
+        s.items = [{value: 1, label: ''}];
+        s.values = [];
+        s.value = false;
+        s.label = 'Two';
+        const el = angular.element('<div>' + html + '</div>');
+        document.body.appendChild(el[0]);
+        try {
+            const compile = angular.element(document.body).injector().get('$compile');
+            s.$apply(() => compile(el)(s));
+            return await check(el[0], s);
+        } finally {
+            if (!s.$$destroyed) s.$destroy();
+            el.remove();
+        }
+    }
+
+    T('CB23 retained boxes no longer change the model or mark it touched after their scope ends',
+        {value: false, values: [], changes: 0, touched: [false, false]}, async () =>
+            withBoxes('<aui-checkbox ng-model="value" on-change="changed()"></aui-checkbox>' +
+                '<aui-checkbox-group ng-model="values" options="items" on-change="changed()"></aui-checkbox-group>', (el, s) => {
+                let changes = 0;
+                s.changed = () => { changes++; };
+                const models = Array.from(el.children, field => angular.element(field).controller('ngModel'));
+                const inputs = el.querySelectorAll('aui-checkbox input, .aui-checkbox-group__options input');
+                s.$destroy();
+                el.remove();
+                apply(() => inputs.forEach(input => {
+                    input.checked = true;
+                    input.dispatchEvent(new Event('change', {bubbles: true}));
+                    input.dispatchEvent(new FocusEvent('blur'));
+                    input.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+                }));
+                return {value: s.value, values: s.values, changes, touched: models.map(m => m.$touched)};
+            }));
+
+    const midpoint = root => root.style.getPropertyValue('--aui-checkbox-mid').trim();
+
+    T('CB24 only a box beside text needs font fitting, including when the label or border changes',
+        [false, true, false, true, false], async () =>
+            withBoxes('<aui-checkbox ng-model="value" label="{{words}}" aria-label="Choose" container-border="border"></aui-checkbox>',
+                async (el, s) => {
+                    const root = el.querySelector('.aui-checkbox');
+                    await frames(2);
+                    const fitted = [!!midpoint(root)];
+                    for (const [words, border] of [['A', false], ['A', true], ['B', false], ['   ', false]]) {
+                        s.$apply(() => { s.words = words; s.border = border; });
+                        fitted.push(!!midpoint(root));
+                    }
+                    return fitted;
+                }));
+
+    T('CB25 a group needs one font fit when an option or select-all has text outside a border',
+        [false, true, false, true, false], async () =>
+            withBoxes('<aui-checkbox-group ng-model="values" options="items" show-select-all="all" container-border="border"></aui-checkbox-group>',
+                (el, s) => {
+                    const root = el.querySelector('.aui-checkbox-group');
+                    const fitted = [!!midpoint(root)];
+                    for (const [label, all, border] of [['A', false, false], ['', false, false], ['', true, false], ['A', true, true]]) {
+                        s.$apply(() => { s.items[0].label = label; s.all = all; s.border = border; });
+                        fitted.push(!!midpoint(root));
+                    }
+                    return fitted;
+                }));
+
+    T('CB26 measure a loading font once per batch, then refit only the labels still using it',
+        {initial: 1, total: 2, live: '0.39em', bare: '', gone: '0.35em', back: '0.39em'}, async () => {
+            const proto = CanvasRenderingContext2D.prototype, original = proto.measureText;
+            const descriptor = Object.getOwnPropertyDescriptor(document, 'fonts');
+            let finish, reads = 0;
+            const fonts = {status: 'loading', ready: new Promise(resolve => { finish = resolve; })};
+            try {
+                Object.defineProperty(document, 'fonts', {configurable: true, value: fonts});
+                proto.measureText = function (text) {
+                    if (text !== '0123456789' || !this.font.includes('AuiLate')) return original.apply(this, arguments);
+                    reads++;
+                    return {actualBoundingBoxAscent: fonts.status === 'loading' ? 70 : 78};
+                };
+                const field = label => '<aui-checkbox style="font-family: AuiLate, sans-serif" ng-model="value" label="' + label + '"></aui-checkbox>';
+                return await withBoxes(field('One') + field('{{label}}') + field('Three') + field('Four'), async (el, s) => {
+                    const [live, bare, gone, back] = el.querySelectorAll('.aui-checkbox');
+                    const initial = reads;
+                    s.$apply(() => { s.label = ''; });
+                    angular.element(el.children[2]).isolateScope().$destroy();
+                    const detached = el.removeChild(el.lastElementChild);
+                    fonts.status = 'loaded';
+                    finish();
+                    await fonts.ready;
+                    el.appendChild(detached);
+                    await frames(3);
+                    return {initial, total: reads, live: midpoint(live), bare: midpoint(bare), gone: midpoint(gone), back: midpoint(back)};
+                });
+            } finally {
+                proto.measureText = original;
+                if (descriptor) Object.defineProperty(document, 'fonts', descriptor);
+                else delete document.fonts;
+            }
+        });
+
+    T('CB27 a page action already queued can remove the box before its change runs',
+        {value: false, changes: 0}, async () => withBoxes('<aui-checkbox ng-model="value" on-change="changed()"></aui-checkbox>', (el, s) => {
+            let changes = 0;
+            s.changed = () => { changes++; };
+            s.$evalAsync(() => s.$destroy());
+            const input = el.querySelector('input');
+            input.checked = true;
+            input.dispatchEvent(new Event('change', {bubbles: true}));
+            return {value: s.value, changes};
+        }));
+
     T('CB99 no Angular errors', {errors: []}, async () => ({errors: window.__ngErrors.slice()}));
 
     AuiTest.run('aui-* family: aui-checkbox, round checks', tests);

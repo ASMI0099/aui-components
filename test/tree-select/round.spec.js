@@ -408,6 +408,8 @@
     T('TR33 a field whose data is replaced again and again (new ids each time) lets go of the ids of the old rows (EQ02)',
         {bounded: true, empty: true},
         async () => {
+            // Only rendered rows need ids. Open the field and visit enough windows to exercise the sweep.
+            await open('ids');
             // the field's map of row ids: the Map whose values are its rows' ids ("...-n12")
             const realSet = Map.prototype.set;
             let ids = null;
@@ -417,7 +419,7 @@
             };
             try {
                 const sizes = [];
-                for (let round = 0; round < 4; round += 1) {
+                for (let round = 0; round < 12; round += 1) {
                     apply(s => { s.state.idOpts = Array.from({length: 2000}, (x, i) => ({id: round * 2000 + i + 1, name: 'Node ' + (round * 2000 + i + 1)})); });
                     await sleep(30);
                     sizes.push(ids ? ids.size : -1);
@@ -427,6 +429,7 @@
                 return {bounded: sizes.every(n => n >= 0 && n <= 2 * 2000 + 256), empty: !!ids && ids.size <= 256};
             } finally {
                 Map.prototype.set = realSet;
+                await close();
             }
         });
 
@@ -447,6 +450,125 @@
             } finally {
                 engine.pathLabel = real;
             }
+        });
+
+    T('TR35 the old request fails while the new search waits for its pause: the new search still runs',
+        {queries: ['A', 'AB'], error: false, shown: true},
+        async () => {
+            await open('st');
+            const box = host('st').querySelector('.aui-select__search-input');
+            const start = searches('st').length;
+            type(box, 'A');
+            await until(() => searches('st').length > start, 2000);
+            type(box, 'AB');
+            apply(() => searches('st')[start].answer.reject(new Error('old request failed')));
+            const error = ctrl('st').remoteState() === 'error';
+            await until(() => searches('st').length > start + 1, 1000);
+            const calls = searches('st').slice(start);
+            if (calls[1]) answer(calls[1], [{id: 9, name: 'AB'}]);
+            const shown = !!rowEl('st', 'AB');
+            await close();
+            return {queries: calls.map(c => c.query), error, shown};
+        });
+
+    T('TR36 a superseded answer cannot appear during the delay, even when typing back to the first query',
+        {stale: false, queries: ['A', 'A'], shown: true},
+        async () => {
+            await open('st');
+            const box = host('st').querySelector('.aui-select__search-input');
+            const start = searches('st').length;
+            type(box, 'A');
+            await until(() => searches('st').length > start, 2000);
+            type(box, 'a');
+            answer(searches('st')[start], [{id: 9, name: 'A stale'}]);
+            const stale = !!rowEl('st', 'A stale');
+            type(box, 'A ');
+            await until(() => searches('st').length > start + 1, 1000);
+            const calls = searches('st').slice(start);
+            if (calls[1]) answer(calls[1], [{id: 9, name: 'A fresh'}]);
+            const shown = !!rowEl('st', 'A fresh');
+            await close();
+            return {stale, queries: calls.map(c => c.query), shown};
+        });
+
+    T('TR37 a refresh while open replaces the rows, selected label and API record on the next opening',
+        {stable: true, rows: ['New', 'Extra'], selected: 'New', api: 'New', removed: null, requests: 2},
+        async () => {
+            await open('fresh');
+            answer(reqs('fresh')[0], [{id: 1, name: 'Old'}, {id: 2, name: 'Removed'}]);
+            apply(s => { s.m.fresh = 1; });
+            await close();   // longer than the cache TTL
+            await open('fresh');
+            answer(reqs('fresh')[1], [{id: 1, name: 'New'}, {id: 3, name: 'Extra'}]);
+            const stable = !!rowEl('fresh', 'Old') && scope().state.freshItems[0].name === 'Old';
+            await close();
+            await open('fresh');
+            const api = scope().apis.fresh;
+            const result = {stable, rows: ctrl('fresh').rows.map(r => r.node.label), selected: scope().state.freshItems[0].name,
+                api: api.getNode(1).name, removed: api.getNode(2), requests: reqs('fresh').length};
+            await close();
+            return result;
+        });
+
+    T('TR38 held, composing and unmatched Enter skip digests; the first highlight needs only the tree',
+        {held: true, ime: false, unmatched: true, highlighted: true, page: 0, local: 1, value: 2},
+        async () => {
+            await open('tvirt');
+            const box = host('tvirt').querySelector('.aui-select__search-input');
+            const root = scope().$root;
+            const own = angular.element(host('tvirt')).isolateScope();
+            const digest = root.$digest;
+            let page = 0;
+            let local = 0;
+            root.$digest = function () { page += 1; return digest.call(this); };
+            own.$digest = function () { local += 1; return digest.call(this); };
+            try {
+                const ime = AuiTest.key(box, 'Enter', {isComposing: true}).defaultPrevented;
+                AuiTest.key(box, 'Enter');
+                const highlighted = ctrl('tvirt').keyboardMode;
+                const held = AuiTest.key(box, 'Enter', {repeat: true}).defaultPrevented;
+                const before = local;
+                type(box, 'zzzz');
+                local = before;
+                const unmatched = AuiTest.key(box, 'Enter').defaultPrevented;
+                return {held, ime, unmatched, highlighted, page, local, value: scope().m.tvirt};
+            } finally {
+                delete root.$digest;
+                delete own.$digest;
+                await close();
+            }
+        });
+
+    T('TR39 Escape cancels the local search waiting for its pause',
+        {searches: 0, open: false},
+        async () => {
+            await open('big');
+            const box = host('big').querySelector('.aui-select__search-input');
+            const engine = angular.element(document.body).injector().get('auiTreeEngine');
+            const search = engine.search;
+            let calls = 0;
+            engine.search = function () { calls += 1; return search.apply(this, arguments); };
+            try {
+                type(box, 'Item');
+                AuiTest.key(box, 'Escape');
+                await sleep(300);
+                return {searches: calls, open: ctrl('big').isOpen};
+            } finally {
+                engine.search = search;
+            }
+        });
+
+    T('TR40 a dedicated lookup follows new params even while loading the tree stays disabled',
+        {asked: ['N', 'S'], shown: true},
+        async () => {
+            apply(s => { s.state.loStore = 'N'; s.m.lo = 9; });
+            await until(() => reqs('lo').length > 0, 2000);
+            apply(s => { s.state.loStore = 'S'; });
+            await until(() => reqs('lo').length > 1, 1000);
+            const calls = reqs('lo');
+            if (calls[1]) answer(calls[1], [{id: 9, name: 'South nine'}]);
+            answer(calls[0], [{id: 9, name: 'North nine'}]);
+            return {asked: calls.map(c => c.req.params.store), shown: text('lo').indexOf('South nine') >= 0};
         });
 
     T('TR23 no Angular errors on the page',

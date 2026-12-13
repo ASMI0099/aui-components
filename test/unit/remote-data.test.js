@@ -413,14 +413,14 @@ test('list: a failed background refresh waits a whole ttl before the next one', 
 
 // ---------------------------------------------------------------- lookups
 function makeLookup(server, options) {
-    const opts = Object.assign({chunk: 100, blocked: false, group: ''}, options || {});
+    const opts = Object.assign({chunk: 100, blocked: false, group: '', tag: 'x'}, options || {});
     const updates = [];
     const lookup = R.createLookup({
         run: server.load,
         keyOf: keyOf,
         chunkSize: () => opts.chunk,
         timeoutMs: () => 0,
-        paramsFor: () => ({tag: 'x'}),
+        paramsFor: () => ({tag: opts.tag}),
         blocked: () => opts.blocked,
         group: () => opts.group,
         onUpdate: () => updates.push(1),
@@ -506,6 +506,87 @@ test('lookup-group: members with the same group share one request; destroying on
     assert.equal(b.lookup.found('2').item.id, 2);
     assert.equal(c.lookup.found('4').item.id, 4);
 });
+
+// The first request can answer late even after cancellation. Hold it across a change of owner or params.
+function heldLookup() {
+    const first = defer();
+    const calls = [];
+    const member = (name, group) => makeLookup({load(req) {
+        const tag = req.params.tag;
+        calls.push([name, tag, req.values[0], req.pageSize]);
+        req.params.tag = 'edited by loader';
+        const answer = req.values.map(id => ({id, name: tag + id}));
+        return calls.length === 1 ? first.promise.then(() => answer) : answer;
+    }}, {group, tag: 'N'});
+    return {first, calls, member};
+}
+
+test('lookup-group: the first member changing params cannot redirect the next chunk to its new dataset', async () => {
+    const {first, calls, member} = heldLookup();
+    const a = member('a', 'shops-N');
+    const b = member('b', 'shops-N');
+    want(a.lookup, items(100).map(i => i.id));
+    want(b.lookup, [101, 102]);
+    await until(() => calls.length > 0);
+    a.opts.tag = 'S';
+    a.opts.group = 'shops-S';
+    a.lookup.askAgain();
+    first.resolve();
+    await until(() => !b.lookup.pending('102') && !a.lookup.pending('1'));
+    assert.equal(b.lookup.found('101').item.name, 'N101');
+    assert.equal(a.lookup.found('1').item.name, 'S1');
+    assert.deepEqual(calls, [['a', 'N', 1, 100], ['b', 'N', 101, 2], ['a', 'S', 1, 100]]);
+});
+
+test('lookup-group: a switch of loader respects the smaller page limit too', async () => {
+    const {first, calls, member} = heldLookup();
+    const a = member('a', 'limits');
+    const b = member('b', 'limits');
+    a.opts.chunk = 2;
+    b.opts.chunk = 1;
+    want(a.lookup, [1, 2]);
+    want(b.lookup, [3, 4]);
+    await until(() => calls.length > 0);
+    a.lookup.destroy();
+    first.resolve();
+    await until(() => !b.lookup.pending('4'));
+    assert.deepEqual(calls.slice(1), [['b', 'N', 3, 1], ['b', 'N', 4, 1]]);
+    assert.equal(b.lookup.found('4').item.id, 4);
+});
+
+test('lookup-group: skip abandoned chunks and keep loading through the surviving member', async () => {
+    const {first, calls, member} = heldLookup();
+    const a = member('a', 'rows');
+    const b = member('b', 'rows');
+    want(a.lookup, items(200).map(i => i.id));
+    want(b.lookup, [201]);
+    await until(() => calls.length > 0);
+    a.lookup.destroy();
+    first.resolve();
+    await until(() => !b.lookup.pending('201'));
+    assert.deepEqual(calls, [['a', 'N', 1, 100], ['b', 'N', 201, 1]]);
+    assert.equal(b.lookup.found('201').item.name, 'N201');
+});
+
+for (const action of ['destroy', 'forget', 'askAgain']) {
+    test('lookup: ' + action + ' prevents a late answer from sending obsolete chunks', async () => {
+        const {first, calls, member} = heldLookup();
+        const {lookup, opts} = member('a', '');
+        want(lookup, items(201).map(i => i.id));
+        await until(() => calls.length > 0);
+        opts.tag = 'S';
+        lookup[action]();
+        first.resolve();
+        await sleep(0);   // drain the promises chained to the late answer
+        const expected = [['a', 'N', 1, 100]];
+        if (action === 'askAgain') {
+            await until(() => !lookup.pending('201'));
+            expected.push(['a', 'S', 1, 100], ['a', 'S', 101, 100], ['a', 'S', 201, 1]);
+            assert.equal(lookup.found('201').item.name, 'S201');
+        }
+        assert.deepEqual(calls, expected);
+    });
+}
 
 // ---------------------------------------------------------------- review round
 test('a request answered in time is never aborted afterwards by its timeout', async () => {

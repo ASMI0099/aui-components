@@ -523,14 +523,17 @@ angular.module('aui')
         // lookup-group: lookups of several components with the same group (and params) go out together.
         const groups = new Map();
 
-        function runChunks(runner, values, deliver, tickets) {
+        // A chunk can wait behind another request. Send it only through a member still asking for its values,
+        // with the params of the batch (each call gets its own copy, even if the loader edits the request).
+        function runChunks(values, params, size, runnerFor, deliver, tickets) {
             const keys = Array.from(values.keys());
-            const size = Math.max(1, Math.floor(runner.chunkSize()) || LOOKUP_CHUNK);
             let chain = $q.when();
             for (let i = 0; i < keys.length; i += size) {
                 const chunk = keys.slice(i, i + size);
                 chain = chain.then(function () {
-                    return runChunk(runner, chunk, values, deliver, tickets);
+                    const runner = runnerFor(chunk);
+                    if (!runner) return;
+                    return runChunk(runner, chunk, values, keys.length > size ? angular.copy(params) : params, deliver, tickets);
                 }).then(null, function (error) {
                     logFailure('looking up values', error);
                     chunk.forEach(function (key) { deliver(key, 'failed'); });
@@ -539,7 +542,7 @@ angular.module('aui')
             return chain;
         }
 
-        function runChunk(runner, chunk, values, deliver, tickets) {
+        function runChunk(runner, chunk, values, params, deliver, tickets) {
             const ticket = newTicket();
             tickets.add(ticket);
             const request = {
@@ -550,7 +553,7 @@ angular.module('aui')
                 offset: 0,
                 cursor: undefined,
                 values: chunk.map(function (key) { return values.get(key); }),
-                params: runner.paramsFor()
+                params: params
             };
             return send(runner.run, request, ticket, runner.timeoutMs()).then(function (answer) {
                 tickets.delete(ticket);
@@ -595,9 +598,7 @@ angular.module('aui')
             let destroyed = false;
             const runner = {
                 run: cfg.run,
-                chunkSize: cfg.chunkSize,
                 timeoutMs: cfg.timeoutMs,
-                paramsFor: cfg.paramsFor,
                 scan: cfg.scan || function (answer) { return scanItems(answer, cfg.keyOf); },
                 warn: cfg.warn
             };
@@ -607,11 +608,19 @@ angular.module('aui')
             // earlier one that comes late (the value picked again since, or asked again for new params) is dropped.
             let asks = 0;
 
-            function deliver(key, result, ask) {
-                if (destroyed) return;
+            function currentAsk(key, ask) {
                 const entry = entries.get(key);
-                if (!entry || entry.state !== 'pending') return;   // no longer selected
-                if (entry.ask !== ask) return;                      // the answer of an earlier asking
+                return entry && entry.state === 'pending' && entry.ask === ask ? entry : null;
+            }
+
+            function stopOwnRequests() {
+                tickets.forEach(stopTicket);
+                tickets.clear();
+            }
+
+            function deliver(key, result, ask) {
+                const entry = currentAsk(key, ask);
+                if (!entry) return;
                 if (result === 'failed') {
                     entry.state = 'failed';
                 } else if (result) {
@@ -644,15 +653,23 @@ angular.module('aui')
                 });
                 if (batch.size === 0) return;
                 const groupKey = cfg.group();
+                const size = Math.max(1, Math.floor(cfg.chunkSize()) || LOOKUP_CHUNK);
                 if (!groupKey) {
-                    runChunks(runner, batch, function (key, result) { deliver(key, result, asked.get(key)); }, tickets).then(notify);
+                    const runnerFor = function (keys) {
+                        return keys.some(function (key) { return currentAsk(key, asked.get(key)); }) ? runner : null;
+                    };
+                    runChunks(batch, cfg.paramsFor(), size, runnerFor, function (key, result) {
+                        deliver(key, result, asked.get(key));
+                    }, tickets).then(notify);
                     return;
                 }
                 let group = groups.get(groupKey);
                 if (!group) {
-                    group = {values: new Map(), members: new Map(), scheduled: false};
+                    group = {values: new Map(), members: new Map(), params: cfg.paramsFor(), size: size, scheduled: false};
                     groups.set(groupKey, group);
                 }
+                // A later chunk may run through a different field with a smaller page limit.
+                group.size = Math.min(group.size, size);
                 batch.forEach(function (value, key) {
                     group.values.set(key, value);
                     if (!group.members.has(key)) group.members.set(key, new Map());   // member -> its asking's number
@@ -664,18 +681,19 @@ angular.module('aui')
                     // waits a moment for all of them.
                     $timeout(function () {
                         groups.delete(groupKey);
-                        // The group's requests belong to no single member: destroying one member does not stop them.
-                        // They run with the function of a member that is still alive.
-                        let live = null;
-                        group.members.forEach(function (members) {
-                            members.forEach(function (ask, member) {
-                                if (!live && member.alive()) live = member.runner;
+                        const runnerFor = function (keys) {
+                            let live = null;
+                            keys.some(function (key) {
+                                group.members.get(key).forEach(function (ask, member) {
+                                    if (!live && member.currentAsk(key, ask)) live = member.runner;
+                                });
+                                return !!live;
                             });
-                        });
-                        if (!live) return;
+                            return live;
+                        };
                         const listeners = new Set();
-                        runChunks(live, group.values, function (key, result) {
-                            (group.members.get(key) || new Map()).forEach(function (ask, member) {
+                        runChunks(group.values, group.params, group.size, runnerFor, function (key, result) {
+                            group.members.get(key).forEach(function (ask, member) {
                                 member.receive(key, result, ask);
                                 listeners.add(member);
                             });
@@ -728,6 +746,7 @@ angular.module('aui')
                  * data set is dropped when it comes). A value found before keeps its record until new data replaces it.
                  */
                 askAgain: function () {
+                    stopOwnRequests();
                     let queued = false;
                     entries.forEach(function (entry) {
                         if (entry.state !== 'pending' && entry.state !== 'queued') return;
@@ -739,6 +758,7 @@ angular.module('aui')
                 },
                 /** reload(): everything is asked again, found values too (their answers before are dropped). */
                 forget: function () {
+                    stopOwnRequests();
                     entries.clear();
                 },
                 /** Run what waited for blocked() to become false. */
@@ -761,12 +781,10 @@ angular.module('aui')
                 receive: deliver,
                 notify: notify,
                 runner: runner,
-                alive: function () { return !destroyed; },
+                currentAsk: currentAsk,
                 destroy: function () {
                     destroyed = true;
-                    tickets.forEach(stopTicket);
-                    tickets.clear();
-                    entries.clear();
+                    api.forget();
                 }
             };
             return api;

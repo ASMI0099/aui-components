@@ -123,6 +123,7 @@ angular.module('aui')
                 let token = 0;            // each opening and closing: what an older one still has under way is dropped
                 let closeTimer = null;
                 let stopTracking = null;
+                let stopTriggerPress = null;
                 let areas = [];           // while open: the trigger's own scrolling areas (see sideMiddleware)
                 let stopFocusLeave = null;
                 let dismiss = null;
@@ -184,12 +185,16 @@ angular.module('aui')
                     layOut();
                     // opens on the press of the mouse button, as aui-select does (on its click, a tenth of a second later,
                     // the opening felt slow); a click without a press (the keyboard, assistive technology) toggles too
-                    kit.onTriggerPress({
+                    stopTriggerPress = kit.onTriggerPress({
                         trigger: trigger,
                         focus: named,
                         ignore: OWN_PRESS,   // their press is theirs; their click toggles
                         enabled: function () { return !destroyed && !flag('disabled', false); },
-                        press: function () { toggle('press'); },
+                        press: function () {
+                            // Focusing the trigger can remove the popover before the kit starts listening for mouseup.
+                            if (destroyed) stopTriggerPress();
+                            else toggle('press');
+                        },
                         click: onTriggerClick
                     });
                     panel.addEventListener('click', onPanelClick);
@@ -200,7 +205,9 @@ angular.module('aui')
                         });
                     }
                     if (ownTrigger) trigger.addEventListener('pointerenter', tipCutText);
-                    root.addEventListener('click', function (event) { event.stopPropagation(); });
+                    // clicks inside stay inside (a row around it is not opened). Kept when the popover ends: it uses no
+                    // state, and a click whose own handler removed the popover still stops here, as before.
+                    root.addEventListener('click', stopClick);
                     root.addEventListener('keydown', onKeydown);
                     pageDigest = kit.createPageDigest($scope);
                     // is-open set by the page: followed when the page's value changes (a '=' binding gets no $onChanges);
@@ -223,6 +230,17 @@ angular.module('aui')
                     opened = false;
                     token += 1;
                     unlisten();
+                    if (stopTriggerPress) stopTriggerPress();
+                    if (root) {
+                        // all of them, whatever trigger-on is now (removing one never added does nothing)
+                        panel.removeEventListener('click', onPanelClick);
+                        [trigger, panel].forEach(function (el) {
+                            el.removeEventListener('pointerenter', onHover);
+                            el.removeEventListener('pointerleave', onHover);
+                        });
+                        trigger.removeEventListener('pointerenter', tipCutText);
+                        root.removeEventListener('keydown', onKeydown);
+                    }
                     if (stopTracking) stopTracking();
                     clearTimeout(closeTimer);
                     clearTimeout(hoverTimer);
@@ -322,7 +340,7 @@ angular.module('aui')
                  * or before the user's next input (kit.createPageDigest).
                  */
                 function settle() {
-                    if ($scope.$root.$$phase) return;
+                    if (destroyed || $scope.$root.$$phase) return;
                     if (setPageOpen || $ctrl.onOpen || $ctrl.onClose || $ctrl.onConfirm) pageDigest.owe();
                 }
 
@@ -339,7 +357,9 @@ angular.module('aui')
                 /** from: the trigger ('press', 'key': the focus goes into the card; 'hover'), or nothing (is-open, api.open()). */
                 function open(from) {
                     if (destroyed || opened || !panel) return;
-                    if ($ctrl.onOpen && callPage($ctrl.onOpen) === false) {
+                    const cancelled = $ctrl.onOpen && callPage($ctrl.onOpen) === false;
+                    if (destroyed) return;
+                    if (cancelled) {
                         setOpen(false);
                         settle();
                         return;
@@ -369,6 +389,7 @@ angular.module('aui')
                     panel.classList.add(SHOWN);
                     if (usePopover) {
                         try { panel.showPopover(); } catch (e) { /* not in the page */ }
+                        if (myToken !== token) return;   // beforetoggle can close or remove the card
                     }
                     // named by its title when it shows one
                     if ($ctrl.titleOn()) panel.setAttribute('aria-labelledby', $ctrl.uid + '-title');
@@ -557,6 +578,8 @@ angular.module('aui')
                 function closeFromOutside() {
                     if (kit.readFlag($attrs, 'closeOnClickOutside', $ctrl.closeOnClickOutside, true)) close(false);
                 }
+
+                function stopClick(event) { event.stopPropagation(); }
 
                 function onTriggerClick(event, afterPress) {
                     // one press, one toggle: its own click, and the second click a label in the trigger sends its control
