@@ -364,6 +364,33 @@
             return {value: s.value, changes};
         }));
 
+    T('CB28 bare boxes need no positioned parts; the native target and both marks stay centred, including an inherited size',
+        {positioned: 0, targets: true, centred: true, marks: true}, async () =>
+            withBoxes('<aui-checkbox ng-model="value"></aui-checkbox>' +
+                '<aui-checkbox ng-model="value" size="inherit" style="font-size:32px"></aui-checkbox>', el => {
+                const inputs = Array.from(el.querySelectorAll('input'));
+                // A page that centres the contents of spans must not shrink the empty mark elements.
+                inputs.forEach(input => { input.nextElementSibling.style.placeItems = 'center'; });
+                const targets = inputs.map(input => input.getBoundingClientRect());
+                const boxes = inputs.map(input => input.nextElementSibling.getBoundingClientRect());
+                const near = (a, b) => Math.abs(a - b) < 0.1;
+                const positioned = Array.from(el.querySelectorAll('.aui-checkbox, .aui-checkbox__control, input, .aui-checkbox__box'))
+                    .filter(part => getComputedStyle(part).position !== 'static').length;
+                return {
+                    positioned,
+                    targets: boxes[0].width === 16 && boxes[0].height === 16 && targets[0].width === 24 && targets[0].height === 24 &&
+                        boxes[1].width === 32 && boxes[1].height === 32 &&
+                        targets[1].width >= boxes[1].width && targets[1].height >= boxes[1].height,
+                    centred: boxes.every((b, i) => near(b.left + b.width / 2, targets[i].left + targets[i].width / 2) &&
+                        near(b.top + b.height / 2, targets[i].top + targets[i].height / 2)),
+                    marks: inputs.every(input => ['::before', '::after'].every(part => {
+                        const box = input.nextElementSibling, mark = getComputedStyle(box, part);
+                        return mark.position === 'static' && Math.round(parseFloat(mark.width)) === box.clientWidth &&
+                            Math.round(parseFloat(mark.height)) === box.clientHeight;
+                    }))
+                };
+            }));
+
     T('CB99 no Angular errors', {errors: []}, async () => ({errors: window.__ngErrors.slice()}));
 
     AuiTest.run('aui-* family: aui-checkbox, round checks', tests);

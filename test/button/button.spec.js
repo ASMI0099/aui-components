@@ -1093,5 +1093,22 @@
             }
         });
 
+    T('B65 a lone SVG needs no positioned wrapper; a spinner stays centred and a page icon font keeps its anchor',
+        {idle: 'static', font: 'relative', centred: true, after: 'static'}, async () => {
+            const icon = id => btn(id).querySelector('.aui-button__icon');
+            const position = id => getComputedStyle(icon(id)).position;
+            const idle = position('b-load-icon'), font = position('b-fa');
+            let centred;
+            try {
+                apply(s => { s.state.loading = true; });
+                const anchor = icon('b-load-icon');
+                const a = rect(anchor), b = rect(anchor.querySelector('.aui-button__spinner'));
+                centred = near(a.left + a.width / 2, b.left + b.width / 2) && near(a.top + a.height / 2, b.top + b.height / 2);
+            } finally {
+                apply(s => { s.state.loading = false; });
+            }
+            return {idle, font, centred, after: position('b-load-icon')};
+        });
+
     AuiTest.run('aui-* family: aui-button', tests);
 })();

@@ -2231,6 +2231,11 @@ aui-button {
     justify-content: center;
     line-height: 1;
 }
+/* A built-in SVG alone needs no positioned box for pointer hit testing. Adding the spinner restores
+   its anchor; a page's icon font always keeps its own. */
+.aui-button__icon:has(> svg.aui-button__svg:only-child):not(#aui):not(#aui), .aui-button__icon:has(> svg.aui-button__svg:only-child)#aui#aui {
+    position: static !important;
+}
 /* the icon's box gives the text's baseline (an empty line of the text's font and line height, in its middle as the
    text is in the button's): a row that lines its buttons up by their text (align-items: baseline) keeps a button with
    an icon - or its spinner - before the text on the line of the others (it took the icon's bottom edge and sat 3.25px
@@ -7978,14 +7983,6 @@ aui-checkbox-group {
     z-index: 1;
 }
 
-/* a box without a label (a table's rows): a 24px target around it, whatever its size (no 0px in the min(): the
-   minifier writes it 0, and min(0, a length) is invalid) */
-.aui-checkbox--bare .aui-checkbox__native:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__native#aui#aui {
-    inset: calc((min(var(--aui-checkbox-size), 24px) - 24px) / 2) !important;
-    width: auto !important;
-    height: auto !important;
-}
-
 .aui-checkbox__box:not(#aui):not(#aui), .aui-checkbox__box#aui#aui {
     position: absolute !important;
     inset: 0 !important;
@@ -8012,6 +8009,41 @@ aui-checkbox-group {
     background-color: var(--aui-checkbox-mark-color, #ffffff);
     opacity: 0;
     transition: opacity 0.12s ease-out;
+}
+
+/* Bare boxes repeat down tables. Stack the input and square, then the two marks, in single grid
+   cells: no positioned descendants for the browser to walk on every pointer move. */
+.aui-checkbox--bare:not(#aui):not(#aui), .aui-checkbox--bare#aui#aui,
+.aui-checkbox--bare .aui-checkbox__control:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__control#aui#aui {
+    position: static !important;
+}
+
+.aui-checkbox--bare .aui-checkbox__control:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__control#aui#aui,
+.aui-checkbox--bare .aui-checkbox__box:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__box#aui#aui {
+    display: grid !important;
+    grid-template: 100% / 100%;
+}
+
+.aui-checkbox--bare .aui-checkbox__native:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__native#aui#aui,
+.aui-checkbox--bare .aui-checkbox__box:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__box#aui#aui,
+.aui-checkbox--bare .aui-checkbox__box:not(#aui):not(#aui)::before, .aui-checkbox--bare .aui-checkbox__box#aui#aui::before,
+.aui-checkbox--bare .aui-checkbox__box:not(#aui):not(#aui)::after, .aui-checkbox--bare .aui-checkbox__box#aui#aui::after {
+    position: static !important;
+    grid-area: 1 / 1;
+    place-self: stretch;
+}
+
+.aui-checkbox--bare .aui-checkbox__box:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__box#aui#aui {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Keep the 24px target's original extension on each axis. For size="inherit" the cell and the
+   input can have different em sizes, so add the extra width and height to the full cell. */
+.aui-checkbox--bare .aui-checkbox__native:not(#aui):not(#aui), .aui-checkbox--bare .aui-checkbox__native#aui#aui {
+    place-self: center;
+    width: calc(100% + 24px - min(var(--aui-checkbox-size), 24px)) !important;
+    height: calc(100% + 24px - min(var(--aui-checkbox-size), 24px)) !important;
 }
 
 .aui-checkbox__box:not(#aui):not(#aui)::before, .aui-checkbox__box#aui#aui::before {

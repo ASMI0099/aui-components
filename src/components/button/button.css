@@ -318,6 +318,11 @@ aui-button {
     justify-content: center;
     line-height: 1;
 }
+/* A built-in SVG alone needs no positioned box for pointer hit testing. Adding the spinner restores
+   its anchor; a page's icon font always keeps its own. */
+.aui-button__icon:has(> svg.aui-button__svg:only-child) {
+    position: static !important;
+}
 /* the icon's box gives the text's baseline (an empty line of the text's font and line height, in its middle as the
    text is in the button's): a row that lines its buttons up by their text (align-items: baseline) keeps a button with
    an icon - or its spinner - before the text on the line of the others (it took the icon's bottom edge and sat 3.25px

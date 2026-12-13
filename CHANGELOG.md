@@ -94,6 +94,11 @@ All notable changes to this project are documented here. The format follows
   label's font (a box without a label, or in a bordered field, is centred by CSS and needs no measuring), one
   measurement per font for every box linked together, again once a loading font is in. Loading 1,000 products: no style
   reads or size observers for the rows' boxes (3,800 reads and 1,900 observers before).
+- `aui-checkbox` without a label and `aui-button` icons cost less under the pointer: a box without a label stacks its
+  input, square and marks in one grid cell, and an icon's box that holds only a built-in drawing is not positioned (the
+  spinner, or a page's icon font, still has its anchor), so the browser has fewer positioned parts to search at every
+  pointer move and scroll. The look and the 24px click target are unchanged. 2,000 products with five open editors:
+  pointer hit testing 1,720 ms to 1,114 ms, scrolling 3,593 ms to 2,954 ms.
 - `aui-input` costs less inside a page form: the box's own form no longer joins the page form and leaves it again
   for every field (AngularJS went through the page form's controls and every error key on each removal), the form's
   reset listener is added without a lookup among its named fields, and a valid box is not cleared of a custom error it

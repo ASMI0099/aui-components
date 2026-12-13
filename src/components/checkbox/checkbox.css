@@ -129,14 +129,6 @@ aui-checkbox-group {
     z-index: 1;
 }
 
-/* a box without a label (a table's rows): a 24px target around it, whatever its size (no 0px in the min(): the
-   minifier writes it 0, and min(0, a length) is invalid) */
-.aui-checkbox--bare .aui-checkbox__native {
-    inset: calc((min(var(--aui-checkbox-size), 24px) - 24px) / 2) !important;
-    width: auto !important;
-    height: auto !important;
-}
-
 .aui-checkbox__box {
     position: absolute !important;
     inset: 0 !important;
@@ -163,6 +155,41 @@ aui-checkbox-group {
     background-color: var(--aui-checkbox-mark-color, #ffffff);
     opacity: 0;
     transition: opacity 0.12s ease-out;
+}
+
+/* Bare boxes repeat down tables. Stack the input and square, then the two marks, in single grid
+   cells: no positioned descendants for the browser to walk on every pointer move. */
+.aui-checkbox--bare,
+.aui-checkbox--bare .aui-checkbox__control {
+    position: static !important;
+}
+
+.aui-checkbox--bare .aui-checkbox__control,
+.aui-checkbox--bare .aui-checkbox__box {
+    display: grid !important;
+    grid-template: 100% / 100%;
+}
+
+.aui-checkbox--bare .aui-checkbox__native,
+.aui-checkbox--bare .aui-checkbox__box,
+.aui-checkbox--bare .aui-checkbox__box::before,
+.aui-checkbox--bare .aui-checkbox__box::after {
+    position: static !important;
+    grid-area: 1 / 1;
+    place-self: stretch;
+}
+
+.aui-checkbox--bare .aui-checkbox__box {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Keep the 24px target's original extension on each axis. For size="inherit" the cell and the
+   input can have different em sizes, so add the extra width and height to the full cell. */
+.aui-checkbox--bare .aui-checkbox__native {
+    place-self: center;
+    width: calc(100% + 24px - min(var(--aui-checkbox-size), 24px)) !important;
+    height: calc(100% + 24px - min(var(--aui-checkbox-size), 24px)) !important;
 }
 
 .aui-checkbox__box::before {
