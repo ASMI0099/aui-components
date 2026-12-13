@@ -130,6 +130,7 @@ angular.module('aui')
                 let pageDigest = null;
                 let clickSeen = false;
                 let destroyed = false;
+                let installedApi = null;
                 let ownTrigger = false;   // the trigger is the popover's own (no popover-trigger)
                 let hoverTimer = null;
                 let byHover = false;      // opened by the mouse resting on the trigger: it closes when the mouse leaves
@@ -147,6 +148,7 @@ angular.module('aui')
                 $ctrl.confirming = false;   // on-confirm's promise not answered yet: Confirm shows a spinner
 
                 $ctrl.$onChanges = function (changes) {
+                    if (destroyed) return;   // a change queued before the scope ended
                     if (changes.api) bindApi();   // an api object the page gives later
                     if (!trigger) return;   // before $postLink: drawn there
                     if (changes.disabled) markDisabled();
@@ -158,12 +160,30 @@ angular.module('aui')
                 $ctrl.$onInit = bindApi;
 
                 function bindApi() {
-                    if (!angular.isObject($ctrl.api)) return;
-                    $ctrl.api.open = function () { open(); };
-                    $ctrl.api.close = function () { close(true); };
+                    const target = $ctrl.api;
+                    if (installedApi && installedApi.target === target) return;
+                    unbindApi();
+                    if (!angular.isObject(target)) return;
+                    // A saved function belongs to this binding only, even if the page reuses the object.
+                    const api = {target: target};
+                    api.open = function () { if (installedApi === api) open(); };
+                    api.close = function () { if (installedApi === api) close(true); };
+                    installedApi = api;
+                    target.open = api.open;
+                    target.close = api.close;
+                }
+
+                function unbindApi() {
+                    const api = installedApi;
+                    if (!api) return;
+                    installedApi = null;
+                    // Leave the page's replacements alone. A sealed object can keep the now inactive methods.
+                    if (api.target.open === api.open) Reflect.deleteProperty(api.target, 'open');
+                    if (api.target.close === api.close) Reflect.deleteProperty(api.target, 'close');
                 }
 
                 $ctrl.$postLink = function () {
+                    if (destroyed) return;   // the page's trigger ended the scope while linking
                     root = $element[0].firstElementChild;
                     trigger = root.children[0];
                     panel = root.children[1];
@@ -190,11 +210,7 @@ angular.module('aui')
                         focus: named,
                         ignore: OWN_PRESS,   // their press is theirs; their click toggles
                         enabled: function () { return !destroyed && !flag('disabled', false); },
-                        press: function () {
-                            // Focusing the trigger can remove the popover before the kit starts listening for mouseup.
-                            if (destroyed) stopTriggerPress();
-                            else toggle('press');
-                        },
+                        press: function () { toggle('press'); },
                         click: onTriggerClick
                     });
                     panel.addEventListener('click', onPanelClick);
@@ -225,10 +241,12 @@ angular.module('aui')
                     }
                 };
 
-                $ctrl.$onDestroy = function () {
+                // AngularJS 1.5.3 attaches $onDestroy to the parent, which can outlive the popover.
+                $scope.$on('$destroy', function () {
                     destroyed = true;
                     opened = false;
                     token += 1;
+                    unbindApi();
                     unlisten();
                     if (stopTriggerPress) stopTriggerPress();
                     if (root) {
@@ -245,7 +263,12 @@ angular.module('aui')
                     clearTimeout(closeTimer);
                     clearTimeout(hoverTimer);
                     if (pageDigest) pageDigest.forget();
-                };
+                    // The nodes may stay on the page. End an opening or fade without writing is-open or calling on-close.
+                    if ($ctrl.bodyOn) {
+                        markClosed();
+                        hide();
+                    }
+                });
 
                 function flag(name, fallback) {
                     return kit.readFlag($attrs, name, $ctrl[name], fallback);
@@ -365,6 +388,7 @@ angular.module('aui')
                         return;
                     }
                     finishClose();   // a close still fading: ended now, this opening starts from nothing
+                    if (destroyed) return;   // beforetoggle while hiding the previous card
                     opened = true;
                     $ctrl.confirming = false;
                     token += 1;
@@ -389,6 +413,7 @@ angular.module('aui')
                     panel.classList.add(SHOWN);
                     if (usePopover) {
                         try { panel.showPopover(); } catch (e) { /* not in the page */ }
+                        if (destroyed && inTopLayer()) panel.hidePopover();   // destroyed in beforetoggle, before it entered
                         if (myToken !== token) return;   // beforetoggle can close or remove the card
                     }
                     // named by its title when it shows one
@@ -512,6 +537,12 @@ angular.module('aui')
                     panel.classList.toggle('aui-popover__panel--scroll', natural > room);
                 }
 
+                function markClosed() {
+                    root.classList.remove('open');
+                    trigger.classList.remove('aui-popover__trigger--open');
+                    named.setAttribute('aria-expanded', 'false');
+                }
+
                 /** focusBack: the focus, when it is in the card, goes back to the trigger (not for a press elsewhere). */
                 function close(focusBack) {
                     if (!opened) return;
@@ -524,10 +555,9 @@ angular.module('aui')
                     if (stopTracking) stopTracking();
                     stopTracking = null;
                     setOpen(false);
-                    root.classList.remove('open');
-                    trigger.classList.remove('aui-popover__trigger--open');
-                    named.setAttribute('aria-expanded', 'false');
+                    markClosed();
                     if (focusBack && panel.contains(document.activeElement)) kit.focusQuietly(named);
+                    if (destroyed) return;   // a focus handler removed the popover
                     panel.classList.remove(IN);   // the fade starts; the card takes no pointer
                     closeTimer = setTimeout(function () {
                         closeTimer = null;
@@ -538,11 +568,11 @@ angular.module('aui')
                 }
 
                 function hide() {
-                    panel.classList.remove(SHOWN, 'aui-popover__panel--scroll');
+                    panel.classList.remove(IN, SHOWN, 'aui-popover__panel--scroll');
                     panel.style.maxHeight = '';
                     areas = [];
-                    if (inTopLayer()) panel.hidePopover();
                     $ctrl.bodyOn = false;   // the content goes: the next opening builds it again
+                    if (inTopLayer()) panel.hidePopover();
                     if (!destroyed) kit.digestOwn($scope);
                 }
 
@@ -613,12 +643,15 @@ angular.module('aui')
                     if (result && typeof result.then === 'function') {
                         const own = token;
                         // the focus kept in the card while Confirm is disabled (Escape still reaches it)
-                        if (panel.contains(document.activeElement)) kit.focusQuietly(panel);
-                        $ctrl.confirming = true;
-                        kit.digestOwn($scope);
-                        settle();
+                        if (!destroyed && panel.contains(document.activeElement)) kit.focusQuietly(panel);
+                        if (!destroyed) {
+                            $ctrl.confirming = true;
+                            kit.digestOwn($scope);
+                            settle();
+                        }
                         result.then(function (value) { answered(own, value !== false); }, function () { answered(own, false); });
                     } else if (result === false) {
+                        if (destroyed) return;
                         kit.digestOwn($scope);   // kept open: what the page's check changed in the card shows now
                         settle();
                     } else {

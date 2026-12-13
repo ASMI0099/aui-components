@@ -193,6 +193,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-popover`: its cleanup ran with the page's scope around it, not with its own: a popover whose own scope ended
+  (the page's scope still alive) kept its listeners on the document and its nodes, and its `api` methods still reached
+  it. It now ends with its own scope: listeners gone, an open or fading card hidden (no `on-close`, no write to
+  `is-open`), `api.open()` / `api.close()` taken off the page's object (a method the page put there stays) and a saved
+  one does nothing. A new `api` object releases the old one the same way. Removed while opening, closing, confirming or
+  giving the focus back, it does no more work.
 - `aui-tag`: removing many tags at once with the focus in the first one moved the focus through every removed tag (40
   tags: 40 moves, a scan of the list each time); in a group showing `max` tags it went to a previous tag instead of the
   one shown in place of the removed one. The focus now moves once, when the removal is done: to the next tag that shows

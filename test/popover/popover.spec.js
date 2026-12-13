@@ -859,12 +859,14 @@
     function removeDuringPress(when) {
         const s = scope().$new();
         const el = angular.element('<aui-popover ng-attr-trigger-on="{{mode}}" on-open="opening()">' +
+            (when === 'link' ? '<popover-trigger ng-init="drop()">Open</popover-trigger>' : '') +
             '<popover-content>Note</popover-content><popover-footer></popover-footer></aui-popover>');
         const compile = angular.element(document.body).injector().get('$compile');
         const proto = EventTarget.prototype, add = proto.addEventListener, remove = proto.removeEventListener;
         const active = [];
         const destroy = () => s.$destroy();
         s.mode = 'hover';
+        s.drop = () => el.isolateScope().$destroy();
         s.opening = () => { if (when === 'open') destroy(); };
         document.body.appendChild(el[0]);
         try {
@@ -885,10 +887,11 @@
             if (when === 'focus') trigger.onfocus = destroy;
             if (when === 'show') panel.onbeforetoggle = destroy;
             if (when === 'pressed') s.$apply(() => { s.mode = undefined; });
-            press(trigger);
-            if (when === 'pressed') {
+            if (when !== 'link') press(trigger);
+            if (when === 'pressed' || when === 'isolate') {
                 if (!active.some(l => l.target === document && l.type === 'mouseup')) throw new Error('No press to release');
-                destroy();
+                if (when === 'isolate') s.drop();
+                else destroy();
             }
             // (the root's click stopper stays: it uses no state, and keeps clicks inside as before)
             return active.filter(l => !(l.target === el[0].firstElementChild && l.type === 'click')).map(l => l.type);
@@ -972,6 +975,147 @@
                 row.remove();
             }
         });
+
+    T('P39 the popover scope alone ends during linking or a press: no listeners left on the document or the kept nodes',
+        {link: [], press: []}, () => ({link: removeDuringPress('link'), press: removeDuringPress('isolate')}));
+
+    function withApi(check) {
+        const s = scope().$new();
+        s.api = {};
+        s.closes = 0;
+        const el = angular.element('<aui-popover api="api" is-open="visible" on-close="closes = closes + 1" on-confirm="confirm()">' +
+            '<popover-content><input></popover-content></aui-popover>');
+        document.body.appendChild(el[0]);
+        try {
+            const compile = angular.element(document.body).injector().get('$compile');
+            s.$apply(() => compile(el)(s));
+            const trigger = el[0].querySelector('.popover-trigger');
+            const panel = el[0].querySelector('.popover-panel');
+            const expanded = () => trigger.getAttribute('aria-expanded') === 'true';
+            const hidden = () => !expanded() && !panel.matches(':popover-open') && !panel.classList.contains('aui-popover__panel--shown');
+            return check({s, own: el.isolateScope(), trigger, panel, expanded, hidden});
+        } finally {
+            s.$destroy();
+            el.remove();
+        }
+    }
+
+    T('P40 replacing, clearing and reusing an api releases its methods and leaves saved calls inert',
+        {released: true, stale: false, live: true, cleared: true, reused: true, closes: 1},
+        () => withApi(({s, expanded}) => {
+            const first = s.api, oldOpen = first.open, oldClose = first.close;
+            const second = {};
+            s.$apply(() => { s.api = second; });
+            const released = !first.open && !first.close;
+            oldOpen();
+            const stale = expanded();
+            second.open();
+            oldClose();
+            const live = expanded();
+            second.close();
+            s.$apply(() => { s.api = null; });
+            const cleared = !second.open && !second.close;
+            s.$apply(() => { s.api = first; });
+            oldOpen();
+            const stillClosed = !expanded();
+            first.open();
+            return {released, stale, live, cleared, reused: stillClosed && expanded(), closes: s.closes};
+        }));
+
+    T('P41 the page can wrap a method; cleanup keeps methods installed by the page or another popover',
+        {wrapped: true, page: true, shared: true, released: true}, () => withApi(({s, own, expanded}) => {
+            const first = s.api, open = first.open;
+            const pageOpen = () => open();
+            first.open = pageOpen;
+            first.open();
+            const wrapped = expanded();
+            first.close();
+            const shared = {};
+            s.$apply(() => { s.api = shared; });
+            first.open();
+            const page = first.open === pageOpen && !first.close && !expanded();
+            const kept = withApi(other => {
+                other.s.$apply(() => { other.s.api = shared; });
+                own.$destroy();
+                shared.open();
+                const live = other.expanded();
+                shared.close();
+                return live && !other.expanded();
+            });
+            return {wrapped, page, shared: kept, released: !shared.open && !shared.close};
+        }));
+
+    T('P42 destruction before a queued api change releases the installed object and leaves the replacement alone',
+        {released: true, untouched: true}, () => withApi(({s, own}) => {
+            const first = s.api, next = {};
+            s.$apply(() => {
+                s.api = next;
+                s.$$postDigest(() => own.$destroy());
+            });
+            return {released: !first.open && !first.close, untouched: !next.open && !next.close};
+        }));
+
+    T('P43 the popover scope ends while open: the card disappears without a close callback or a write to is-open',
+        {released: true, hidden: true, visible: true, closes: 0}, () => withApi(({s, own, hidden}) => {
+            const api = s.api, open = api.open, close = api.close;
+            api.open();
+            own.$destroy();
+            close();
+            open();
+            return {released: !api.open && !api.close, hidden: hidden(), visible: s.visible, closes: s.closes};
+        }));
+
+    T('P44 the popover scope ends during the closing fade or while focus returns to the trigger',
+        {fade: true, focus: true}, () => ({
+            fade: withApi(({s, own, hidden}) => {
+                s.api.open();
+                s.api.close();
+                own.$destroy();
+                return hidden() && s.closes === 1;
+            }),
+            focus: withApi(({s, own, trigger, panel, hidden}) => {
+                s.api.open();
+                panel.querySelector('input').focus();
+                trigger.onfocus = () => own.$destroy();
+                s.api.close();
+                return own.$$destroyed && hidden() && s.closes === 0;
+            })
+        }));
+
+    T('P45 beforetoggle destroys the popover as it enters the top layer or ends a fade to reopen',
+        {show: true, reopen: true}, () => {
+            const during = reopen => withApi(({s, own, panel, hidden}) => {
+                if (reopen) {
+                    s.api.open();
+                    s.api.close();
+                }
+                panel.onbeforetoggle = () => own.$destroy();
+                s.api.open();
+                return own.$$destroyed && hidden();
+            });
+            return {show: during(false), reopen: during(true)};
+        });
+
+    T('P46 on-confirm removes the popover and returns a promise: the answer has no work left on the dead scope',
+        {answered: true, hidden: true, closes: 0}, () => withApi(({s, own, panel, hidden}) => {
+            let answered = false;
+            s.confirm = () => {
+                own.$destroy();
+                return {then(resolve) { answered = true; resolve(true); }};
+            };
+            s.api.open();
+            panel.querySelector('[data-act="confirm"]').click();
+            return {answered, hidden: hidden(), closes: s.closes};
+        }));
+
+    T('P47 a page seals the api after binding: its methods are harmless after the popover scope ends',
+        {hidden: true, closes: 0}, () => withApi(({s, own, hidden}) => {
+            const api = Object.seal(s.api);
+            own.$destroy();
+            api.open();
+            api.close();
+            return {hidden: hidden(), closes: s.closes};
+        }));
 
     T('E1 no Angular errors', {errors: 0}, async () => ({errors: window.__ngErrors.length}));
 
