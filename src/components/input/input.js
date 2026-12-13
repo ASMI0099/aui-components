@@ -61,7 +61,7 @@ angular.module('aui')
             borderRoundedLeftNone: '<?',
             borderRoundedRightNone: '<?'
         },
-        // The box (the inner <input>) sits in a form of its own (ng-form + aui-input-box-form), taken out of the page form:
+        // The box (the inner <input>) sits in a form of its own (ng-form + aui-input-box-form), separate from the page form:
         // the page form knows the host's ngModel only (see "The box's checks" in the controller). The box's ngModel takes
         // none of the field's ng-model-options (ng-model-options="{}" on it: AngularJS 1.5 hands them to every ngModel
         // inside the element): the field's updateOn, debounce and getterSetter act on the field's ngModel only, once.
@@ -897,6 +897,7 @@ angular.module('aui')
              */
             function syncNativePrecision(valid) {
                 if (!boxEl || typeof boxEl.setCustomValidity !== 'function') return;
+                if (valid && boxEl.validity && !boxEl.validity.customError) return;
                 boxEl.setCustomValidity(valid ? '' : $ctrl.field.textFor('precision'));
             }
 
@@ -961,7 +962,8 @@ angular.module('aui')
                     }
                     if ($ctrl.opt.autofocus && !autofocused) autofocusOnceShown(element);
                     resetForm = element.form || null;
-                    if (resetForm) resetForm.addEventListener('reset', onFormReset);
+                    // Looking up a method on the form searches its named controls too. A control can even hide it.
+                    if (resetForm) HTMLFormElement.prototype.addEventListener.call(resetForm, 'reset', onFormReset);
                 }
                 syncNativeLimit();
             };
@@ -988,7 +990,7 @@ angular.module('aui')
                     boxEl.removeEventListener('compositionend', onBoxTyped);
                     if (boxEl.parentNode) boxEl.parentNode.removeEventListener('input', onBoxInput, true);
                 }
-                if (resetForm) resetForm.removeEventListener('reset', onFormReset);
+                if (resetForm) HTMLFormElement.prototype.removeEventListener.call(resetForm, 'reset', onFormReset);
                 resetForm = null;
                 if (stopWidthWatch) stopWidthWatch();
                 if (stopFontWatch) stopFontWatch();
@@ -1674,18 +1676,20 @@ angular.module('aui')
     })
 
     /**
-     * aui-input's box form: on the wrapper of the box, next to ng-form. The form is taken out of the page form at once,
-     * so that the box's ngModel never shows in the page form (form.<name>, form.$error); see "The box's checks" in
-     * auiInput.
+     * The box keeps its own ng-form. AngularJS stops looking for a parent form at a defined value, including null.
+     * Stop it on the private .aui-input wrapper just while the box links: registering and then removing the box form
+     * searched the whole page form for every box. The host's ngModel still belongs to the page form.
      */
     .directive('auiInputBoxForm', function () {
         return {
             restrict: 'A',
-            priority: -1,   // after ngForm's pre-link, which has added this form to the page form
-            require: ['form', '^^?form'],
+            priority: 1,   // before ngForm's pre-link looks up its parent
             link: {
-                pre: function (scope, element, attrs, forms) {
-                    if (forms[1]) forms[1].$removeControl(forms[0]);
+                pre: function (scope, element) {
+                    element.parent().data('$formController', null);
+                },
+                post: function (scope, element) {
+                    element.parent().removeData('$formController');
                 }
             }
         };

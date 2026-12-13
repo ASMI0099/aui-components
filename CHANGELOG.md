@@ -94,6 +94,10 @@ All notable changes to this project are documented here. The format follows
   label's font (a box without a label, or in a bordered field, is centred by CSS and needs no measuring), one
   measurement per font for every box linked together, again once a loading font is in. Loading 1,000 products: no style
   reads or size observers for the rows' boxes (3,800 reads and 1,900 observers before).
+- `aui-input` costs less inside a page form: the box's own form no longer joins the page form and leaves it again
+  for every field (AngularJS went through the page form's controls and every error key on each removal), the form's
+  reset listener is added without a lookup among its named fields, and a valid box is not cleared of a custom error it
+  does not have. 393 open rows (1,965 fields) inside a form: opening them took about 7.4 s instead of 10.5 s.
 - A page's rules for its content no longer reach the parts the components draw, also when they name an id or a
   table: `#main li` took the options' padding and lines, `#page span` the tags' and labels' look, `button
   { height: 44px }` stretched the calendar's title and OK, a page's `button` shadow showed on every aui-button. The

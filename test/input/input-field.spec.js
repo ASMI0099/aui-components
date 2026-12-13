@@ -721,5 +721,78 @@
             return {count: !!el.querySelector('.aui-input__count'), errors: errors(angular.element(el).controller('ngModel'))};
         }));
 
+    T('IF43 only the host joins and leaves the page form, even while the box changes style or type',
+        {added: ['title'], removed: ['title'], boxes: ['INPUT', 'INPUT', 'TEXTAREA'], registered: true, data: ['New']}, async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const s = scope().$new();
+            const page = $compile('<form name="outer"></form>')(s);
+            const field = angular.element('<aui-input name="title" ng-model="text" input-style-type="{{style}}" input-type="{{kind}}"></aui-input>');
+            const added = [], removed = [], boxes = [];
+            const add = s.outer.$addControl, remove = s.outer.$removeControl;
+            s.outer.$addControl = ctrl => { added.push(ctrl.$name); add(ctrl); };
+            s.outer.$removeControl = ctrl => { removed.push(ctrl.$name); remove(ctrl); };
+            page.append(field);
+            try {
+                s.$apply(() => $compile(field)(s));
+                const hostModel = field.controller('ngModel');
+                let registered = true;
+                for (const [style, kind] of [['basic', 'text'], ['form', 'text'], ['form', 'textarea']]) {
+                    s.$apply(() => { s.style = style; s.kind = kind; });
+                    const input = field[0].querySelector('input, textarea');
+                    boxes.push(input.nodeName);
+                    const inner = angular.element(input).controller('form');
+                    registered = registered && s.outer.title === hostModel && field.children().controller('form') === s.outer && inner !== s.outer &&
+                        inner.title === angular.element(input).controller('ngModel') && input.form === page[0];
+                }
+                type(field[0].querySelector('textarea'), 'New');
+                const data = new FormData(page[0]).getAll('title');
+                s.$destroy();
+                return {added, removed, boxes, registered, data};
+            } finally {
+                if (!s.$$destroyed) s.$destroy();
+                page.remove();
+            }
+        });
+
+    T('IF44 precision skips redundant native clears and still clears an existing custom error',
+        {redundant: 0, states: [false, true, false, false]}, async () =>
+            withField('input-type="number" precision="0" min="0.5"', el => {
+                const input = el.querySelector('input');
+                const set = input.setCustomValidity;
+                let redundant = 0;
+                input.setCustomValidity = function (message) {
+                    if (!message && !this.validity.customError) redundant++;
+                    set.call(this, message);
+                };
+                const states = ['1', '1.25', '2'].map(text => {
+                    type(input, text);
+                    return input.validity.customError;
+                });
+                input.setCustomValidity('External error');
+                angular.element(input).controller('ngModel').$validate();
+                states.push(input.validity.customError);
+                return {redundant, states};
+            }));
+
+    T('IF45 native reset still follows the model when a form control shadows a listener method',
+        {value: 'Edited', model: 'Edited'}, async () => {
+            const $compile = angular.element(document.body).injector().get('$compile');
+            const s = scope().$new();
+            const page = angular.element('<form><input name="addEventListener"><input name="removeEventListener"></form>');
+            const field = angular.element('<aui-input ng-model="text"></aui-input>');
+            page.append(field);
+            try {
+                s.$apply(() => $compile(field)(s));
+                const input = field[0].querySelector('input');
+                type(input, 'Edited');
+                page[0].reset();
+                await sleep(20);
+                return {value: input.value, model: s.text};
+            } finally {
+                s.$destroy();
+                page.remove();
+            }
+        });
+
     AuiTest.run('aui-input: the page form, options, show-count', tests, {delay: 0});
 })();
