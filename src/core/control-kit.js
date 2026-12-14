@@ -68,6 +68,20 @@ angular.module('aui')
             return BORDER_RADIUS.DEFAULT;
         }
 
+        /**
+         * A page's api object let go (the component ended, or the page gave it another object): each method still the
+         * component's is replaced by one that does nothing, so a late call is harmless and holds nothing of the
+         * component; a method the page put in its place stays. (Reflect.set: a frozen object keeps the old, inactive
+         * method and nothing throws.)
+         */
+        function releaseApi(target, methods) {
+            Object.keys(methods).forEach(function (name) {
+                if (target[name] === methods[name]) Reflect.set(target, name, inertMethod);
+            });
+        }
+
+        function inertMethod() {}
+
         /** A whole number >= 0, or Infinity when unset or invalid (max-tag-count). */
         function readLimit(raw) {
             const count = typeof raw === 'number' ? raw
@@ -986,6 +1000,7 @@ angular.module('aui')
             isSelectionKey: isSelectionKey,
             readFlag: readFlag,
             borderRadius: borderRadius,
+            releaseApi: releaseApi,
             readLimit: readLimit,
             isComposing: isComposing,
             isRepeat: isRepeat,

@@ -979,6 +979,8 @@
     T('P39 the popover scope alone ends during linking or a press: no listeners left on the document or the kept nodes',
         {link: [], press: []}, () => ({link: removeDuringPress('link'), press: removeDuringPress('isolate')}));
 
+    const inert = fn => AuiTest.inertApi(fn);
+
     function withApi(check) {
         const s = scope().$new();
         s.api = {};
@@ -1006,7 +1008,7 @@
             const first = s.api, oldOpen = first.open, oldClose = first.close;
             const second = {};
             s.$apply(() => { s.api = second; });
-            const released = !first.open && !first.close;
+            const released = inert(first.open) && inert(first.close);
             oldOpen();
             const stale = expanded();
             second.open();
@@ -1014,7 +1016,7 @@
             const live = expanded();
             second.close();
             s.$apply(() => { s.api = null; });
-            const cleared = !second.open && !second.close;
+            const cleared = inert(second.open) && inert(second.close);
             s.$apply(() => { s.api = first; });
             oldOpen();
             const stillClosed = !expanded();
@@ -1033,7 +1035,7 @@
             const shared = {};
             s.$apply(() => { s.api = shared; });
             first.open();
-            const page = first.open === pageOpen && !first.close && !expanded();
+            const page = first.open === pageOpen && inert(first.close) && !expanded();
             const kept = withApi(other => {
                 other.s.$apply(() => { other.s.api = shared; });
                 own.$destroy();
@@ -1042,7 +1044,7 @@
                 shared.close();
                 return live && !other.expanded();
             });
-            return {wrapped, page, shared: kept, released: !shared.open && !shared.close};
+            return {wrapped, page, shared: kept, released: inert(shared.open) && inert(shared.close)};
         }));
 
     T('P42 destruction before a queued api change releases the installed object and leaves the replacement alone',
@@ -1052,17 +1054,20 @@
                 s.api = next;
                 s.$$postDigest(() => own.$destroy());
             });
-            return {released: !first.open && !first.close, untouched: !next.open && !next.close};
+            return {released: inert(first.open) && inert(first.close), untouched: !next.open && !next.close};
         }));
 
-    T('P43 the popover scope ends while open: the card disappears without a close callback or a write to is-open',
-        {released: true, hidden: true, visible: true, closes: 0}, () => withApi(({s, own, hidden}) => {
+    T('P43 the popover scope ends while open: the card disappears without a close callback or a write to is-open; a late call through the api object does nothing',
+        {released: true, late: true, hidden: true, visible: true, closes: 0}, () => withApi(({s, own, hidden}) => {
             const api = s.api, open = api.open, close = api.close;
             api.open();
             own.$destroy();
             close();
             open();
-            return {released: !api.open && !api.close, hidden: hidden(), visible: s.visible, closes: s.closes};
+            // a late call through the page's object (a timer after the popover ended) does nothing and does not throw
+            let late = true;
+            try { api.close(); api.open(); } catch (e) { late = false; }
+            return {released: inert(api.open) && inert(api.close), late, hidden: hidden(), visible: s.visible, closes: s.closes};
         }));
 
     T('P44 the popover scope ends during the closing fade or while focus returns to the trigger',

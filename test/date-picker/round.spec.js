@@ -138,14 +138,17 @@
                 reported: window.__purposeErrors.length > before};
         });
 
-    T('DR10 the api object replaced: the old one no longer drives the field; destroyed, the new one is let go too',
-        {oldSet: 'undefined', newSet: 'function', value: '2026-05-01'},
+    T('DR10 the api object replaced: the old one no longer drives the field (a late call does nothing); destroyed, the new one is let go too',
+        {oldSet: true, newSet: 'function', late: true, value: '2026-05-01'},
         async () => {
             const s = scope();
             apply(x => { x.useA = false; });
             await sleep(20);
-            const out = {oldSet: typeof s.api.a.setValue, newSet: typeof s.api.b.setValue};
+            const out = {oldSet: AuiTest.inertApi(s.api.a.setValue), newSet: typeof s.api.b.setValue};
             s.api.b.setValue('2026-05-01');
+            await sleep(30);
+            // a late call through the released object does nothing and does not throw
+            try { s.api.a.setValue('2026-01-01'); out.late = true; } catch (e) { out.late = false; }
             await sleep(30);
             out.value = s.f.apiDay;
             return out;

@@ -236,7 +236,7 @@ angular.module('aui')
                     kit.followNgFlags($attrs, render);
                     // Only plain text can wait for the digest's style reads. Markup the page can hide
                     // must have its exact name and shape at link time, as must a button holding its width.
-                    const batch = labelWatch && $scope.$root.$$phase && !(busy() && $ctrl.loadingText);
+                    const batch = labelWatch && $scope.$root.$$phase && !(busy() && $ctrl.loadingText) && plainLabel();
                     if (labelWatch) labelShown = hasLabel(batch);
                     render();
                     if (batch && label.firstChild) sizes.checkLabel(measureLabel);
@@ -282,13 +282,17 @@ angular.module('aui')
                  */
                 function hasLabel(deferPlain = false) {
                     if (!label.firstChild) return false;
-                    const first = label.firstElementChild;
-                    const plain = !first || (label.childElementCount === 1 && !first.firstElementChild && first.classList.contains('aui-button__text'));
-                    const checkStyle = !deferPlain || !plain;
+                    const checkStyle = !deferPlain || !plainLabel();
                     // hidden all together (a page's part hidden with visibility while it gets ready): nothing of its
                     // own counts as hidden then (it shows when the part shows, without a change of the button's size)
                     const allHidden = checkStyle && window.getComputedStyle(label).visibility === 'hidden';
                     return shows(label, allHidden, checkStyle);
+                }
+
+                /** Plain text: no element of the page's in the label (at most the text's own span). */
+                function plainLabel() {
+                    const first = label.firstElementChild;
+                    return !first || (label.childElementCount === 1 && !first.firstElementChild && first.classList.contains('aui-button__text'));
                 }
 
                 function measureLabel() {

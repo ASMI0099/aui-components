@@ -93,7 +93,7 @@ the model follows the check as Angular's own fields do, the field stays pristine
 | `on-search` | A search field: `fn($value)`, the text in the box without the spaces around it (all of it with `ng-trim="false"`). |
 | `on-focus`, `on-blur` | `fn($event, $value)`. |
 | `on-clear` | After the value was cleared: `fn($event)`. |
-| `api` | An object that receives methods: `focus()`, `blur()` (the focus out of the field, also off its clear button or eye), `clear()`, `select()`. |
+| `api` | An object that receives methods: `focus()`, `blur()` (the focus out of the field, also off its clear button or eye), `clear()`, `select()`. Given another object, or when the field ends, the methods left on the old object do nothing (a late call is harmless; a method the page put in their place stays). |
 
 `ng-model-options` acts on the field as on Angular's own inputs: `updateOn` (`blur` included, with its debounce),
 `debounce` and `getterSetter`; with `updateOn` or a debounce the field is dirty once a changed text commits, as Angular's

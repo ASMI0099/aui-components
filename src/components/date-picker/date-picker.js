@@ -4264,9 +4264,7 @@ angular.module('aui')
             function unbindApi() {
                 if (!installedApi) return;
                 const target = installedApi.target;
-                Object.keys(installedApi.methods).forEach(name => {
-                    if (target[name] === installedApi.methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, installedApi.methods);
                 installedApi = null;
             }
 

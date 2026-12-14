@@ -700,11 +700,11 @@
                 const bound = typeof first.focus === 'function';
                 s.$apply(() => { s.opts.position = ''; s.opts.api = second; });
                 const inside = !!find('.aui-control-label') && !find('.aui-field-label');
-                const replaced = !first.focus && typeof second.focus === 'function';
+                const replaced = AuiTest.inertApi(first.focus) && typeof second.focus === 'function' && !AuiTest.inertApi(second.focus);
                 s.$apply(() => { s.opts.on = false; s.opts.unit = ''; s.opts.hint = ''; s.opts.width = ''; });
                 return {before, top, active, descriptions, width, inside, bound, replaced, after: empty() && !find('.aui-input').style.width};
             });
-            out.released = !second.focus;
+            out.released = AuiTest.inertApi(second.focus);
             return out;
         });
 
@@ -793,6 +793,22 @@
                 page.remove();
             }
         });
+
+    T('IF46 corners changed later keep the width; the corner variable follows the flags',
+        {widths: ['160px', '160px', '160px', '160px'], corners: [true, '0', true, 'right']}, async () =>
+        withField('width="160" border-rounded="opts.r" border-rounded-right-none="opts.right"', (el, s) => {
+            const root = el.querySelector('.aui-input');
+            const first = root.style.getPropertyValue('--aui-input-border-radius').trim();
+            const states = [{}, {r: false}, {r: true}, {r: true, right: true}];
+            const widths = [], corners = [];
+            states.forEach(state => {
+                s.$apply(() => { s.opts.r = state.r; s.opts.right = state.right; });
+                widths.push(root.style.width);
+                const radius = root.style.getPropertyValue('--aui-input-border-radius').trim();
+                corners.push(radius === first ? true : radius === '0' ? '0' : / 0 0 /.test(radius) ? 'right' : radius);
+            });
+            return {widths, corners};
+        }));
 
     AuiTest.run('aui-input: the page form, options, show-count', tests, {delay: 0});
 })();

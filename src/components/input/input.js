@@ -215,7 +215,6 @@ angular.module('aui')
             return `
                 <div class="aui-input {{ $ctrl.rootClass }}"
                      ${clearButton ? `ng-class="{'aui-input--clearable-active': $ctrl.opt.clearable && $ctrl.hasValue() && !$ctrl.opt.disabled && !$ctrl.opt.readonly}"` : ''}
-                     style="--aui-input-border-radius: {{$ctrl.borderRadiusStyleVal}};"
                      ${keep('width') ? 'ng-style="$ctrl.wrapperStyle"' : ''}>
                     ${basicBox}${topLabel}${formBox}${areaBox}${message}
                 </div>`;
@@ -271,6 +270,7 @@ angular.module('aui')
                     kit.readFlag($attrs, 'borderRounded', $ctrl.borderRounded, true),
                     kit.readFlag($attrs, 'borderRoundedLeftNone', $ctrl.borderRoundedLeftNone, false),
                     kit.readFlag($attrs, 'borderRoundedRightNone', $ctrl.borderRoundedRightNone, false));
+                showRadius();
                 readWidth();
                 // a search waiting for typing to pause is dropped once it can no longer come (disabled, no pause set)
                 if ($ctrl.opt.disabled || !$ctrl.isSearch() || !readWhole($ctrl.searchDebounce, 0)) cancelPendingSearch();
@@ -289,6 +289,16 @@ angular.module('aui')
                 }
                 recheckPrecision();
                 queueTakeOver();   // a limit or check may have changed (the box checks again in this digest)
+            }
+
+            // the corners on the root as --aui-input-border-radius (field.css), set as a property: an interpolated style
+            // attribute was written whole and took the width (ng-style) with it. The template is in place already.
+            let shownRadius = null;
+            function showRadius() {
+                const root = $element[0].firstElementChild;
+                if (!root || $ctrl.borderRadiusStyleVal === shownRadius) return;
+                shownRadius = $ctrl.borderRadiusStyleVal;
+                root.style.setProperty('--aui-input-border-radius', shownRadius);
             }
 
             // width (px): the field's width, read again when it changes
@@ -1447,9 +1457,7 @@ angular.module('aui')
                 if (!installedApi) return;
                 const target = installedApi.target;
                 const methods = installedApi.methods;
-                Object.keys(methods).forEach(name => {
-                    if (target[name] === methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, methods);
                 installedApi = null;
             }
 

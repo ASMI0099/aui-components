@@ -177,9 +177,8 @@ angular.module('aui')
                     const api = installedApi;
                     if (!api) return;
                     installedApi = null;
-                    // Leave the page's replacements alone. A sealed object can keep the now inactive methods.
-                    if (api.target.open === api.open) Reflect.deleteProperty(api.target, 'open');
-                    if (api.target.close === api.close) Reflect.deleteProperty(api.target, 'close');
+                    // inert functions in their place; the page's replacements left alone
+                    kit.releaseApi(api.target, {open: api.open, close: api.close});
                 }
 
                 $ctrl.$postLink = function () {

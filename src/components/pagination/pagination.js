@@ -187,7 +187,12 @@ angular.module('aui')
                     const text = sizesEl.querySelector('.aui-select__display-text');
                     sizesEl.style.width = '';
                     const room = text ? text.clientWidth : 0;
-                    if (!room) return;
+                    // The rectangles include a transform around the bar (a dialog scaling in), room and the width set
+                    // do not: the rectangles' widths are turned back (offsetWidth is whole pixels, so near 1 it is 1).
+                    const box = sizesEl.getBoundingClientRect();
+                    const ratio = sizesEl.offsetWidth ? box.width / sizesEl.offsetWidth : 0;
+                    const scale = Math.abs(ratio - 1) < 0.01 ? 1 : ratio;
+                    if (!room || !scale) return;
                     sizesDue = false;
                     const look = window.getComputedStyle(text);
                     const sizer = document.createElement('span');
@@ -201,9 +206,9 @@ angular.module('aui')
                         sizer.appendChild(line);
                     });
                     sizesEl.appendChild(sizer);
-                    const widest = sizer.getBoundingClientRect().width;
+                    const widest = sizer.getBoundingClientRect().width / scale;
                     sizesEl.removeChild(sizer);
-                    const own = sizesEl.getBoundingClientRect().width;
+                    const own = box.width / scale;
                     // one pixel more: a text exactly as wide as its room is cut by a fraction at another zoom
                     const need = Math.ceil(own - room + widest + 1);
                     if (need > own) sizesEl.style.width = need + 'px';

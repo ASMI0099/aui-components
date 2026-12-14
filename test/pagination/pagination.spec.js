@@ -578,6 +578,30 @@
             return {compact, restored, beside, alone: full()};
         });
 
+    T('P33 the size select is as wide inside a scaled container (a dialog scaling in) as outside one',
+        {grown: true, same: true}, async () => {
+            const s = scope().$new();
+            const compile = angular.element(document.body).injector().get('$compile');
+            const make = scale => {
+                const box = angular.element('<div style="width:1000px;transform-origin:0 0;' +
+                    (scale ? 'transform:scale(' + scale + ')' : '') + '"><aui-pagination current-page="1" page-size="1000" ' +
+                    'page-size-items="[1000, 5000, 10000]" max-page-size="10000" total="120000"></aui-pagination></div>');
+                document.body.appendChild(box[0]);
+                compile(box)(s);
+                return box;
+            };
+            const boxes = [];
+            try {
+                s.$apply(() => { boxes.push(make(0), make(0.5)); });
+                await frames(3);
+                const widths = boxes.map(box => parseFloat(box[0].querySelector('.aui-pagination__sizes').style.width) || 0);
+                return {grown: widths[0] > 0, same: Math.abs(widths[0] - widths[1]) <= 1};
+            } finally {
+                s.$destroy();
+                boxes.forEach(box => box.remove());
+            }
+        });
+
     T('P99 no Angular errors, no observer loop errors', {errors: [], ro: []}, async () => ({errors: window.__ngErrors.slice(), ro: window.__roErrors.slice()}));
 
     AuiTest.run('aui-* family: aui-pagination', tests);

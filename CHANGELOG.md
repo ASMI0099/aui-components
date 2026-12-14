@@ -198,6 +198,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-popover`, `aui-select`, `aui-tree-select`, `aui-input`, `aui-date-picker`: an `api` object let go (the
+  component ended, or the page gave it another object) lost its methods, so a late call (a timer after the field left
+  the page) threw "is not a function". The methods left on it now do nothing; they hold nothing of the component, and a
+  method the page put in their place stays.
+- `aui-pagination`: inside a container scaling in (a dialog's opening), the page-size select was measured in its
+  scaled size and set a few pixels too narrow for its widest option ("10000 / pa..."). It is measured in its own size.
+- `aui-input`: a field with `width` lost its width when a `border-rounded` flag changed later (the corners were an
+  interpolated style attribute, written whole). The corners are set as a property; one watch less per field.
+- `aui-button`: a label with the page's markup, linked inside a digest, read its styles twice (once again at the
+  end of the digest). It reads them once.
 - `aui-popover`: its cleanup ran with the page's scope around it, not with its own: a popover whose own scope ended
   (the page's scope still alive) kept its listeners on the document and its nodes, and its `api` methods still reached
   it. It now ends with its own scope: listeners gone, an open or fading card hidden (no `on-close`, no write to

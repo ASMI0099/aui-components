@@ -492,8 +492,8 @@
                 return {labels, value: field[0].value, form: field[0].querySelector('.aui-select__hidden-input').value};
             }));
 
-    T('T37 declared labels, value options and API can arrive later, change in place or be replaced',
-        {labels: ['Fallback', 'Changed', 'Known', 'Updated'], replaced: true, released: true}, async () => {
+    T('T37 declared labels, value options and API can arrive later, change in place or be replaced; a late call through a released api does nothing',
+        {labels: ['Fallback', 'Changed', 'Known', 'Updated'], replaced: true, released: true, late: true}, async () => {
             const first = {}, second = {};
             const out = withSelect('selected-labels="data.labels" value-options="data.known" api="data.api"', (field, s) => {
                 const c = field.controller('auiSelect');
@@ -512,9 +512,11 @@
                 s.data.api = second;
                 s.$digest();
                 labels.push(second.getSelectedItems()[0].label);
-                return {labels, replaced: !first.getSelectedItems};
+                return {labels, replaced: AuiTest.inertApi(first.getSelectedItems)};
             });
-            out.released = !second.getSelectedItems;
+            out.released = AuiTest.inertApi(second.getSelectedItems);
+            // a late call through the page's object (the field has ended) does nothing and does not throw
+            try { out.late = second.getSelectedItems() === undefined; } catch (e) { out.late = false; }
             return out;
         });
 

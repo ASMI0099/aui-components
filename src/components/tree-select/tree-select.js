@@ -3507,9 +3507,7 @@ angular.module('aui')
                 if (!installedApi) return;
                 const target = installedApi.target;
                 const methods = installedApi.methods;
-                Object.keys(methods).forEach(function (name) {
-                    if (target[name] === methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, methods);
                 installedApi = null;
             }
 

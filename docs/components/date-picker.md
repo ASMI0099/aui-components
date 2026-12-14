@@ -243,7 +243,7 @@ element.
 `on-open`, `on-close`, `on-view-change="vm.load($year, $month)"` (the month shown changed: load availability for it).
 
 `api="vm.dateApi"` receives `open()`, `close()`, `focus()`, `clear()`, `setValue(value)`, `getValue()`, `getText()`,
-`getTimestamp()`, `getRange()` (a range's ends; a month, quarter, year or week: its first and last moment).
+`getTimestamp()`, `getRange()` (a range's ends; a month, quarter, year or week: its first and last moment). Given another object, or when the field ends, the methods left on the old object do nothing (a late call is harmless; a method the page put in their place stays).
 
 ## AuiDate (the same engine for page code)
 

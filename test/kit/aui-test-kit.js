@@ -343,6 +343,13 @@
         return window.__result;
     }
 
+    /** A released api method: the one shared function that does nothing (auiControlKit.releaseApi). */
+    const inertApi = function (fn) {
+        const probe = {m: inertApi};
+        angular.element(document.body).injector().get('auiControlKit').releaseApi(probe, {m: inertApi});
+        return typeof fn === 'function' && fn === probe.m;
+    };
+
     window.AuiTest = {sleep: sleep, until: until, frames: frames, key: key, type: type, outside: outside, angularErrors: angularErrors,
-        fieldLook: fieldLook, selectorOf: selectorOf, run: run};
+        fieldLook: fieldLook, selectorOf: selectorOf, inertApi: inertApi, run: run};
 })();

@@ -60,7 +60,7 @@ An icon alone is named by its text, or by its name in `auiTexts.icons` (see [tex
 | Attribute | |
 |---|---|
 | `is-open` | Two-way. The page can open and close it, and it follows what the user does. An expression the page computes (`vm.editing === row.id`) opens and closes it as it changes; the user's close leaves the page's value as it is. |
-| `api` | An object the popover fills with `open()` and `close()`. Given another object (or none), or when the popover ends, it takes them off the object again (a method the page put in their place stays); a function saved from it does nothing from then on. |
+| `api` | An object the popover fills with `open()` and `close()`. Given another object (or none), or when the popover ends, the methods left on the object do nothing from then on (a late call is harmless; a method the page put in their place stays), as does a function saved from it. |
 | `on-open` | Before it opens. Returning `false` cancels the opening. |
 | `on-confirm` | Confirm of the card's own footer. Returning `false` keeps it open. Returning a promise (a save): Confirm waits with a spinner and the card closes when it resolves to anything but `false`; rejected or `false`, it stays as the user left it. Closed meanwhile, that answer changes nothing. |
 | `on-close` | Once for each close, whatever closed it. None once the popover is destroyed. |

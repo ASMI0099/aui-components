@@ -1110,5 +1110,26 @@
             return {idle, font, centred, after: position('b-load-icon')};
         });
 
+    T('B66 a label with markup linked inside $apply reads its styles once, not again at the end of the digest',
+        {reads: 1, name: 'Download'}, async () => {
+            const s = scope().$new();
+            const group = angular.element('<div><aui-button icon="download"><b class="page-hidden">File</b></aui-button></div>');
+            document.body.appendChild(group[0]);
+            const read = window.getComputedStyle;
+            let reads = 0;
+            window.getComputedStyle = function (el) {
+                if (el && el.classList && el.classList.contains('aui-button__label')) reads++;
+                return read.apply(this, arguments);
+            };
+            try {
+                s.$apply(() => compile(group, s));
+                return {reads, name: group[0].querySelector('button').getAttribute('aria-label')};
+            } finally {
+                window.getComputedStyle = read;
+                s.$destroy();
+                group.remove();
+            }
+        });
+
     AuiTest.run('aui-* family: aui-button', tests);
 })();

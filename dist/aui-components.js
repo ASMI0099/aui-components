@@ -170,6 +170,20 @@ angular.module('aui')
             return BORDER_RADIUS.DEFAULT;
         }
 
+        /**
+         * A page's api object let go (the component ended, or the page gave it another object): each method still the
+         * component's is replaced by one that does nothing, so a late call is harmless and holds nothing of the
+         * component; a method the page put in its place stays. (Reflect.set: a frozen object keeps the old, inactive
+         * method and nothing throws.)
+         */
+        function releaseApi(target, methods) {
+            Object.keys(methods).forEach(function (name) {
+                if (target[name] === methods[name]) Reflect.set(target, name, inertMethod);
+            });
+        }
+
+        function inertMethod() {}
+
         /** A whole number >= 0, or Infinity when unset or invalid (max-tag-count). */
         function readLimit(raw) {
             const count = typeof raw === 'number' ? raw
@@ -1088,6 +1102,7 @@ angular.module('aui')
             isSelectionKey: isSelectionKey,
             readFlag: readFlag,
             borderRadius: borderRadius,
+            releaseApi: releaseApi,
             readLimit: readLimit,
             isComposing: isComposing,
             isRepeat: isRepeat,
@@ -3518,9 +3533,8 @@ angular.module('aui')
                     const api = installedApi;
                     if (!api) return;
                     installedApi = null;
-                    // Leave the page's replacements alone. A sealed object can keep the now inactive methods.
-                    if (api.target.open === api.open) Reflect.deleteProperty(api.target, 'open');
-                    if (api.target.close === api.close) Reflect.deleteProperty(api.target, 'close');
+                    // inert functions in their place; the page's replacements left alone
+                    kit.releaseApi(api.target, {open: api.open, close: api.close});
                 }
 
                 $ctrl.$postLink = function () {
@@ -6152,7 +6166,6 @@ angular.module('aui')
             return `
                 <div class="aui-input {{ $ctrl.rootClass }}"
                      ${clearButton ? `ng-class="{'aui-input--clearable-active': $ctrl.opt.clearable && $ctrl.hasValue() && !$ctrl.opt.disabled && !$ctrl.opt.readonly}"` : ''}
-                     style="--aui-input-border-radius: {{$ctrl.borderRadiusStyleVal}};"
                      ${keep('width') ? 'ng-style="$ctrl.wrapperStyle"' : ''}>
                     ${basicBox}${topLabel}${formBox}${areaBox}${message}
                 </div>`;
@@ -6208,6 +6221,7 @@ angular.module('aui')
                     kit.readFlag($attrs, 'borderRounded', $ctrl.borderRounded, true),
                     kit.readFlag($attrs, 'borderRoundedLeftNone', $ctrl.borderRoundedLeftNone, false),
                     kit.readFlag($attrs, 'borderRoundedRightNone', $ctrl.borderRoundedRightNone, false));
+                showRadius();
                 readWidth();
                 // a search waiting for typing to pause is dropped once it can no longer come (disabled, no pause set)
                 if ($ctrl.opt.disabled || !$ctrl.isSearch() || !readWhole($ctrl.searchDebounce, 0)) cancelPendingSearch();
@@ -6226,6 +6240,16 @@ angular.module('aui')
                 }
                 recheckPrecision();
                 queueTakeOver();   // a limit or check may have changed (the box checks again in this digest)
+            }
+
+            // the corners on the root as --aui-input-border-radius (field.css), set as a property: an interpolated style
+            // attribute was written whole and took the width (ng-style) with it. The template is in place already.
+            let shownRadius = null;
+            function showRadius() {
+                const root = $element[0].firstElementChild;
+                if (!root || $ctrl.borderRadiusStyleVal === shownRadius) return;
+                shownRadius = $ctrl.borderRadiusStyleVal;
+                root.style.setProperty('--aui-input-border-radius', shownRadius);
             }
 
             // width (px): the field's width, read again when it changes
@@ -7384,9 +7408,7 @@ angular.module('aui')
                 if (!installedApi) return;
                 const target = installedApi.target;
                 const methods = installedApi.methods;
-                Object.keys(methods).forEach(name => {
-                    if (target[name] === methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, methods);
                 installedApi = null;
             }
 
@@ -7942,7 +7964,7 @@ angular.module('aui')
                     kit.followNgFlags($attrs, render);
                     // Only plain text can wait for the digest's style reads. Markup the page can hide
                     // must have its exact name and shape at link time, as must a button holding its width.
-                    const batch = labelWatch && $scope.$root.$$phase && !(busy() && $ctrl.loadingText);
+                    const batch = labelWatch && $scope.$root.$$phase && !(busy() && $ctrl.loadingText) && plainLabel();
                     if (labelWatch) labelShown = hasLabel(batch);
                     render();
                     if (batch && label.firstChild) sizes.checkLabel(measureLabel);
@@ -7988,13 +8010,17 @@ angular.module('aui')
                  */
                 function hasLabel(deferPlain = false) {
                     if (!label.firstChild) return false;
-                    const first = label.firstElementChild;
-                    const plain = !first || (label.childElementCount === 1 && !first.firstElementChild && first.classList.contains('aui-button__text'));
-                    const checkStyle = !deferPlain || !plain;
+                    const checkStyle = !deferPlain || !plainLabel();
                     // hidden all together (a page's part hidden with visibility while it gets ready): nothing of its
                     // own counts as hidden then (it shows when the part shows, without a change of the button's size)
                     const allHidden = checkStyle && window.getComputedStyle(label).visibility === 'hidden';
                     return shows(label, allHidden, checkStyle);
+                }
+
+                /** Plain text: no element of the page's in the label (at most the text's own span). */
+                function plainLabel() {
+                    const first = label.firstElementChild;
+                    return !first || (label.childElementCount === 1 && !first.firstElementChild && first.classList.contains('aui-button__text'));
                 }
 
                 function measureLabel() {
@@ -10061,7 +10087,12 @@ angular.module('aui')
                     const text = sizesEl.querySelector('.aui-select__display-text');
                     sizesEl.style.width = '';
                     const room = text ? text.clientWidth : 0;
-                    if (!room) return;
+                    // The rectangles include a transform around the bar (a dialog scaling in), room and the width set
+                    // do not: the rectangles' widths are turned back (offsetWidth is whole pixels, so near 1 it is 1).
+                    const box = sizesEl.getBoundingClientRect();
+                    const ratio = sizesEl.offsetWidth ? box.width / sizesEl.offsetWidth : 0;
+                    const scale = Math.abs(ratio - 1) < 0.01 ? 1 : ratio;
+                    if (!room || !scale) return;
                     sizesDue = false;
                     const look = window.getComputedStyle(text);
                     const sizer = document.createElement('span');
@@ -10075,9 +10106,9 @@ angular.module('aui')
                         sizer.appendChild(line);
                     });
                     sizesEl.appendChild(sizer);
-                    const widest = sizer.getBoundingClientRect().width;
+                    const widest = sizer.getBoundingClientRect().width / scale;
                     sizesEl.removeChild(sizer);
-                    const own = sizesEl.getBoundingClientRect().width;
+                    const own = box.width / scale;
                     // one pixel more: a text exactly as wide as its room is cut by a fraction at another zoom
                     const need = Math.ceil(own - room + widest + 1);
                     if (need > own) sizesEl.style.width = need + 'px';
@@ -12913,9 +12944,7 @@ angular.module('aui')
                 if (!installedApi) return;
                 const target = installedApi.target;
                 const methods = installedApi.methods;
-                Object.keys(methods).forEach(name => {
-                    if (target[name] === methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, methods);
                 installedApi = null;
             }
 
@@ -17283,9 +17312,7 @@ angular.module('aui')
                 if (!installedApi) return;
                 const target = installedApi.target;
                 const methods = installedApi.methods;
-                Object.keys(methods).forEach(function (name) {
-                    if (target[name] === methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, methods);
                 installedApi = null;
             }
 
@@ -23949,9 +23976,7 @@ angular.module('aui')
             function unbindApi() {
                 if (!installedApi) return;
                 const target = installedApi.target;
-                Object.keys(installedApi.methods).forEach(name => {
-                    if (target[name] === installedApi.methods[name]) delete target[name];
-                });
+                kit.releaseApi(target, installedApi.methods);
                 installedApi = null;
             }
 

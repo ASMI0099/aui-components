@@ -72,7 +72,7 @@ See [options from a server](../remote-data.md) for `$request` and the answers in
 |---|---|
 | `on-change` | `fn($value, $oldValue, $items, $option, $triggerSource, $byUser)`, or a function reference called with one object. |
 | `on-open`, `on-close` | The panel opened or closed. |
-| `api` | An object that receives methods: `open()`, `close()`, `toggle()`, `focus()`, `reload()`, `clear()`, `getSelectedItems()` (copies of the selected options: changing them changes nothing in the field). |
+| `api` | An object that receives methods: `open()`, `close()`, `toggle()`, `focus()`, `reload()`, `clear()`, `getSelectedItems()` (copies of the selected options: changing them changes nothing in the field). Given another object, or when the field ends, the methods left on the old object do nothing (a late call is harmless; a method the page put in their place stays). |
 
 ## Field options
 

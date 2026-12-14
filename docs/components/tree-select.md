@@ -62,7 +62,7 @@ path and the ancestors. See [options from a server](../remote-data.md).
 | `on-change` | `fn($value, $oldValue, $nodes, $node, $triggerSource, $byUser)`, or a function reference called with one object. |
 | `on-open`, `on-close` | The panel opened or closed. |
 | `on-expand` | `fn($node, $expanded)`: a branch opened or closed. |
-| `api` | An object that receives methods: `open()`, `close()`, `expandAll()`, `reload()` and more. |
+| `api` | An object that receives methods: `open()`, `close()`, `expandAll()`, `reload()` and more. Given another object, or when the field ends, the methods left on the old object do nothing (a late call is harmless; a method the page put in their place stays). |
 
 ## Field options
 
