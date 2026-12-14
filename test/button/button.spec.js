@@ -238,8 +238,12 @@
             return {running, settled: shown('b-lt-wait').text};
         });
 
-    const turn = id => { const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(btn(id).querySelector('.aui-button__svg')).transform);
-        return m ? Math.round(Math.atan2(+m[1].split(',')[1], +m[1].split(',')[0]) * 180 / Math.PI) : 0; };
+    // the way an expand icon points: its turn (the svg's transform) and its drawing's (its shapes'), in (-180, 180]
+    const angleOf = el => { const m = el && /matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform);
+        return m ? Math.atan2(+m[1].split(',')[1], +m[1].split(',')[0]) * 180 / Math.PI : 0; };
+    const turn = id => { const svg = btn(id).querySelector('.aui-button__svg');
+        const a = Math.round(angleOf(svg) + angleOf(svg.querySelector('path')));
+        return a <= -180 ? a + 360 : a > 180 ? a - 360 : a; };
 
     T('B16 expanded: the family chevron pointing right while closed, aria-expanded false, named Expand; a click flips the page\'s value itself (what it opens shows), the chevron turns down, named Collapse; aria-controls; again: closed',
         {closed: {expanded: 'false', name: 'Expand', turn: -90, controls: 'variants-a'}, open: {model: true, expanded: 'true', name: 'Collapse', turn: 0, list: true},
@@ -290,14 +294,13 @@
             return out;
         });
 
-    T('B20 the chevron turns (a running transform transition after a click: the icon is not inserted again, which would cancel it); its box narrower than the drawing, the gap to the text as other icons\'',
+    T('B20 the chevron turns (a running turn after a click: the icon is not inserted again, which would cancel it); its box narrower than the drawing, the gap to the text as other icons\'',
         {turning: true, narrow: true},
         async () => {
             const b = btn('b-x');
             b.click();
             const svg = b.querySelector('.aui-button__svg');
-            getComputedStyle(svg).transform;   // the browser starts the transition here
-            const turning = svg.getAnimations().some(a => a.transitionProperty === 'transform' && a.playState === 'running');
+            const turning = svg.getAnimations().some(a => a.playState === 'running' && a.effect.getKeyframes().some(k => k.transform));
             const narrow = b.querySelector('.aui-button__icon').getBoundingClientRect().width < svg.getBoundingClientRect().width;
             await sleep(300);
             b.click();
@@ -328,6 +331,47 @@
                 out[key] = r;
             }
             return out;
+        });
+
+    T('B67 an expand icon comes to rest unturned, pointing by its drawing (resting turned it moved a fraction of a pixel just after its turn); each turn starts where the icon pointed, a click in the middle of a turn turns back from where it is; no turn with reduced motion',
+        {rest: ['none', 'none', 'none', 'none'], ways: [-90, 0, 0, 180], start: [-90, 0], back: {continuous: true, between: true, end: -90},
+         reduced: {turns: false, end: 0}},
+        async () => {
+            const svgOf = id => btn(id).querySelector('.aui-button__svg');
+            const rest = [], ways = [], start = [];
+            for (const id of ['b-l-chevron', 'b-l-more']) {
+                rest.push(getComputedStyle(svgOf(id)).transform);
+                ways.push(turn(id));
+                btn(id).click();
+                if (id === 'b-l-chevron') start.push(turn(id));   // the turn's first frame: where the icon pointed
+                await sleep(300);
+                rest.push(getComputedStyle(svgOf(id)).transform);
+                ways.push(turn(id));
+                btn(id).click();
+                if (id === 'b-l-chevron') start.push(turn(id));
+                await sleep(300);
+            }
+            // early in the opening turn a click closes it again: it turns back from where it is
+            const b = btn('b-l-chevron');
+            b.click();
+            await sleep(40);
+            const before = turn('b-l-chevron');
+            b.click();
+            const after = turn('b-l-chevron');
+            await sleep(300);
+            const back = {continuous: Math.abs(before - after) <= 2, between: before > -88 && before < -2, end: turn('b-l-chevron')};
+            // reduced motion: the new way at once
+            const real = window.matchMedia;
+            window.matchMedia = q => /reduced-motion/.test(q) ? {matches: true, media: q, addListener() {}, removeListener() {},
+                addEventListener() {}, removeEventListener() {}} : real.call(window, q);
+            try {
+                b.click();
+                const reduced = {turns: svgOf('b-l-chevron').getAnimations().some(a => a.playState === 'running'), end: turn('b-l-chevron')};
+                b.click();
+                return {rest, ways, start, back, reduced};
+            } finally {
+                window.matchMedia = real;
+            }
         });
 
     T('B22 nothing moves: no transform pressed (every variant) nor hovered (elevated: a shadow, no lift); the press shows in its colour',

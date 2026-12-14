@@ -1451,8 +1451,10 @@ aui-button {
     from { opacity: 0; }
 }
 
-/* expanded: the family chevron points right while closed and turns down when open (as aui-tree-select's rows); the turn
-   is a transform (the compositor: smooth while the page's digest runs) */
+/* expanded: the family chevron points right while closed and turns down when open (as aui-tree-select's rows). The way
+   it points is its drawing's (its shapes turned, drawn with the button); the icon itself rests unturned. The turn is
+   played by button.js (playTurn) on the compositor, from the old direction to rest: an icon resting turned was drawn
+   one way on its turn's layer and another way once the layer went, and moved a fraction of a pixel after it stopped */
 /* the chevron is a narrow mark: its box is narrower than the drawing (0.75em, the drawing centred, its empty sides
    overflowing), so its gap to the text matches the other icons' */
 .aui-button__icon--disclosure:not(#aui):not(#aui), .aui-button__icon--disclosure#aui#aui {
@@ -1460,11 +1462,14 @@ aui-button {
 }
 .aui-button__icon--disclosure .aui-button__svg:not(#aui):not(#aui), .aui-button__icon--disclosure .aui-button__svg#aui#aui {
     flex: none;
-    transform: rotate(-90deg);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
+    transition: opacity 0.15s ease;
 }
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure .aui-button__svg:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure .aui-button__svg#aui#aui {
-    transform: none;
+.aui-button__icon--disclosure .aui-button__svg path:not(#aui):not(#aui), .aui-button__icon--disclosure .aui-button__svg path#aui#aui {
+    transform-origin: 12px 12px;
+}
+.aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="chevron"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="chevron"] .aui-button__svg path#aui#aui,
+.aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="caret"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="caret"] .aui-button__svg path#aui#aui {
+    transform: rotate(-90deg);
 }
 /* expand-icon="show-more" (one chevron) and "show-more-double" (two): after the text, down while closed, turning up
    when open (more shown below). Pointing down the drawing is wide: its box is 1em, so that its gap to the text matches
@@ -1473,12 +1478,8 @@ aui-button {
 .aui-button__icon--disclosure[data-expand="show-more-double"]:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="show-more-double"]#aui#aui {
     width: 1em;
 }
-.aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg#aui#aui,
-.aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg#aui#aui {
-    transform: none;
-}
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg#aui#aui,
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg#aui#aui {
+.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg path#aui#aui,
+.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg path#aui#aui {
     transform: rotate(180deg);
 }
 /* expand-icon="caret": a filled triangle (its corners rounded by the line), turned as the chevron */
@@ -1488,9 +1489,6 @@ aui-button {
 /* expand-icon="plus": a box (its own full width) with a plus; open, its vertical bar fades out: a minus. It does not turn */
 .aui-button__icon--disclosure[data-expand="plus"]:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="plus"]#aui#aui {
     width: auto;
-}
-.aui-button__icon--disclosure[data-expand="plus"] .aui-button__svg:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="plus"] .aui-button__svg#aui#aui {
-    transform: none;
 }
 .aui-button__svg .aui-icon-plus-bar:not(#aui):not(#aui), .aui-button__svg .aui-icon-plus-bar#aui#aui {
     transition: opacity 0.15s ease;
@@ -3704,20 +3702,24 @@ aui-status {
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.625 6.5L8 9.875L11.375 6.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.625 6.5L8 9.875L11.375 6.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
     pointer-events: none !important;
-    /* Only the turn moves, on the compositor, which gives the chevron a layer of its own while it turns; still, it is
-       drawn with the field, on its whole pixels (a layer kept for good placed it on the field's fractions of a pixel,
-       drawn soft, and made the page split its layers). Its colour changes at once (a colour fade repainted the page
-       on every frame of the turn). */
-    transition: transform var(--aui-motion-duration) var(--aui-motion-ease);
+    /* The way it points is its drawing's (down; up while open: --open, set by the field); it rests unturned. Only the
+       turn moves, played by the field (kit.turnIcon) on the compositor from the old way to rest: a layer kept for good
+       placed it on the field's fractions of a pixel, drawn soft, and made the page split its layers, and a chevron
+       resting turned was drawn one way on its turn's layer and another way once the layer went - it moved a fraction
+       of a pixel just after each turn. Its colour changes at once (a colour fade repainted the page on every frame of
+       the turn). */
 }
 
 .aui-select__trigger:hover .aui-select__chevron:not(#aui):not(#aui), .aui-select__trigger:hover .aui-select__chevron#aui#aui {
     background-color: var(--aui-select-chevron-hover-color, #4b5563) !important;
 }
 
+.aui-select__chevron.aui-select__chevron--open:not(#aui):not(#aui), .aui-select__chevron.aui-select__chevron--open#aui#aui {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.375 9.5L8 6.125L4.625 9.5'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.375 9.5L8 6.125L4.625 9.5'/%3E%3C/svg%3E") !important;
+}
 
 .aui-select--open .aui-select__chevron:not(#aui):not(#aui), .aui-select--open .aui-select__chevron#aui#aui {
-    transform: rotate(180deg);
     background-color: var(--aui-control-accent-color) !important;
 }
 
@@ -4635,11 +4637,13 @@ aui-status {
     height: 12px;
     opacity: 1;
     background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
-    transform: rotate(-90deg);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.15s ease;
+    /* the way it points is its drawing's (right while closed, down when open); it rests unturned. The turn is played
+       by the row (kit.turnIcon) from the old way to rest: a caret resting turned was drawn one way on its turn's layer
+       and another way once the layer went, and moved a fraction of a pixel just after each turn */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5L10.5 8L6 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5L10.5 8L6 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    transform: none;
+    transition: opacity 0.15s ease;
 }
 
 /* Spinner, crossfaded with the chevron while children load */
@@ -4667,7 +4671,8 @@ aui-status {
 }
 
 .aui-tree-select__node--expanded > .aui-tree-select__caret:not(#aui):not(#aui)::before, .aui-tree-select__node--expanded > .aui-tree-select__caret#aui#aui::before {
-    transform: rotate(0deg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E");
 }
 
 .aui-tree-select__node--leaf > .aui-tree-select__caret:not(#aui):not(#aui), .aui-tree-select__node--leaf > .aui-tree-select__caret#aui#aui {
@@ -4687,8 +4692,7 @@ aui-status {
 
 .aui-tree-select__node--loading > .aui-tree-select__caret:not(#aui):not(#aui)::before, .aui-tree-select__node--loading > .aui-tree-select__caret#aui#aui::before {
     opacity: 0;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.15s ease 0.12s;
+    transition: opacity 0.15s ease 0.12s;
 }
 
 .aui-tree-select__node--loading > .aui-tree-select__caret:not(#aui):not(#aui)::after, .aui-tree-select__node--loading > .aui-tree-select__caret#aui#aui::after {

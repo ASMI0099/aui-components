@@ -82,6 +82,50 @@ angular.module('aui')
 
         function inertMethod() {}
 
+        const turns = new WeakMap();   // element -> {from, animation}: the turn it plays (turnIcon)
+        const TURN_MS = 200;
+        const TURN_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+        /**
+         * An icon that points by its drawing and rests unturned (aui-button's expand icons, the fields' chevron, the tree's
+         * carets): its drawing has just turned `change` degrees (the new way less the old), and the icon plays a turn from
+         * the old way back to none, on the compositor. It ends where it rests, so nothing moves once it stops (an icon
+         * resting turned was drawn one way on its turn's layer and another way once the layer went: it moved a fraction
+         * of a pixel just after each turn). A change in the middle of a turn turns back from where the icon is.
+         * whole: a whole turn's angle (a part of it takes its part of the 200ms); pseudo: '::before' turns that part.
+         * Nothing turns with reduced motion, or in a browser without element.animate (or, for a pseudo-element, without
+         * its animations): the new way shows at once.
+         */
+        function turnIcon(el, change, whole, pseudo) {
+            const playing = turns.get(el);
+            turns.delete(el);
+            let reached = 0;
+            if (playing && playing.animation.playState === 'running') {
+                reached = turnReached(el, pseudo, playing.from);
+                playing.animation.cancel();
+            }
+            const from = reached - change;
+            if (Math.abs(from) < 0.5 || typeof el.animate !== 'function' || reducedMotion() ||
+                (pseudo && !(typeof KeyframeEffect === 'function' && 'pseudoElement' in KeyframeEffect.prototype))) return;
+            const timing = {duration: Math.max(60, Math.round(TURN_MS * Math.min(1, Math.abs(from) / whole))), easing: TURN_EASE};
+            if (pseudo) timing.pseudoElement = pseudo;
+            turns.set(el, {from: from, animation: el.animate([{transform: 'rotate(' + from + 'deg)'}, {transform: 'none'}], timing)});
+        }
+
+        /** The angle a turn has reached (degrees, between its start and 0: a half turn reads as +180 or -180). */
+        function turnReached(el, pseudo, from) {
+            const m = /matrix\(\s*([^,]+),\s*([^,]+)/.exec(window.getComputedStyle(el, pseudo || null).transform);
+            if (!m) return 0;
+            let angle = Math.atan2(parseFloat(m[2]), parseFloat(m[1])) * 180 / Math.PI;
+            if (from < 0 && angle > 0.5) angle -= 360;
+            if (from > 0 && angle < -0.5) angle += 360;
+            return angle;
+        }
+
+        function reducedMotion() {
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+
         /** A whole number >= 0, or Infinity when unset or invalid (max-tag-count). */
         function readLimit(raw) {
             const count = typeof raw === 'number' ? raw
@@ -1001,6 +1045,7 @@ angular.module('aui')
             readFlag: readFlag,
             borderRadius: borderRadius,
             releaseApi: releaseApi,
+            turnIcon: turnIcon,
             readLimit: readLimit,
             isComposing: isComposing,
             isRepeat: isRepeat,

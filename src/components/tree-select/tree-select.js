@@ -177,6 +177,7 @@ angular.module('aui')
             // DOM and timers.
             let rootEl = null;
             let triggerEl = null;
+            let chevronEl = null;   // the field's chevron: pointing up while open (showOpenChevron)
             let stopTriggerPress = null;
             let stopQuietFocus = null;
             let stopLabelTip = null;
@@ -2861,6 +2862,7 @@ angular.module('aui')
                     pageAsk.ask(function () { loadChildren(null); });
                 }
                 $ctrl.isOpen = true;
+                showOpenChevron();
                 $ctrl.keyboardMode = false;
                 listMoved = false;
                 lastPointer = null;
@@ -2910,10 +2912,22 @@ angular.module('aui')
                 closeAftermath();
             }
 
+            /**
+             * The chevron points up while the panel is open: its drawing at once, the turn played from the old way to its
+             * rest, unturned (kit.turnIcon: resting turned, it moved a fraction of a pixel just after the turn).
+             */
+            function showOpenChevron() {
+                const open = !!$ctrl.isOpen;
+                if (!chevronEl || chevronEl.classList.contains('aui-select__chevron--open') === open) return;
+                chevronEl.classList.toggle('aui-select__chevron--open', open);
+                kit.turnIcon(chevronEl, open ? 180 : -180, 180);
+            }
+
             /** The close itself: the panel goes, the field's own look follows (no page state, no page code). */
             function closePanel(options) {
                 pageAsk.flush();   // an opening's calls still waiting for its frame: now (on-open before on-close)
                 $ctrl.isOpen = false;
+                showOpenChevron();
                 stopPitchWatch();
                 $ctrl.keyboardMode = false;
                 cancelSearchTimer();
@@ -3615,6 +3629,7 @@ angular.module('aui')
             $ctrl.$postLink = function () {
                 rootEl = $element[0].querySelector('.aui-tree-select');
                 triggerEl = $element[0].querySelector('.aui-select__trigger');
+                chevronEl = triggerEl && triggerEl.querySelector('.aui-select__chevron');
                 panelEl = $element[0].querySelector('.aui-select__panel');
                 listEl = $element[0].querySelector('.aui-tree-select__tree');
                 hiddenInputEl = $element[0].querySelector('.aui-select__hidden-input');
@@ -3986,12 +4001,17 @@ angular.module('aui')
      * updated when its row object or the active row changes; only what differs is written. In the template that took
      * about fifteen bindings per row, an ng-if and an ng-repeat for the label parts.
      */
-    .directive('auiTreeRow', ['$parse', function ($parse) {
+    .directive('auiTreeRow', ['$parse', 'auiControlKit', function ($parse, kit) {
         const ACTIVE = 'aui-select__option--active';
+        const EXPANDED = 'aui-tree-select__node--expanded';
         const NONE = {};
 
         function tokens(cls) {
             return cls ? cls.split(' ').filter(Boolean) : [];
+        }
+
+        function shownOpen(row) {
+            return (' ' + row.cls + ' ').indexOf(' ' + EXPANDED + ' ') !== -1;
         }
 
         /** Set the attribute, or remove it for undefined / null (as ng-attr-* does). */
@@ -4042,6 +4062,11 @@ angular.module('aui')
                     if (changed('cls')) {
                         if (was !== NONE) tokens(was.cls).forEach(function (c) { el.classList.remove(c); });
                         tokens(row.cls).forEach(function (c) { el.classList.add(c); });
+                        // the same branch opened or closed (not a row shown for another node): its caret's drawing
+                        // points the new way at once (CSS) and the caret turns to its rest, unturned (kit.turnIcon)
+                        if (caret && was !== NONE && was.sid === row.sid && shownOpen(was) !== shownOpen(row)) {
+                            kit.turnIcon(caret, shownOpen(row) ? 90 : -90, 90, '::before');
+                        }
                     }
                     if (shown === NONE || state.active !== shown.active) el.classList.toggle(ACTIVE, state.active);
                     if (changed('level')) setAttr(el, 'aria-level', row.level);

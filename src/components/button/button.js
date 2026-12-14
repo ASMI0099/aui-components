@@ -172,6 +172,7 @@ angular.module('aui')
                 let labelWatch = null;   // follows the label's text (a {{ }} in it can become empty, or come back)
                 let lastWidth = 0;       // the button's width at its last layout (auiButtonSizes): 0 not known yet
                 let labelFrame = 0;      // a check of the label on the next frame, asked by a change of the button's size
+                let turnShown = null;    // expanded: {svg, look, open} at the last drawing (playTurn); null before the first
                 const disclosure = $attrs.expanded !== undefined;
                 const readExpanded = $attrs.expanded ? $parse($attrs.expanded) : null;
                 let destroyed = false;
@@ -367,6 +368,7 @@ angular.module('aui')
                     const shownFeedback = loading ? '' : feedback;
                     set('data-feedback', shownFeedback || null);
                     drawIcon(shownFeedback);
+                    playTurn();
                     // (followed by the label's observer; a browser without one asks at each drawing)
                     if (!labelWatch) labelShown = hasLabel();
                     // copy-text / done-text on a text button: the room of the feedback's texts ("Copied" and, for a copy,
@@ -497,6 +499,24 @@ angular.module('aui')
                 function expandLook() {
                     const look = toToken($ctrl.expandIcon);
                     return Object.prototype.hasOwnProperty.call(EXPAND_ICONS, look) ? look : 'chevron';
+                }
+
+                // the way each look points closed and open (degrees; button.css turns its drawing's shapes so). plus: no turn
+                const TURNS = {chevron: [-90, 0], caret: [-90, 0], 'show-more': [0, 180], 'show-more-double': [0, 180]};
+
+                /**
+                 * The expanded state changed: the drawing points the new way at once and the icon turns from the old way
+                 * to its rest, unturned (kit.turnIcon: nothing moves once it stops). Nothing turns at the first drawing or
+                 * for a new drawing (another look).
+                 */
+                function playTurn() {
+                    const svg = turning() && iconBox ? iconBox.querySelector('.aui-button__svg') : null;
+                    const now = svg ? {svg: svg, look: expandLook(), open: !!$ctrl.expanded} : null;
+                    const before = turnShown;
+                    turnShown = now;
+                    if (!now || !before || before.open === now.open || before.svg !== svg || before.look !== now.look) return;
+                    const span = TURNS[now.look];
+                    if (span) kit.turnIcon(svg, span[now.open ? 1 : 0] - span[before.open ? 1 : 0], Math.abs(span[1] - span[0]));
                 }
 
                 /**

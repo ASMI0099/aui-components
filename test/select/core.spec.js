@@ -579,5 +579,24 @@
             return {pending, before, restored, committed: s.data.value, changes};
         }));
 
+    T('T41 the chevron rests unturned and points by its drawing (down; up while open), so nothing moves once its turn stops (resting turned it moved a fraction of a pixel just after the turn); opening and closing each play a turn from the old way',
+        {closed: {rest: 'none', up: false}, opening: 'rotate(-180deg)', open: {rest: 'none', up: true}, closing: 'rotate(180deg)',
+         closedAgain: {rest: 'none', up: false}},
+        async () => {
+            const chevron = trig('c-s1').querySelector('.aui-select__chevron');
+            const look = () => ({rest: getComputedStyle(chevron).transform, up: chevron.classList.contains('aui-select__chevron--open')});
+            const turnStart = () => { const a = chevron.getAnimations().filter(x => x.playState === 'running' &&
+                x.effect.getKeyframes().some(k => k.transform))[0]; return a ? a.effect.getKeyframes()[0].transform : null; };
+            const closed = look();
+            trig('c-s1').click();
+            const opening = turnStart();
+            await sleep(300);
+            const open = look();
+            outside();
+            const closing = turnStart();
+            await sleep(300);
+            return {closed, opening, open, closing, closedAgain: look()};
+        });
+
     AuiTest.run('aui-select: core', tests, {delay: 0});
 })();

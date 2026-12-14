@@ -165,6 +165,7 @@ angular.module('aui')
 
             // DOM elements
             let triggerElement = null;
+            let chevronEl = null;   // the field's chevron: pointing up while open (showOpenChevron)
             let panelElement = null;
             let searchElement = null;
             let hiddenInputElement = null;
@@ -1091,6 +1092,7 @@ angular.module('aui')
                 // on-change carries the committed value (a deferred model reports once it commits)
                 $ctrl.checkAndCallOnChangeFunc = kit.changeAfterCommit($ctrl.ngModelCtrl, $ctrl.checkAndCallOnChangeFunc);
                 triggerElement = $element[0].querySelector('.aui-select__trigger');
+                chevronEl = triggerElement && triggerElement.querySelector('.aui-select__chevron');
                 panelElement = $element[0].querySelector('.aui-select__panel');
                 if (triggerElement && panelElement) {
                     panelCtl = dropdownPanel.create({
@@ -1524,6 +1526,7 @@ angular.module('aui')
                 }
 
                 $ctrl.isOpen = true;
+                showOpenChevron();
                 $ctrl.panelReady = true;
                 $ctrl.keyboardMode = false;
                 lastPointer = null;
@@ -1584,11 +1587,23 @@ angular.module('aui')
                 closeAftermath();
             };
 
+            /**
+             * The chevron points up while the panel is open: its drawing at once, the turn played from the old way to its
+             * rest, unturned (kit.turnIcon: resting turned, it moved a fraction of a pixel just after the turn).
+             */
+            function showOpenChevron() {
+                const open = !!$ctrl.isOpen;
+                if (!chevronEl || chevronEl.classList.contains('aui-select__chevron--open') === open) return;
+                chevronEl.classList.toggle('aui-select__chevron--open', open);
+                kit.turnIcon(chevronEl, open ? 180 : -180, 180);
+            }
+
             /** The close itself: the panel goes, the field's own look follows (no page state, no page code). */
             function closePanel(options) {
                 pageAsk.flush();   // an opening's calls still waiting for its frame: now (on-open before on-close)
                 cancelSearchFocus();
                 $ctrl.isOpen = false;
+                showOpenChevron();
                 $ctrl.keyboardMode = false;
                 if (searchTimer) {
                     $timeout.cancel(searchTimer);

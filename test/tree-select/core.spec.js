@@ -92,6 +92,34 @@
             return r;
         });
 
+    T('S4T a branch caret and the field\'s chevron rest unturned and point by their drawings (caret right, down when open; chevron up while open), so nothing moves once a turn stops (resting turned they moved a fraction of a pixel just after it); each change plays a turn from the old way',
+        {chevron: {opening: 'rotate(-180deg)', rest: 'none', up: true}, closed: {rest: 'none', down: false}, opening: 'rotate(-90deg)',
+         open: {rest: 'none', down: true}, closing: 'rotate(90deg)', closedAgain: {rest: 'none', down: false}},
+        async () => {
+            const caret = () => caretOf('t-single', 'Books');
+            const caretLook = () => { const st = getComputedStyle(caret(), '::before');
+                return {rest: st.transform, down: /M3\.5 6L8/.test(st.webkitMaskImage || st.maskImage)}; };
+            // the turn playing on the element or its ::before: its first frame
+            const turnStart = el => { const a = el.getAnimations({subtree: true}).filter(x => x.playState === 'running' &&
+                x.effect.getKeyframes().some(k => k.transform))[0]; return a ? a.effect.getKeyframes()[0].transform : null; };
+            const chevronEl = trig('t-single').querySelector('.aui-select__chevron');
+            trig('t-single').click();
+            const chevronOpening = turnStart(chevronEl);
+            await sleep(300);
+            const chevron = {opening: chevronOpening, rest: getComputedStyle(chevronEl).transform, up: chevronEl.classList.contains('aui-select__chevron--open')};
+            const closed = caretLook();
+            caret().click();
+            const opening = turnStart(caret());
+            await sleep(300);
+            const open = caretLook();
+            caret().click();
+            const closing = turnStart(caret());
+            await sleep(300);
+            const r = {chevron, closed, opening, open, closing, closedAgain: caretLook()};
+            await close();
+            return r;
+        });
+
     T('S5 clear button empties the model and fires on-change',
         {model: '', display: null, payload: null, clearHidden: true},
         async () => {

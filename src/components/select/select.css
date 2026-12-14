@@ -22,20 +22,24 @@
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.625 6.5L8 9.875L11.375 6.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.625 6.5L8 9.875L11.375 6.5'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
     pointer-events: none !important;
-    /* Only the turn moves, on the compositor, which gives the chevron a layer of its own while it turns; still, it is
-       drawn with the field, on its whole pixels (a layer kept for good placed it on the field's fractions of a pixel,
-       drawn soft, and made the page split its layers). Its colour changes at once (a colour fade repainted the page
-       on every frame of the turn). */
-    transition: transform var(--aui-motion-duration) var(--aui-motion-ease);
+    /* The way it points is its drawing's (down; up while open: --open, set by the field); it rests unturned. Only the
+       turn moves, played by the field (kit.turnIcon) on the compositor from the old way to rest: a layer kept for good
+       placed it on the field's fractions of a pixel, drawn soft, and made the page split its layers, and a chevron
+       resting turned was drawn one way on its turn's layer and another way once the layer went - it moved a fraction
+       of a pixel just after each turn. Its colour changes at once (a colour fade repainted the page on every frame of
+       the turn). */
 }
 
 .aui-select__trigger:hover .aui-select__chevron {
     background-color: var(--aui-select-chevron-hover-color, #4b5563) !important;
 }
 
+.aui-select__chevron.aui-select__chevron--open {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.375 9.5L8 6.125L4.625 9.5'/%3E%3C/svg%3E") !important;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.375 9.5L8 6.125L4.625 9.5'/%3E%3C/svg%3E") !important;
+}
 
 .aui-select--open .aui-select__chevron {
-    transform: rotate(180deg);
     background-color: var(--aui-control-accent-color) !important;
 }
 

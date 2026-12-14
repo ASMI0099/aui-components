@@ -113,7 +113,9 @@ labels readable (`--aui-font-scale: 0.9; --aui-label-font-scale: 1`).
 | `--aui-motion-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | panels opening and closing |
 | `--aui-motion-ease-color` | `cubic-bezier(0, 0, 0.58, 1)` | colour changes |
 
-With the user's `prefers-reduced-motion: reduce`, the panels open and close without moving.
+With the user's `prefers-reduced-motion: reduce`, the panels open and close without moving, and the chevrons and
+carets (aui-button's expand icons, the fields' chevron, the tree's carets) point the new way at once instead of
+turning (0.2s otherwise).
 
 ## High contrast
 

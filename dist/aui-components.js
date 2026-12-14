@@ -184,6 +184,50 @@ angular.module('aui')
 
         function inertMethod() {}
 
+        const turns = new WeakMap();   // element -> {from, animation}: the turn it plays (turnIcon)
+        const TURN_MS = 200;
+        const TURN_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+        /**
+         * An icon that points by its drawing and rests unturned (aui-button's expand icons, the fields' chevron, the tree's
+         * carets): its drawing has just turned `change` degrees (the new way less the old), and the icon plays a turn from
+         * the old way back to none, on the compositor. It ends where it rests, so nothing moves once it stops (an icon
+         * resting turned was drawn one way on its turn's layer and another way once the layer went: it moved a fraction
+         * of a pixel just after each turn). A change in the middle of a turn turns back from where the icon is.
+         * whole: a whole turn's angle (a part of it takes its part of the 200ms); pseudo: '::before' turns that part.
+         * Nothing turns with reduced motion, or in a browser without element.animate (or, for a pseudo-element, without
+         * its animations): the new way shows at once.
+         */
+        function turnIcon(el, change, whole, pseudo) {
+            const playing = turns.get(el);
+            turns.delete(el);
+            let reached = 0;
+            if (playing && playing.animation.playState === 'running') {
+                reached = turnReached(el, pseudo, playing.from);
+                playing.animation.cancel();
+            }
+            const from = reached - change;
+            if (Math.abs(from) < 0.5 || typeof el.animate !== 'function' || reducedMotion() ||
+                (pseudo && !(typeof KeyframeEffect === 'function' && 'pseudoElement' in KeyframeEffect.prototype))) return;
+            const timing = {duration: Math.max(60, Math.round(TURN_MS * Math.min(1, Math.abs(from) / whole))), easing: TURN_EASE};
+            if (pseudo) timing.pseudoElement = pseudo;
+            turns.set(el, {from: from, animation: el.animate([{transform: 'rotate(' + from + 'deg)'}, {transform: 'none'}], timing)});
+        }
+
+        /** The angle a turn has reached (degrees, between its start and 0: a half turn reads as +180 or -180). */
+        function turnReached(el, pseudo, from) {
+            const m = /matrix\(\s*([^,]+),\s*([^,]+)/.exec(window.getComputedStyle(el, pseudo || null).transform);
+            if (!m) return 0;
+            let angle = Math.atan2(parseFloat(m[2]), parseFloat(m[1])) * 180 / Math.PI;
+            if (from < 0 && angle > 0.5) angle -= 360;
+            if (from > 0 && angle < -0.5) angle += 360;
+            return angle;
+        }
+
+        function reducedMotion() {
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+
         /** A whole number >= 0, or Infinity when unset or invalid (max-tag-count). */
         function readLimit(raw) {
             const count = typeof raw === 'number' ? raw
@@ -1103,6 +1147,7 @@ angular.module('aui')
             readFlag: readFlag,
             borderRadius: borderRadius,
             releaseApi: releaseApi,
+            turnIcon: turnIcon,
             readLimit: readLimit,
             isComposing: isComposing,
             isRepeat: isRepeat,
@@ -7900,6 +7945,7 @@ angular.module('aui')
                 let labelWatch = null;   // follows the label's text (a {{ }} in it can become empty, or come back)
                 let lastWidth = 0;       // the button's width at its last layout (auiButtonSizes): 0 not known yet
                 let labelFrame = 0;      // a check of the label on the next frame, asked by a change of the button's size
+                let turnShown = null;    // expanded: {svg, look, open} at the last drawing (playTurn); null before the first
                 const disclosure = $attrs.expanded !== undefined;
                 const readExpanded = $attrs.expanded ? $parse($attrs.expanded) : null;
                 let destroyed = false;
@@ -8095,6 +8141,7 @@ angular.module('aui')
                     const shownFeedback = loading ? '' : feedback;
                     set('data-feedback', shownFeedback || null);
                     drawIcon(shownFeedback);
+                    playTurn();
                     // (followed by the label's observer; a browser without one asks at each drawing)
                     if (!labelWatch) labelShown = hasLabel();
                     // copy-text / done-text on a text button: the room of the feedback's texts ("Copied" and, for a copy,
@@ -8225,6 +8272,24 @@ angular.module('aui')
                 function expandLook() {
                     const look = toToken($ctrl.expandIcon);
                     return Object.prototype.hasOwnProperty.call(EXPAND_ICONS, look) ? look : 'chevron';
+                }
+
+                // the way each look points closed and open (degrees; button.css turns its drawing's shapes so). plus: no turn
+                const TURNS = {chevron: [-90, 0], caret: [-90, 0], 'show-more': [0, 180], 'show-more-double': [0, 180]};
+
+                /**
+                 * The expanded state changed: the drawing points the new way at once and the icon turns from the old way
+                 * to its rest, unturned (kit.turnIcon: nothing moves once it stops). Nothing turns at the first drawing or
+                 * for a new drawing (another look).
+                 */
+                function playTurn() {
+                    const svg = turning() && iconBox ? iconBox.querySelector('.aui-button__svg') : null;
+                    const now = svg ? {svg: svg, look: expandLook(), open: !!$ctrl.expanded} : null;
+                    const before = turnShown;
+                    turnShown = now;
+                    if (!now || !before || before.open === now.open || before.svg !== svg || before.look !== now.look) return;
+                    const span = TURNS[now.look];
+                    if (span) kit.turnIcon(svg, span[now.open ? 1 : 0] - span[before.open ? 1 : 0], Math.abs(span[1] - span[0]));
                 }
 
                 /**
@@ -10836,6 +10901,7 @@ angular.module('aui')
 
             // DOM elements
             let triggerElement = null;
+            let chevronEl = null;   // the field's chevron: pointing up while open (showOpenChevron)
             let panelElement = null;
             let searchElement = null;
             let hiddenInputElement = null;
@@ -11762,6 +11828,7 @@ angular.module('aui')
                 // on-change carries the committed value (a deferred model reports once it commits)
                 $ctrl.checkAndCallOnChangeFunc = kit.changeAfterCommit($ctrl.ngModelCtrl, $ctrl.checkAndCallOnChangeFunc);
                 triggerElement = $element[0].querySelector('.aui-select__trigger');
+                chevronEl = triggerElement && triggerElement.querySelector('.aui-select__chevron');
                 panelElement = $element[0].querySelector('.aui-select__panel');
                 if (triggerElement && panelElement) {
                     panelCtl = dropdownPanel.create({
@@ -12195,6 +12262,7 @@ angular.module('aui')
                 }
 
                 $ctrl.isOpen = true;
+                showOpenChevron();
                 $ctrl.panelReady = true;
                 $ctrl.keyboardMode = false;
                 lastPointer = null;
@@ -12255,11 +12323,23 @@ angular.module('aui')
                 closeAftermath();
             };
 
+            /**
+             * The chevron points up while the panel is open: its drawing at once, the turn played from the old way to its
+             * rest, unturned (kit.turnIcon: resting turned, it moved a fraction of a pixel just after the turn).
+             */
+            function showOpenChevron() {
+                const open = !!$ctrl.isOpen;
+                if (!chevronEl || chevronEl.classList.contains('aui-select__chevron--open') === open) return;
+                chevronEl.classList.toggle('aui-select__chevron--open', open);
+                kit.turnIcon(chevronEl, open ? 180 : -180, 180);
+            }
+
             /** The close itself: the panel goes, the field's own look follows (no page state, no page code). */
             function closePanel(options) {
                 pageAsk.flush();   // an opening's calls still waiting for its frame: now (on-open before on-close)
                 cancelSearchFocus();
                 $ctrl.isOpen = false;
+                showOpenChevron();
                 $ctrl.keyboardMode = false;
                 if (searchTimer) {
                     $timeout.cancel(searchTimer);
@@ -13982,6 +14062,7 @@ angular.module('aui')
             // DOM and timers.
             let rootEl = null;
             let triggerEl = null;
+            let chevronEl = null;   // the field's chevron: pointing up while open (showOpenChevron)
             let stopTriggerPress = null;
             let stopQuietFocus = null;
             let stopLabelTip = null;
@@ -16666,6 +16747,7 @@ angular.module('aui')
                     pageAsk.ask(function () { loadChildren(null); });
                 }
                 $ctrl.isOpen = true;
+                showOpenChevron();
                 $ctrl.keyboardMode = false;
                 listMoved = false;
                 lastPointer = null;
@@ -16715,10 +16797,22 @@ angular.module('aui')
                 closeAftermath();
             }
 
+            /**
+             * The chevron points up while the panel is open: its drawing at once, the turn played from the old way to its
+             * rest, unturned (kit.turnIcon: resting turned, it moved a fraction of a pixel just after the turn).
+             */
+            function showOpenChevron() {
+                const open = !!$ctrl.isOpen;
+                if (!chevronEl || chevronEl.classList.contains('aui-select__chevron--open') === open) return;
+                chevronEl.classList.toggle('aui-select__chevron--open', open);
+                kit.turnIcon(chevronEl, open ? 180 : -180, 180);
+            }
+
             /** The close itself: the panel goes, the field's own look follows (no page state, no page code). */
             function closePanel(options) {
                 pageAsk.flush();   // an opening's calls still waiting for its frame: now (on-open before on-close)
                 $ctrl.isOpen = false;
+                showOpenChevron();
                 stopPitchWatch();
                 $ctrl.keyboardMode = false;
                 cancelSearchTimer();
@@ -17420,6 +17514,7 @@ angular.module('aui')
             $ctrl.$postLink = function () {
                 rootEl = $element[0].querySelector('.aui-tree-select');
                 triggerEl = $element[0].querySelector('.aui-select__trigger');
+                chevronEl = triggerEl && triggerEl.querySelector('.aui-select__chevron');
                 panelEl = $element[0].querySelector('.aui-select__panel');
                 listEl = $element[0].querySelector('.aui-tree-select__tree');
                 hiddenInputEl = $element[0].querySelector('.aui-select__hidden-input');
@@ -17791,12 +17886,17 @@ angular.module('aui')
      * updated when its row object or the active row changes; only what differs is written. In the template that took
      * about fifteen bindings per row, an ng-if and an ng-repeat for the label parts.
      */
-    .directive('auiTreeRow', ['$parse', function ($parse) {
+    .directive('auiTreeRow', ['$parse', 'auiControlKit', function ($parse, kit) {
         const ACTIVE = 'aui-select__option--active';
+        const EXPANDED = 'aui-tree-select__node--expanded';
         const NONE = {};
 
         function tokens(cls) {
             return cls ? cls.split(' ').filter(Boolean) : [];
+        }
+
+        function shownOpen(row) {
+            return (' ' + row.cls + ' ').indexOf(' ' + EXPANDED + ' ') !== -1;
         }
 
         /** Set the attribute, or remove it for undefined / null (as ng-attr-* does). */
@@ -17847,6 +17947,11 @@ angular.module('aui')
                     if (changed('cls')) {
                         if (was !== NONE) tokens(was.cls).forEach(function (c) { el.classList.remove(c); });
                         tokens(row.cls).forEach(function (c) { el.classList.add(c); });
+                        // the same branch opened or closed (not a row shown for another node): its caret's drawing
+                        // points the new way at once (CSS) and the caret turns to its rest, unturned (kit.turnIcon)
+                        if (caret && was !== NONE && was.sid === row.sid && shownOpen(was) !== shownOpen(row)) {
+                            kit.turnIcon(caret, shownOpen(row) ? 90 : -90, 90, '::before');
+                        }
                     }
                     if (shown === NONE || state.active !== shown.active) el.classList.toggle(ACTIVE, state.active);
                     if (changed('level')) setAttr(el, 'aria-level', row.level);

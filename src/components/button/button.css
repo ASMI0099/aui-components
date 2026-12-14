@@ -389,8 +389,10 @@ aui-button {
     from { opacity: 0; }
 }
 
-/* expanded: the family chevron points right while closed and turns down when open (as aui-tree-select's rows); the turn
-   is a transform (the compositor: smooth while the page's digest runs) */
+/* expanded: the family chevron points right while closed and turns down when open (as aui-tree-select's rows). The way
+   it points is its drawing's (its shapes turned, drawn with the button); the icon itself rests unturned. The turn is
+   played by button.js (playTurn) on the compositor, from the old direction to rest: an icon resting turned was drawn
+   one way on its turn's layer and another way once the layer went, and moved a fraction of a pixel after it stopped */
 /* the chevron is a narrow mark: its box is narrower than the drawing (0.75em, the drawing centred, its empty sides
    overflowing), so its gap to the text matches the other icons' */
 .aui-button__icon--disclosure {
@@ -398,11 +400,14 @@ aui-button {
 }
 .aui-button__icon--disclosure .aui-button__svg {
     flex: none;
-    transform: rotate(-90deg);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
+    transition: opacity 0.15s ease;
 }
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure .aui-button__svg {
-    transform: none;
+.aui-button__icon--disclosure .aui-button__svg path {
+    transform-origin: 12px 12px;
+}
+.aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="chevron"] .aui-button__svg path,
+.aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="caret"] .aui-button__svg path {
+    transform: rotate(-90deg);
 }
 /* expand-icon="show-more" (one chevron) and "show-more-double" (two): after the text, down while closed, turning up
    when open (more shown below). Pointing down the drawing is wide: its box is 1em, so that its gap to the text matches
@@ -411,12 +416,8 @@ aui-button {
 .aui-button__icon--disclosure[data-expand="show-more-double"] {
     width: 1em;
 }
-.aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg,
-.aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg {
-    transform: none;
-}
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg,
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg {
+.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg path,
+.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg path {
     transform: rotate(180deg);
 }
 /* expand-icon="caret": a filled triangle (its corners rounded by the line), turned as the chevron */
@@ -426,9 +427,6 @@ aui-button {
 /* expand-icon="plus": a box (its own full width) with a plus; open, its vertical bar fades out: a minus. It does not turn */
 .aui-button__icon--disclosure[data-expand="plus"] {
     width: auto;
-}
-.aui-button__icon--disclosure[data-expand="plus"] .aui-button__svg {
-    transform: none;
 }
 .aui-button__svg .aui-icon-plus-bar {
     transition: opacity 0.15s ease;

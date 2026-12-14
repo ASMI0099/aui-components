@@ -198,6 +198,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `aui-button` (`expanded`), `aui-select`, `aui-tree-select`: the expand icons, the fields' chevron and the tree's
+  carets moved a fraction of a pixel just after their turn ended (most visible on a closed button's chevron: it
+  seemed to float, then settle). An icon resting turned was drawn one way on its turn's layer and another way once the
+  layer went. Each now points by its drawing and rests unturned: the turn (`auiControlKit.turnIcon`) plays from the
+  old way back to none, so nothing moves once it stops. A change in the middle of a turn turns back from where the
+  icon is; nothing turns on the first drawing or with reduced motion.
 - `aui-popover`, `aui-select`, `aui-tree-select`, `aui-input`, `aui-date-picker`: an `api` object let go (the
   component ended, or the page gave it another object) lost its methods, so a late call (a timer after the field left
   the page) threw "is not a function". The methods left on it now do nothing; they hold nothing of the component, and a

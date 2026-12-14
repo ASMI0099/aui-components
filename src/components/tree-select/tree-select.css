@@ -86,11 +86,13 @@
     height: 12px;
     opacity: 1;
     background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
-    transform: rotate(-90deg);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.15s ease;
+    /* the way it points is its drawing's (right while closed, down when open); it rests unturned. The turn is played
+       by the row (kit.turnIcon) from the old way to rest: a caret resting turned was drawn one way on its turn's layer
+       and another way once the layer went, and moved a fraction of a pixel just after each turn */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5L10.5 8L6 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5L10.5 8L6 3.5'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    transform: none;
+    transition: opacity 0.15s ease;
 }
 
 /* Spinner, crossfaded with the chevron while children load */
@@ -118,7 +120,8 @@
 }
 
 .aui-tree-select__node--expanded > .aui-tree-select__caret::before {
-    transform: rotate(0deg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6L8 10.5L12.5 6'/%3E%3C/svg%3E");
 }
 
 .aui-tree-select__node--leaf > .aui-tree-select__caret {
@@ -138,8 +141,7 @@
 
 .aui-tree-select__node--loading > .aui-tree-select__caret::before {
     opacity: 0;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.15s ease 0.12s;
+    transition: opacity 0.15s ease 0.12s;
 }
 
 .aui-tree-select__node--loading > .aui-tree-select__caret::after {
