@@ -438,6 +438,7 @@ angular.module('aui')
             showLabel: '<?',
             labelText: '@?',
             labelPosition: '@?',         // "top": the label above the box
+            labelEmphasis: '@?',         // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
             size: '@?',                  // "small" (28px) or "large" (40px); unset: 34px
             hintText: '@?',
             errorText: '@?',
@@ -4359,6 +4360,8 @@ angular.module('aui')
                              'aui-select--small': $ctrl.field.size() === 'small',
                              'aui-select--large': $ctrl.field.size() === 'large',
                              'aui-select--label-top': $ctrl.field.isLabelTop(),
+                             'aui-select--label-high': $ctrl.field.labelEmphasis() === 'high',
+                             'aui-select--label-bold': $ctrl.field.labelEmphasis() === 'bold',
                              'aui-date-picker--range': $ctrl.isRange(),
                              'aui-date-picker--editing': $ctrl.isOpen && $ctrl.isRange(),
                              'aui-date-picker--time': !$ctrl.hasCalendar()

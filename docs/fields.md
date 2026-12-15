@@ -9,8 +9,14 @@ aui-input, aui-select, aui-tree-select and aui-date-picker share one field box a
 | `show-label` | Shows `label-text` with the field. |
 | `label-text` | The label. Without `show-label` it still names the field for screen readers. |
 | `label-position` | Unset: the label sits in the box, at its start. `top`: above the box, the box as wide as its place. |
+| `label-emphasis` | With `label-position="top"` only. Unset: a quiet label, a step darker than the hint under the box. `high`: the label in the value's colour. `bold`: in the value's colour and bold. |
 
 A label longer than its room is cut with an ellipsis; the whole text shows as its tooltip.
+
+`label-emphasis` does nothing to a label in the box: that label shares the line with the value and stays quiet, so
+that the value leads. The top label's weights are the regular (400) and the bold (700) only, the faces every font has:
+a font with only those two (many system fonts) would draw a 500 as regular and a 600 as bold, so the looks would change
+with the font. Its quiet colour is the token `--aui-control-top-label-color` (see [theming](theming.md)).
 
 The page's own `aria-label`, `aria-labelledby` and `aria-describedby` on aui-input, aui-select or aui-tree-select go
 to the element that has the focus (the box, the select's trigger), where screen readers read them: `aria-label` before

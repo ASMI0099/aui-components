@@ -25,7 +25,8 @@ default, never an unreadable field.
 |---|---|---|
 | `--aui-control-accent-color` | `#0d6efd` | the focus and open look (border and 2px ring), the open chevron, the picked option, the checkboxes, links and spinners of the lists, the primary button |
 | `--aui-control-value-color` | `#1f2328` | the value: in the field, typed, in the rows of a list and its search box |
-| `--aui-control-label-color` | `#64748b` | the label in the box and above it |
+| `--aui-control-label-color` | `#64748b` | the label in the box, and the hint under the field |
+| `--aui-control-top-label-color` | `#475569` | the label above the box (`label-position="top"`) unless `label-emphasis` is set: a step darker than the hint under it (7.6:1) |
 | `--aui-control-placeholder-color` | `#abb6c4` | the placeholders of the fields and of their search boxes, and a date picker's preview in its box: a light hint |
 | `--aui-checkbox-border-color` | `#8792a2` | the unchecked checkbox's border (3:1 on white) |
 | `--aui-checkbox-mark-color` | `#ffffff` | the check and the mixed bar on the accent: with a light accent (on a dark surface) a dark colour that keeps 3:1 against it |

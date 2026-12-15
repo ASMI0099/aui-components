@@ -21,6 +21,9 @@ angular.module('aui')
      *   coming or going never moves the page; aria-live, and the box is described by it.
      * - size: "small" (28px) or "large" (40px); unset: the 34px of today.
      * - label-position: "top" puts the label above the box (an edit form) instead of in it.
+     * - label-emphasis (with label-position="top" only): "high" - the label in the value's colour; "bold" - and bold.
+     *   Unset (or any other value): the quiet top label, a step darker than the hint under the box. A label in the box
+     *   stays quiet always: it shares the line with the value, which it must not outweigh.
      */
     .factory('auiFieldExtras', ['auiFieldMessages', 'auiControlKit', function (messages, kit) {
         // the check that is told first, when the value fails several (a page's own checks after these). "required"
@@ -48,7 +51,7 @@ angular.module('aui')
 
         /**
          * options: ctrl (the component's controller, with the bindings hintText, errorText, errorMessages, showErrors,
-         * size, labelPosition), attrs, ngModel() (its ngModel), invalidShown() (the field looks invalid now), limits()
+         * size, labelPosition, labelEmphasis), attrs, ngModel() (its ngModel), invalidShown() (the field looks invalid now), limits()
          * ({length, min, max, precision} for the texts), id() (a base for the message line's id).
          */
         function create(options) {
@@ -78,6 +81,12 @@ angular.module('aui')
             field.messageIsError = () => !!field.errorText();
             field.messageId = () => field.hasMessageLine() ? 'msg-' + options.id() : undefined;
             field.isLabelTop = () => $ctrl.labelPosition === 'top';
+            // "high", "bold" or '' (the quiet default): the look of a top label; a label in the box has none
+            field.labelEmphasis = () => {
+                if (!field.isLabelTop()) return '';
+                const look = String($ctrl.labelEmphasis || '').trim().toLowerCase();
+                return look === 'high' || look === 'bold' ? look : '';
+            };
             field.size = () => ($ctrl.size === 'small' || $ctrl.size === 'large') ? $ctrl.size : '';
             return field;
         }

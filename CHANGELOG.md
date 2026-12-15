@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `label-emphasis` on aui-input, aui-select, aui-tree-select and aui-date-picker, for a label above the box
+  (`label-position="top"`; a label in the box stays as it is): `high` - the label in the value's colour; `bold` - and
+  bold.
 - `aui-field-group`: two or more parts shown as one control (a condition and its value, a value and its unit, a field
   and its button): the family's fields and buttons and plain text, each keeping its model, keys, checks, message and
   list; one border between parts, square corners where they meet, one height (`size` small / large given to its fields
@@ -75,6 +78,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The label above the box (`label-position="top"`) is a step darker than the hint under it (`#475569`, dark themes
+  `#c2c2c2`: the new token `--aui-control-top-label-color`; it was the hint's `--aui-control-label-color`) and of the
+  regular weight (it was 500, which a font with only a regular and a bold face draws as regular, and others as
+  semibold: the label looked different from font to font).
 - `aui-input` costs less on pages with many fields: a key that changes nothing (a letter typed, an arrow, a refused key
   or paste) no longer runs a page digest (the input event's own digest takes the edit; Enter runs one for its actions),
   and a form or cell field with a fixed text or number type builds only the optional parts (affixes, clear button,

@@ -120,6 +120,41 @@
             return out;
         });
 
+    // the top label's colour and weight, on each of the four fields of a row
+    const lookOf = label => { const st = getComputedStyle(label); return st.color.replace(/rgb\(|\)| /g, '') + '/' + st.fontWeight; };
+    const topLooks = row => Array.from(document.querySelectorAll('#' + row + ' > aui-input, #' + row + ' > aui-select, #' + row +
+        ' > aui-tree-select, #' + row + ' > aui-date-picker')).map(el => {
+        const label = el.querySelector('.aui-field-label');
+        return label ? lookOf(label) : 'none';
+    });
+    const four = look => [look, look, look, look];
+
+    T('XF9 label-emphasis on a top label: unset the quiet #475569 (a step darker than the hint), "high" the value\'s colour, "bold" and bold (700); its case and spaces do not matter, another value is the quiet one; only weights 400 and 700',
+        {unset: four('71,85,105/400'), high: four('31,35,40/400'), bold: four('31,35,40/700'), spaced: four('31,35,40/700'),
+            other: four('71,85,105/400'), back: four('71,85,105/400')}, async () => {
+            const out = {};
+            for (const [key, value] of [['unset', ''], ['high', 'high'], ['bold', 'bold'], ['spaced', ' BOLD '], ['other', 'loud'], ['back', undefined]]) {
+                apply(s => { s.m.emph = value; });
+                await sleep(60);
+                out[key] = topLooks('emph');
+            }
+            return out;
+        });
+
+    T('XF10 label-emphasis does nothing to a label in the box (it stays the quiet label of the line, no top label, no emphasis class)',
+        {looks: four('100,116,139/400'), top: four(false), classes: 0}, async () => {
+            const els = Array.from(document.querySelectorAll('#emph-box > *'));
+            return {looks: els.map(el => lookOf(el.querySelector('.aui-control-label'))),
+                top: els.map(el => !!el.querySelector('.aui-field-label')),
+                classes: document.querySelectorAll('#emph-box [class*="--label-high"], #emph-box [class*="--label-bold"]').length};
+        });
+
+    T('XF11 a dark part: the quiet top label #c2c2c2, "high" the dark value colour; a light part inside it the light #475569 again',
+        {dark: '194,194,194/400', high: '239,239,239/400', light: '71,85,105/400'}, async () => {
+            const look = sel => lookOf(document.querySelector(sel).querySelector('.aui-field-label'));
+            return {dark: look('#emph-dark > aui-input'), high: look('#emph-dark > aui-select'), light: look('#emph-dark aui-tree-select')};
+        });
+
     T('XF8 the basic style\'s floating label under a page\'s label rules: one line, as wide as its text, risen above the text on focus',
         {oneLine: true, wide: true, risen: true}, async () => {
             const el = document.querySelector('#basic-label aui-input');

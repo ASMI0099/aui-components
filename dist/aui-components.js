@@ -1588,6 +1588,9 @@ angular.module('aui')
      *   coming or going never moves the page; aria-live, and the box is described by it.
      * - size: "small" (28px) or "large" (40px); unset: the 34px of today.
      * - label-position: "top" puts the label above the box (an edit form) instead of in it.
+     * - label-emphasis (with label-position="top" only): "high" - the label in the value's colour; "bold" - and bold.
+     *   Unset (or any other value): the quiet top label, a step darker than the hint under the box. A label in the box
+     *   stays quiet always: it shares the line with the value, which it must not outweigh.
      */
     .factory('auiFieldExtras', ['auiFieldMessages', 'auiControlKit', function (messages, kit) {
         // the check that is told first, when the value fails several (a page's own checks after these). "required"
@@ -1615,7 +1618,7 @@ angular.module('aui')
 
         /**
          * options: ctrl (the component's controller, with the bindings hintText, errorText, errorMessages, showErrors,
-         * size, labelPosition), attrs, ngModel() (its ngModel), invalidShown() (the field looks invalid now), limits()
+         * size, labelPosition, labelEmphasis), attrs, ngModel() (its ngModel), invalidShown() (the field looks invalid now), limits()
          * ({length, min, max, precision} for the texts), id() (a base for the message line's id).
          */
         function create(options) {
@@ -1645,6 +1648,12 @@ angular.module('aui')
             field.messageIsError = () => !!field.errorText();
             field.messageId = () => field.hasMessageLine() ? 'msg-' + options.id() : undefined;
             field.isLabelTop = () => $ctrl.labelPosition === 'top';
+            // "high", "bold" or '' (the quiet default): the look of a top label; a label in the box has none
+            field.labelEmphasis = () => {
+                if (!field.isLabelTop()) return '';
+                const look = String($ctrl.labelEmphasis || '').trim().toLowerCase();
+                return look === 'high' || look === 'bold' ? look : '';
+            };
             field.size = () => ($ctrl.size === 'small' || $ctrl.size === 'large') ? $ctrl.size : '';
             return field;
         }
@@ -6116,6 +6125,7 @@ angular.module('aui')
             showErrors: '<?',    // the message line with the shared texts (auiFieldMessages); off by default
             size: '@?',          // "small" (28px) or "large" (40px); unset: 34px
             labelPosition: '@?', // "top": the label above the box (form style), instead of in it
+            labelEmphasis: '@?', // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
             search: '<?',        // a search field: the search icon, role searchbox, on-search; off by default
             onSearch: '&?',      // search: on Enter, when cleared, and with search-debounce while typing: $value
             searchDebounce: '@?',// search: also on-search this many ms after typing pauses; unset: Enter and clear only
@@ -6402,6 +6412,8 @@ angular.module('aui')
                 add($ctrl.field.size() === 'small', 'small');
                 add($ctrl.field.size() === 'large', 'large');
                 add($ctrl.field.isLabelTop(), 'label-top');
+                add($ctrl.field.labelEmphasis() === 'high', 'label-high');
+                add($ctrl.field.labelEmphasis() === 'bold', 'label-bold');
                 // input-text-bold: a class, not an inline style (the boxes' weight and colour are !important against a
                 // page's rules, which an inline style cannot win over)
                 add(opt.textBold, 'text-bold');
@@ -10885,7 +10897,8 @@ angular.module('aui')
             errorMessages: '<?',       // the message line: a text per check, {required: '...'}
             showErrors: '<?',          // the message line with the shared texts (auiFieldMessages); off by default
             size: '@?',                // "small" (28px) or "large" (40px); unset: 34px
-            labelPosition: '@?'        // "top": the label above the box, instead of in it
+            labelPosition: '@?',       // "top": the label above the box, instead of in it
+            labelEmphasis: '@?'        // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
         },
         controller: ['$scope', '$element', '$timeout', '$attrs', '$parse', 'auiControlKit', 'auiDropdownPanel', 'auiRemoteData', 'auiFieldExtras', 'auiTexts',
             function ($scope, $element, $timeout, $attrs, $parse, kit, dropdownPanel, remote, fieldExtras, texts) {
@@ -13246,7 +13259,9 @@ angular.module('aui')
                              'aui-select--readonly': $ctrl.isReadonly(),
                              'aui-select--small': $ctrl.field.size() === 'small',
                              'aui-select--large': $ctrl.field.size() === 'large',
-                             'aui-select--label-top': $ctrl.field.isLabelTop()
+                             'aui-select--label-top': $ctrl.field.isLabelTop(),
+                             'aui-select--label-high': $ctrl.field.labelEmphasis() === 'high',
+                             'aui-select--label-bold': $ctrl.field.labelEmphasis() === 'bold'
                          }"
                          style="min-width: 100px;--aui-select-border-radius: {{$ctrl.borderRadiusStyleVal}};">
 
@@ -14047,7 +14062,8 @@ angular.module('aui')
             errorMessages: '<?',             // the message line: a text per check, {required: '...'}
             showErrors: '<?',                // the message line with the shared texts (auiFieldMessages); off by default
             size: '@?',                      // "small" (28px) or "large" (40px); unset: 34px
-            labelPosition: '@?'              // "top": the label above the box, instead of in it
+            labelPosition: '@?',             // "top": the label above the box, instead of in it
+            labelEmphasis: '@?'              // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
         },
         controller: ['$scope', '$element', '$attrs', '$q', '$timeout', '$parse', 'auiControlKit', 'auiDropdownPanel', 'auiTreeEngine', 'auiRemoteData', 'auiFieldExtras', 'auiTexts',
             function ($scope, $element, $attrs, $q, $timeout, $parse, kit, dropdownPanel, engine, remoteData, fieldExtras, texts) {
@@ -17780,7 +17796,9 @@ angular.module('aui')
                          ng-class="{'aui-select--open': $ctrl.isOpen, 'aui-select--disabled': $ctrl.opt.disabled,
                                     'aui-select--readonly': $ctrl.opt.readonly, 'aui-tree-select--lines': $ctrl.opt.showLine,
                                     'aui-select--small': $ctrl.field.size() === 'small', 'aui-select--large': $ctrl.field.size() === 'large',
-                                    'aui-select--label-top': $ctrl.field.isLabelTop()}"
+                                    'aui-select--label-top': $ctrl.field.isLabelTop(),
+                                    'aui-select--label-high': $ctrl.field.labelEmphasis() === 'high',
+                                    'aui-select--label-bold': $ctrl.field.labelEmphasis() === 'bold'}"
                          style="min-width: 100px;--aui-select-border-radius: {{$ctrl.radius}};">
 
                         <!-- Hidden native input: carries the value for native required validation and form serialization (not an ngModel) -->
@@ -20340,6 +20358,7 @@ angular.module('aui')
             showLabel: '<?',
             labelText: '@?',
             labelPosition: '@?',         // "top": the label above the box
+            labelEmphasis: '@?',         // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
             size: '@?',                  // "small" (28px) or "large" (40px); unset: 34px
             hintText: '@?',
             errorText: '@?',
@@ -24261,6 +24280,8 @@ angular.module('aui')
                              'aui-select--small': $ctrl.field.size() === 'small',
                              'aui-select--large': $ctrl.field.size() === 'large',
                              'aui-select--label-top': $ctrl.field.isLabelTop(),
+                             'aui-select--label-high': $ctrl.field.labelEmphasis() === 'high',
+                             'aui-select--label-bold': $ctrl.field.labelEmphasis() === 'bold',
                              'aui-date-picker--range': $ctrl.isRange(),
                              'aui-date-picker--editing': $ctrl.isOpen && $ctrl.isRange(),
                              'aui-date-picker--time': !$ctrl.hasCalendar()

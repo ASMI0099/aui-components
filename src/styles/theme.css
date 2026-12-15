@@ -17,6 +17,7 @@
 [data-bs-theme="dark"]:not([data-aui-theme]) {
     --aui-control-value-color: #efefef;
     --aui-control-label-color: #9c9c9c;
+    --aui-control-top-label-color: #c2c2c2;
     --aui-control-placeholder-color: #737373;
     --aui-control-muted-color: #9c9c9c;
     --aui-control-disabled-color: #666666;
@@ -243,6 +244,7 @@
     [data-aui-theme="auto"] {
         --aui-control-value-color: #efefef;
         --aui-control-label-color: #9c9c9c;
+        --aui-control-top-label-color: #c2c2c2;
         --aui-control-placeholder-color: #737373;
         --aui-control-muted-color: #9c9c9c;
         --aui-control-disabled-color: #666666;
@@ -418,6 +420,7 @@
 [data-aui-theme="light"] {
     --aui-control-value-color: initial;
     --aui-control-label-color: initial;
+    --aui-control-top-label-color: initial;
     --aui-control-placeholder-color: initial;
     --aui-control-muted-color: initial;
     --aui-control-disabled-color: initial;

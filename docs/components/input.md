@@ -111,8 +111,8 @@ model's value. A typed text still waiting for its commit stays, as in Angular's 
 
 ## Field options
 
-`name`, `required`, `disabled`, `readonly`, `show-label`, `label-text`, `label-position`, `size`, `hint-text`,
-`error-text`, `error-messages`, `show-errors`: see [fields](../fields.md).
+`name`, `required`, `disabled`, `readonly`, `show-label`, `label-text`, `label-position`, `label-emphasis`, `size`,
+`hint-text`, `error-text`, `error-messages`, `show-errors`: see [fields](../fields.md).
 
 The field's own `aria-label`, `aria-labelledby` and `aria-describedby` are given to its box, where screen readers read
 them. Inside a disabled `<fieldset>` the field is disabled as a native one: it looks disabled, nothing clears it, shows

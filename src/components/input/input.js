@@ -49,6 +49,7 @@ angular.module('aui')
             showErrors: '<?',    // the message line with the shared texts (auiFieldMessages); off by default
             size: '@?',          // "small" (28px) or "large" (40px); unset: 34px
             labelPosition: '@?', // "top": the label above the box (form style), instead of in it
+            labelEmphasis: '@?', // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
             search: '<?',        // a search field: the search icon, role searchbox, on-search; off by default
             onSearch: '&?',      // search: on Enter, when cleared, and with search-debounce while typing: $value
             searchDebounce: '@?',// search: also on-search this many ms after typing pauses; unset: Enter and clear only
@@ -335,6 +336,8 @@ angular.module('aui')
                 add($ctrl.field.size() === 'small', 'small');
                 add($ctrl.field.size() === 'large', 'large');
                 add($ctrl.field.isLabelTop(), 'label-top');
+                add($ctrl.field.labelEmphasis() === 'high', 'label-high');
+                add($ctrl.field.labelEmphasis() === 'bold', 'label-bold');
                 // input-text-bold: a class, not an inline style (the boxes' weight and colour are !important against a
                 // page's rules, which an inline style cannot win over)
                 add(opt.textBold, 'text-bold');

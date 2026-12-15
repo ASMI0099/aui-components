@@ -210,7 +210,8 @@
    (style="--aui-control-value-color: #000"); the values below are the defaults. Each is registered as a colour: a value
    that is not one (a typo) gives the default, never an unreadable field.
    - value-color: the value, in the field, typed in, in the rows of its list and its search box (near-black, 15.8:1)
-   - label-color: the label in the box and above it (4.8:1)
+   - label-color: the label in the box, and the hint under the field (4.8:1)
+   - top-label-color: the label above the box (label-position="top"): a step darker than the hint under it (7.6:1)
    - placeholder-color: the placeholders of the field and of its search box: a light hint (2.05:1), set apart from a
      value at a glance; below the 4.5:1 of text, so a page that must meet it sets #6b7889 (4.5:1)
    - muted-color: the second texts: the count, a readonly value, the list's empty, loading and status texts, the
@@ -225,6 +226,7 @@
    - background-color, readonly-background-color: the field (and its list); readonly and disabled */
 @property --aui-control-value-color { syntax: '<color>'; inherits: true; initial-value: #1f2328; }
 @property --aui-control-label-color { syntax: '<color>'; inherits: true; initial-value: #64748b; }
+@property --aui-control-top-label-color { syntax: '<color>'; inherits: true; initial-value: #475569; }
 @property --aui-control-placeholder-color { syntax: '<color>'; inherits: true; initial-value: #abb6c4; }
 @property --aui-control-muted-color { syntax: '<color>'; inherits: true; initial-value: #64748b; }
 @property --aui-control-disabled-color { syntax: '<color>'; inherits: true; initial-value: #a8abb2; }
@@ -243,6 +245,7 @@
 :where(:root) {
     --aui-control-value-color: #1f2328;
     --aui-control-label-color: #64748b;
+    --aui-control-top-label-color: #475569;
     --aui-control-placeholder-color: #abb6c4;
     --aui-control-muted-color: #64748b;
     --aui-control-disabled-color: #a8abb2;
@@ -3306,7 +3309,7 @@ aui-status {
 
 /* ---- src/styles/field-extras.css ---- */
 /*
- * The message line under a field, label-position="top" and the field sizes.
+ * The message line under a field, label-position="top" (and its label-emphasis) and the field sizes.
  */
 
 /* ===== aui-input, aui-select, aui-tree-select: the message line, label-position="top", size (auiFieldExtras) ===== */
@@ -3357,6 +3360,10 @@ aui-status {
 }
 
 
+/* label-position="top": the label above the box, a step darker than the hint under it (the label leads, the hint
+   follows), in the regular weight. Weights are only 400 and 700, the faces every font has: a font with only a regular
+   and a bold face (many system fonts) draws 500 as regular and 600 as bold, so a 500 or 600 label looked different
+   from font to font. */
 .aui-input .aui-field-label:not(#aui):not(#aui), .aui-input .aui-field-label#aui#aui,
 .aui-select .aui-field-label:not(#aui):not(#aui), .aui-select .aui-field-label#aui#aui {
     display: block !important;
@@ -3366,9 +3373,9 @@ aui-status {
     box-sizing: border-box;
     margin: 0 0 4px;
     padding: 0 2px;
-    color: var(--aui-control-label-color);
+    color: var(--aui-control-top-label-color);
     font-size: var(--aui-control-label-size);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 18px;
     text-align: left;
     vertical-align: baseline;
@@ -3379,6 +3386,20 @@ aui-status {
 
 .aui-select .aui-field-label:not(#aui):not(#aui), .aui-select .aui-field-label#aui#aui {
     cursor: default;
+}
+
+/* label-emphasis (label-position="top" only; the field's own label, not one of a field inside it): "high" - the
+   label in the value's colour; "bold" - and bold */
+.aui-input--label-high > .aui-field-label:not(#aui):not(#aui), .aui-input--label-high > .aui-field-label#aui#aui,
+.aui-select--label-high > .aui-field-label:not(#aui):not(#aui), .aui-select--label-high > .aui-field-label#aui#aui,
+.aui-input--label-bold > .aui-field-label:not(#aui):not(#aui), .aui-input--label-bold > .aui-field-label#aui#aui,
+.aui-select--label-bold > .aui-field-label:not(#aui):not(#aui), .aui-select--label-bold > .aui-field-label#aui#aui {
+    color: var(--aui-control-value-color);
+}
+
+.aui-input--label-bold > .aui-field-label:not(#aui):not(#aui), .aui-input--label-bold > .aui-field-label#aui#aui,
+.aui-select--label-bold > .aui-field-label:not(#aui):not(#aui), .aui-select--label-bold > .aui-field-label#aui#aui {
+    font-weight: 700;
 }
 
 /* size: the field's own tokens (its box, the text in it, the label in it); unset, the 34px of :root */
@@ -8448,6 +8469,7 @@ aui-field-group > aui-button + aui-button .aui-button[data-variant="soft"]:not(#
 [data-bs-theme="dark"]:not([data-aui-theme]) {
     --aui-control-value-color: #efefef;
     --aui-control-label-color: #9c9c9c;
+    --aui-control-top-label-color: #c2c2c2;
     --aui-control-placeholder-color: #737373;
     --aui-control-muted-color: #9c9c9c;
     --aui-control-disabled-color: #666666;
@@ -8674,6 +8696,7 @@ aui-field-group > aui-button + aui-button .aui-button[data-variant="soft"]:not(#
     [data-aui-theme="auto"] {
         --aui-control-value-color: #efefef;
         --aui-control-label-color: #9c9c9c;
+        --aui-control-top-label-color: #c2c2c2;
         --aui-control-placeholder-color: #737373;
         --aui-control-muted-color: #9c9c9c;
         --aui-control-disabled-color: #666666;
@@ -8849,6 +8872,7 @@ aui-field-group > aui-button + aui-button .aui-button[data-variant="soft"]:not(#
 [data-aui-theme="light"] {
     --aui-control-value-color: initial;
     --aui-control-label-color: initial;
+    --aui-control-top-label-color: initial;
     --aui-control-placeholder-color: initial;
     --aui-control-muted-color: initial;
     --aui-control-disabled-color: initial;

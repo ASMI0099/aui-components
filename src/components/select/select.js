@@ -64,7 +64,8 @@ angular.module('aui')
             errorMessages: '<?',       // the message line: a text per check, {required: '...'}
             showErrors: '<?',          // the message line with the shared texts (auiFieldMessages); off by default
             size: '@?',                // "small" (28px) or "large" (40px); unset: 34px
-            labelPosition: '@?'        // "top": the label above the box, instead of in it
+            labelPosition: '@?',       // "top": the label above the box, instead of in it
+            labelEmphasis: '@?'        // label-position="top": "high" (the value's colour) or "bold"; unset: the quiet label
         },
         controller: ['$scope', '$element', '$timeout', '$attrs', '$parse', 'auiControlKit', 'auiDropdownPanel', 'auiRemoteData', 'auiFieldExtras', 'auiTexts',
             function ($scope, $element, $timeout, $attrs, $parse, kit, dropdownPanel, remote, fieldExtras, texts) {
@@ -2425,7 +2426,9 @@ angular.module('aui')
                              'aui-select--readonly': $ctrl.isReadonly(),
                              'aui-select--small': $ctrl.field.size() === 'small',
                              'aui-select--large': $ctrl.field.size() === 'large',
-                             'aui-select--label-top': $ctrl.field.isLabelTop()
+                             'aui-select--label-top': $ctrl.field.isLabelTop(),
+                             'aui-select--label-high': $ctrl.field.labelEmphasis() === 'high',
+                             'aui-select--label-bold': $ctrl.field.labelEmphasis() === 'bold'
                          }"
                          style="min-width: 100px;--aui-select-border-radius: {{$ctrl.borderRadiusStyleVal}};">
 

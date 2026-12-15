@@ -26,7 +26,8 @@
    (style="--aui-control-value-color: #000"); the values below are the defaults. Each is registered as a colour: a value
    that is not one (a typo) gives the default, never an unreadable field.
    - value-color: the value, in the field, typed in, in the rows of its list and its search box (near-black, 15.8:1)
-   - label-color: the label in the box and above it (4.8:1)
+   - label-color: the label in the box, and the hint under the field (4.8:1)
+   - top-label-color: the label above the box (label-position="top"): a step darker than the hint under it (7.6:1)
    - placeholder-color: the placeholders of the field and of its search box: a light hint (2.05:1), set apart from a
      value at a glance; below the 4.5:1 of text, so a page that must meet it sets #6b7889 (4.5:1)
    - muted-color: the second texts: the count, a readonly value, the list's empty, loading and status texts, the
@@ -41,6 +42,7 @@
    - background-color, readonly-background-color: the field (and its list); readonly and disabled */
 @property --aui-control-value-color { syntax: '<color>'; inherits: true; initial-value: #1f2328; }
 @property --aui-control-label-color { syntax: '<color>'; inherits: true; initial-value: #64748b; }
+@property --aui-control-top-label-color { syntax: '<color>'; inherits: true; initial-value: #475569; }
 @property --aui-control-placeholder-color { syntax: '<color>'; inherits: true; initial-value: #abb6c4; }
 @property --aui-control-muted-color { syntax: '<color>'; inherits: true; initial-value: #64748b; }
 @property --aui-control-disabled-color { syntax: '<color>'; inherits: true; initial-value: #a8abb2; }
@@ -59,6 +61,7 @@
 :where(:root) {
     --aui-control-value-color: #1f2328;
     --aui-control-label-color: #64748b;
+    --aui-control-top-label-color: #475569;
     --aui-control-placeholder-color: #abb6c4;
     --aui-control-muted-color: #64748b;
     --aui-control-disabled-color: #a8abb2;

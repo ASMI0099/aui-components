@@ -1,5 +1,5 @@
 /*
- * The message line under a field, label-position="top" and the field sizes.
+ * The message line under a field, label-position="top" (and its label-emphasis) and the field sizes.
  */
 
 /* ===== aui-input, aui-select, aui-tree-select: the message line, label-position="top", size (auiFieldExtras) ===== */
@@ -50,6 +50,10 @@
 }
 
 
+/* label-position="top": the label above the box, a step darker than the hint under it (the label leads, the hint
+   follows), in the regular weight. Weights are only 400 and 700, the faces every font has: a font with only a regular
+   and a bold face (many system fonts) draws 500 as regular and 600 as bold, so a 500 or 600 label looked different
+   from font to font. */
 .aui-input .aui-field-label,
 .aui-select .aui-field-label {
     display: block !important;
@@ -59,9 +63,9 @@
     box-sizing: border-box;
     margin: 0 0 4px;
     padding: 0 2px;
-    color: var(--aui-control-label-color);
+    color: var(--aui-control-top-label-color);
     font-size: var(--aui-control-label-size);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 18px;
     text-align: left;
     vertical-align: baseline;
@@ -72,6 +76,20 @@
 
 .aui-select .aui-field-label {
     cursor: default;
+}
+
+/* label-emphasis (label-position="top" only; the field's own label, not one of a field inside it): "high" - the
+   label in the value's colour; "bold" - and bold */
+.aui-input--label-high > .aui-field-label,
+.aui-select--label-high > .aui-field-label,
+.aui-input--label-bold > .aui-field-label,
+.aui-select--label-bold > .aui-field-label {
+    color: var(--aui-control-value-color);
+}
+
+.aui-input--label-bold > .aui-field-label,
+.aui-select--label-bold > .aui-field-label {
+    font-weight: 700;
 }
 
 /* size: the field's own tokens (its box, the text in it, the label in it); unset, the 34px of :root */

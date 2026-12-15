@@ -84,6 +84,24 @@
         <aui-select ng-model="m.st" options="options" show-label label-text="Hall" label-position="top"></aui-select>
         <aui-tree-select ng-model="m.tt" options="nodes" show-label label-text="Category" label-position="top"></aui-tree-select>
     </div>
+    <!-- label-emphasis: the top label's looks (one binding for the four fields), in the box (none), in a dark part -->
+    <div class="grid" id="emph">
+        <aui-input ng-model="m.e1" input-style-type="form" show-label label-text="Name" label-position="top" label-emphasis="{{m.emph}}"></aui-input>
+        <aui-select ng-model="m.e2" options="options" show-label label-text="Hall" label-position="top" label-emphasis="{{m.emph}}"></aui-select>
+        <aui-tree-select ng-model="m.e3" options="nodes" show-label label-text="Category" label-position="top" label-emphasis="{{m.emph}}"></aui-tree-select>
+        <aui-date-picker ng-model="m.e4" show-label label-text="Day" label-position="top" label-emphasis="{{m.emph}}"></aui-date-picker>
+    </div>
+    <div class="grid" id="emph-box">
+        <aui-input ng-model="m.b1" input-style-type="form" show-label label-text="Name" label-emphasis="bold"></aui-input>
+        <aui-select ng-model="m.b2" options="options" show-label label-text="Hall" label-emphasis="bold"></aui-select>
+        <aui-tree-select ng-model="m.b3" options="nodes" show-label label-text="Category" label-emphasis="bold"></aui-tree-select>
+        <aui-date-picker ng-model="m.b4" show-label label-text="Day" label-emphasis="bold"></aui-date-picker>
+    </div>
+    <div class="grid" id="emph-dark" data-aui-theme="dark">
+        <aui-input ng-model="m.d1" input-style-type="form" show-label label-text="Name" label-position="top"></aui-input>
+        <aui-select ng-model="m.d2" options="options" show-label label-text="Hall" label-position="top" label-emphasis="high"></aui-select>
+        <div data-aui-theme="light"><aui-tree-select ng-model="m.d3" options="nodes" show-label label-text="Category" label-position="top"></aui-tree-select></div>
+    </div>
     <div id="ngdis">
         <aui-input ng-model="m.nd1" input-style-type="form" ng-disabled="m.off"></aui-input>
         <aui-select ng-model="m.nd2" options="options" ng-disabled="m.off"></aui-select>

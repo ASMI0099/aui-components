@@ -76,5 +76,5 @@ See [options from a server](../remote-data.md) for `$request` and the answers in
 
 ## Field options
 
-`name`, `required`, `disabled`, `readonly`, `show-label`, `label-text`, `label-position`, `size`, `hint-text`,
-`error-text`, `error-messages`, `show-errors`: see [fields](../fields.md).
+`name`, `required`, `disabled`, `readonly`, `show-label`, `label-text`, `label-position`, `label-emphasis`, `size`,
+`hint-text`, `error-text`, `error-messages`, `show-errors`: see [fields](../fields.md).
