@@ -415,6 +415,37 @@
             return {spinner, roots, loadingClass, children, failed, retried, leafHasNoCaret, calls: scope().lazyCalls.slice()};
         });
 
+    T('L1F a lazy branch closed again as its caret fades back in after its spinner: the rest of the fade plays with the turn - one animation of both on ::before, no fade of its own ending in the middle of the turn (it changed the turning caret\'s layer: the caret stood a pixel aside until the turn ended, now and then); at rest closed, fully shown, unturned',
+        {animations: 1, turnFades: {from: '0', to: '1'}, ownFade: false, rest: {opacity: '1', transform: 'none', down: false}},
+        async () => {
+            const q = angular.element(document.body).injector().get('$q');
+            await open('t-lazy');
+            await sleep(300);   // the roots, when not loaded yet
+            const real = scope().loadChildren;
+            let request = null;
+            apply(s => { s.loadChildren = (node, level) => { if (!node || node.id !== 'b') return real(node, level); request = q.defer(); return request.promise; }; });
+            try {
+                const caret = () => caretOf('t-lazy', 'Beta');
+                caret().click();
+                await sleep(400);   // the spinner shows (after its short wait), the caret has faded out
+                apply(() => request.resolve([{id: 'b-1', name: 'Beta 1', isLeaf: true}]));
+                caret().click();   // closed again at once: the caret is fading back in
+                const running = caret().getAnimations({subtree: true}).filter(a => a.playState === 'running' && a.effect.pseudoElement === '::before');
+                const turn = running.find(a => a.effect.getKeyframes().some(k => k.transform));
+                const frames = turn ? turn.effect.getKeyframes() : [];
+                const r = {animations: running.length,
+                    turnFades: frames.length && frames[0].opacity !== undefined ? {from: String(frames[0].opacity), to: String(frames[frames.length - 1].opacity)} : null,
+                    ownFade: running.some(a => a.transitionProperty === 'opacity')};
+                await sleep(300);
+                const st = getComputedStyle(caret(), '::before');
+                r.rest = {opacity: st.opacity, transform: st.transform, down: /M3\.5 6L8/.test(st.webkitMaskImage || st.maskImage)};
+                return r;
+            } finally {
+                apply(s => { s.loadChildren = real; });
+                await close();
+            }
+        });
+
     T('L2 lazy + linked checks: checking a loaded branch (strategy parent) gives one value',
         {model: ['a'], tags: ['Alpha']},
         async () => {

@@ -209,6 +209,11 @@ All notable changes to this project are documented here. The format follows
   inside the icon (a down drawing turned to point right or up), and turned shapes were drawn a pixel aside on the
   turn's layer. Each way is now a drawing of its own (`auiIcons.draw(name, className, way)`, `auiIcons.redraw`), so
   nothing in the icon rests turned; the looks are unchanged.
+- `aui-button` (`expanded` with a loading `on-click`): on the first opening of a row whose variants load, the chevron
+  coming back after its spinner could stand a pixel to the side for the end of its turn. Its fade-in (150 ms) ended
+  in the middle of the turn (200 ms) and changed the turning icon's layer. A fade running as an icon starts to turn
+  is now played by the turn itself (`auiControlKit.turnIcon`): both end together. A fade still waiting (the tree's
+  caret on a fast load) is left as it was.
 - `aui-popover`, `aui-select`, `aui-tree-select`, `aui-input`, `aui-date-picker`: an `api` object let go (the
   component ended, or the page gave it another object) lost its methods, so a late call (a timer after the field left
   the page) threw "is not a function". The methods left on it now do nothing; they hold nothing of the component, and a

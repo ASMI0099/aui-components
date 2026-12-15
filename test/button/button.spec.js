@@ -396,6 +396,35 @@
             }
         });
 
+    T('B68 a loading open: the chevron coming back after its spinner fades in as part of its turn - one animation of both, no fade of its own ending in the middle of the turn (it changed the turning icon\'s layer: the chevron stood a pixel aside until the turn ended, now and then); at rest open, fully shown, unturned',
+        {animations: 1, turnFades: {from: '0', to: '1'}, ownFade: false, rest: {open: 'true', opacity: '1', transform: 'none'}},
+        async () => {
+            const q = angular.element(document.body).injector().get('$q');
+            const real = scope().loadVariants;
+            let request = null;
+            apply(s => { s.rows.b = false; s.loadVariants = expanded => { if (!expanded) return undefined; request = q.defer(); return request.promise; }; });
+            await sleep(300);
+            const b = btn('b-x-load');
+            try {
+                b.click();
+                await sleep(300);   // the spinner shows, the chevron has faded out
+                apply(() => request.resolve());
+                const svg = b.querySelector('.aui-button__svg');
+                const running = svg.getAnimations().filter(a => a.playState === 'running');
+                const turn = running.find(a => a.effect.getKeyframes().some(k => k.transform));
+                const frames = turn ? turn.effect.getKeyframes() : [];
+                const r = {animations: running.length,
+                    turnFades: frames.length && frames[0].opacity !== undefined ? {from: String(frames[0].opacity), to: String(frames[frames.length - 1].opacity)} : null,
+                    ownFade: running.some(a => a.transitionProperty === 'opacity')};
+                await sleep(300);
+                r.rest = {open: b.getAttribute('aria-expanded'), opacity: getComputedStyle(svg).opacity, transform: getComputedStyle(svg).transform};
+                return r;
+            } finally {
+                apply(s => { s.loadVariants = real; s.rows.b = false; });
+                await sleep(300);
+            }
+        });
+
     T('B22 nothing moves: no transform pressed (every variant) nor hovered (elevated: a shadow, no lift); the press shows in its colour',
         {pressed: 'none', elevatedHover: 'none', transition: false},
         async () => {

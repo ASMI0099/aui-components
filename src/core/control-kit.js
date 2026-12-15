@@ -82,7 +82,7 @@ angular.module('aui')
 
         function inertMethod() {}
 
-        const turns = new WeakMap();   // element -> {from, animation}: the turn it plays (turnIcon)
+        const turns = new WeakMap();   // element -> {from, fadeTo, animation}: the turn it plays (turnIcon)
         const TURN_MS = 200;
         const TURN_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
@@ -92,16 +92,19 @@ angular.module('aui')
          * the old way back to none, on the compositor. It ends where it rests, so nothing moves once it stops (an icon
          * resting turned was drawn one way on its turn's layer and another way once the layer went: it moved a fraction
          * of a pixel just after each turn). A change in the middle of a turn turns back from where the icon is.
-         * whole: a whole turn's angle (a part of it takes its part of the 200ms); pseudo: '::before' turns that part.
-         * Nothing turns with reduced motion, or in a browser without element.animate (or, for a pseudo-element, without
-         * its animations): the new way shows at once.
+         * A fade of the icon running as it turns (it comes back after its spinner) is played by the turn (takeFade): both
+         * end together. whole: a whole turn's angle (a part of it takes its part of the 200ms); pseudo: '::before' turns
+         * that part. Nothing turns with reduced motion, or in a browser without element.animate (or, for a
+         * pseudo-element, without its animations): the new way shows at once.
          */
         function turnIcon(el, change, whole, pseudo) {
             const playing = turns.get(el);
             turns.delete(el);
-            let reached = 0;
+            let reached = 0, fade = null;
             if (playing && playing.animation.playState === 'running') {
                 reached = turnReached(el, pseudo, playing.from);
+                // the fade it played goes on from where it is
+                if (playing.fadeTo !== undefined) fade = {from: opacityOf(el, pseudo), to: playing.fadeTo};
                 playing.animation.cancel();
             }
             const from = reached - change;
@@ -109,7 +112,44 @@ angular.module('aui')
                 (pseudo && !(typeof KeyframeEffect === 'function' && 'pseudoElement' in KeyframeEffect.prototype))) return;
             const timing = {duration: Math.max(60, Math.round(TURN_MS * Math.min(1, Math.abs(from) / whole))), easing: TURN_EASE};
             if (pseudo) timing.pseudoElement = pseudo;
-            turns.set(el, {from: from, animation: el.animate([{transform: 'rotate(' + from + 'deg)'}, {transform: 'none'}], timing)});
+            fade = fade || takeFade(el, pseudo);
+            const frames = [{transform: 'rotate(' + from + 'deg)'}, {transform: 'none'}];
+            if (fade) {
+                frames[0].opacity = fade.from;
+                frames[1].opacity = fade.to;
+            }
+            turns.set(el, {from: from, fadeTo: fade ? fade.to : undefined, animation: el.animate(frames, timing)});
+        }
+
+        /**
+         * An opacity transition running on the icon as its turn starts (aui-button's icon and the tree's caret fade back
+         * in after their spinner, as the new way shows): finished at once, the rest of it ({from, to}) played by the
+         * turn. A fade ending in the middle of the turn changed the turning icon's layer, which was drawn again while
+         * turned and stood a pixel aside until the turn ended (now and then; at a fraction of a pixel on the page).
+         */
+        function takeFade(el, pseudo) {
+            if (typeof el.getAnimations !== 'function') return null;
+            let fade = null;
+            el.getAnimations(pseudo ? {subtree: true} : undefined).forEach(function (animation) {
+                const effect = animation.effect;
+                if (animation.transitionProperty !== 'opacity' || animation.playState !== 'running' || !effect ||
+                    effect.target !== el || (effect.pseudoElement || null) !== (pseudo || null) ||
+                    typeof effect.getKeyframes !== 'function') return;
+                // a fade still waiting (the tree's caret fades out only for a slow load: a fast one shows no spinner,
+                // the caret stays) is left to come or not
+                const delay = typeof effect.getTiming === 'function' ? effect.getTiming().delay || 0 : 0;
+                if (delay > 0 && !(animation.currentTime >= delay)) return;
+                const frames = effect.getKeyframes();
+                const to = frames.length ? frames[frames.length - 1].opacity : undefined;
+                if (to === undefined) return;
+                fade = {from: opacityOf(el, pseudo), to: to};
+                animation.finish();
+            });
+            return fade;
+        }
+
+        function opacityOf(el, pseudo) {
+            return window.getComputedStyle(el, pseudo || null).opacity;
         }
 
         /** The angle a turn has reached (degrees, between its start and 0: a half turn reads as +180 or -180). */
