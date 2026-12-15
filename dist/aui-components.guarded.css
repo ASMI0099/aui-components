@@ -2305,9 +2305,10 @@ aui-button {
 }
 
 /* expanded: the family chevron points right while closed and turns down when open (as aui-tree-select's rows). The way
-   it points is its drawing's (its shapes turned, drawn with the button); the icon itself rests unturned. The turn is
-   played by button.js (playTurn) on the compositor, from the old direction to rest: an icon resting turned was drawn
-   one way on its turn's layer and another way once the layer went, and moved a fraction of a pixel after it stopped */
+   it points is its drawing's (button.js draws each way: auiIcons WAYS); nothing in the icon rests turned, neither the
+   icon nor its shapes. The turn is played by button.js (playTurn) on the compositor, from the old direction to rest: a
+   part resting turned was drawn one way on the turn's layer and another way once the layer went (the icon moved a
+   fraction of a pixel after it stopped; turned shapes stood a pixel aside during the turn, now and then) */
 /* the chevron is a narrow mark: its box is narrower than the drawing (0.75em, the drawing centred, its empty sides
    overflowing), so its gap to the text matches the other icons' */
 .aui-button__icon--disclosure:not(#aui):not(#aui), .aui-button__icon--disclosure#aui#aui {
@@ -2317,25 +2318,14 @@ aui-button {
     flex: none;
     transition: opacity 0.15s ease;
 }
-.aui-button__icon--disclosure .aui-button__svg path:not(#aui):not(#aui), .aui-button__icon--disclosure .aui-button__svg path#aui#aui {
-    transform-origin: 12px 12px;
-}
-.aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="chevron"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="chevron"] .aui-button__svg path#aui#aui,
-.aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="caret"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="false"] .aui-button__icon--disclosure[data-expand="caret"] .aui-button__svg path#aui#aui {
-    transform: rotate(-90deg);
-}
 /* expand-icon="show-more" (one chevron) and "show-more-double" (two): after the text, down while closed, turning up
-   when open (more shown below). Pointing down the drawing is wide: its box is 1em, so that its gap to the text matches
-   the gap of an icon before its text (about 9px at 14px, not 7) */
+   when open (more shown below; drawn pointing up). Pointing down the drawing is wide: its box is 1em, so that its gap
+   to the text matches the gap of an icon before its text (about 9px at 14px, not 7) */
 .aui-button__icon--disclosure[data-expand="show-more"]:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="show-more"]#aui#aui,
 .aui-button__icon--disclosure[data-expand="show-more-double"]:not(#aui):not(#aui), .aui-button__icon--disclosure[data-expand="show-more-double"]#aui#aui {
     width: 1em;
 }
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more"] .aui-button__svg path#aui#aui,
-.aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg path:not(#aui):not(#aui), .aui-button[aria-expanded="true"] .aui-button__icon--disclosure[data-expand="show-more-double"] .aui-button__svg path#aui#aui {
-    transform: rotate(180deg);
-}
-/* expand-icon="caret": a filled triangle (its corners rounded by the line), turned as the chevron */
+/* expand-icon="caret": a filled triangle (its corners rounded by the line), pointing and turning as the chevron */
 .aui-button__svg .aui-icon-fill:not(#aui):not(#aui), .aui-button__svg .aui-icon-fill#aui#aui {
     fill: currentColor !important;
 }

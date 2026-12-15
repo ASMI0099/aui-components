@@ -154,6 +154,7 @@ angular.module('aui')
                 let label = null;
                 let iconBox = null;      // the icon in its box (the spinner goes over it)
                 let drawnIcon = '';      // the icon drawn: drawn again only when it changes
+                let drawnWay = '';       // the way its expand drawing points ('' its own; auiIcons WAYS)
                 let feedback = '';       // copy-text / done-text: 'done' or 'failed' for a moment after a click, else ''
                 let feedbackTimer = null;
                 let afterDone = null;    // on-done, waiting for the end of the check's moment (no click meanwhile)
@@ -488,8 +489,8 @@ angular.module('aui')
                     if (spinnerBox.parentNode !== inner || spinnerBox.nextSibling !== label) inner.insertBefore(spinnerBox, label);
                 }
 
-                // expanded without an icon of the page's: the family chevron (or the look expand-icon asks for), turned
-                // by the state (CSS)
+                // expanded without an icon of the page's: the family chevron (or the look expand-icon asks for), pointing
+                // by the state (a drawing for each way)
                 const EXPAND_ICONS = {chevron: 'expand', 'show-more': 'expand', 'show-more-double': 'expand-double', caret: 'expand-caret',
                     plus: 'expand-plus'};
                 function turning() {
@@ -501,13 +502,19 @@ angular.module('aui')
                     return Object.prototype.hasOwnProperty.call(EXPAND_ICONS, look) ? look : 'chevron';
                 }
 
-                // the way each look points closed and open (degrees; button.css turns its drawing's shapes so). plus: no turn
+                // the way each look points closed and open (degrees from its drawing's own way, down), and the drawing
+                // pointing so (auiIcons WAYS: drawn so, nothing in the icon rests turned). plus: no turn
                 const TURNS = {chevron: [-90, 0], caret: [-90, 0], 'show-more': [0, 180], 'show-more-double': [0, 180]};
+                const WAY_OF = {'-90': 'right', 180: 'up'};
+                function pointing() {
+                    const span = turning() ? TURNS[expandLook()] : null;
+                    return span ? WAY_OF[span[$ctrl.expanded ? 1 : 0]] || '' : '';
+                }
 
                 /**
-                 * The expanded state changed: the drawing points the new way at once and the icon turns from the old way
-                 * to its rest, unturned (kit.turnIcon: nothing moves once it stops). Nothing turns at the first drawing or
-                 * for a new drawing (another look).
+                 * The expanded state changed: the drawing points the new way at once (drawIcon) and the icon turns from
+                 * the old way to its rest, unturned (kit.turnIcon: nothing moves once it stops). Nothing turns at the first
+                 * drawing or for a new drawing (another look).
                  */
                 function playTurn() {
                     const svg = turning() && iconBox ? iconBox.querySelector('.aui-button__svg') : null;
@@ -528,16 +535,18 @@ angular.module('aui')
                     // the feedback's mark in the icon's place; on a text button in a place of its own before the text
                     // (held in its room from the start: the button does not grow)
                     const wanted = shownFeedback && !turning() ? (shownFeedback === 'done' ? 'circle-check' : 'circle-close') : own;
+                    const way = pointing();
                     if (wanted !== drawnIcon) {
                         if (iconBox) iconBox.parentNode.removeChild(iconBox);
                         iconBox = null;
                         drawnIcon = wanted;
+                        drawnWay = way;
                         if (wanted) {
                             iconBox = document.createElement('span');
                             iconBox.className = fadeIcon ? 'aui-button__icon aui-button__icon--swap' : 'aui-button__icon';
                             iconBox.setAttribute('aria-hidden', 'true');
                             if (icons.has(wanted.toLowerCase())) {
-                                const drawing = icons.draw(wanted.toLowerCase(), 'aui-button__svg');
+                                const drawing = icons.draw(wanted.toLowerCase(), 'aui-button__svg', way);
                                 // the feedback's marks a little larger than the icons (CSS: a scale, the button's width kept)
                                 if (shownFeedback && wanted !== own) drawing.classList.add('aui-button__svg--mark');
                                 // the done mark draws itself in: each line measured as 1, its dash moved from 1 to 0 (CSS)
@@ -554,6 +563,11 @@ angular.module('aui')
                                 iconBox.appendChild(font);
                             }
                         }
+                    } else if (way !== drawnWay) {
+                        // the expanded state changed: the same svg (its turn plays on it: playTurn) points the new way
+                        drawnWay = way;
+                        const svg = iconBox && iconBox.querySelector('.aui-button__svg');
+                        if (svg) icons.redraw(svg, wanted.toLowerCase(), way);
                     }
                     fadeIcon = false;
                     if (iconBox) {

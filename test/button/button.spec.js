@@ -238,11 +238,30 @@
             return {running, settled: shown('b-lt-wait').text};
         });
 
-    // the way an expand icon points: its turn (the svg's transform) and its drawing's (its shapes'), in (-180, 180]
+    // the way an expand icon points, in (-180, 180]: its turn (the svg's transform) and its drawing's way - the quarter
+    // turn that brings the look's own drawing (down, auiIcons) onto the shapes shown, each shape with its own transform
+    // (turned about the centre). Read from the outline, so it is the same whether a drawing is drawn or turned so
     const angleOf = el => { const m = el && /matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform);
         return m ? Math.atan2(+m[1].split(',')[1], +m[1].split(',')[0]) * 180 / Math.PI : 0; };
+    const outline = svg => { const out = [];
+        svg.querySelectorAll('path').forEach(p => { const a = angleOf(p) * Math.PI / 180, len = p.getTotalLength();
+            const n = Math.ceil(len / 0.2);   // a point each 0.2 of the 24 grid
+            for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(len * i / n), x = q.x - 12, y = q.y - 12;
+                out.push([12 + x * Math.cos(a) - y * Math.sin(a), 12 + x * Math.sin(a) + y * Math.cos(a)]); } });
+        return out; };
+    const OWN = {chevron: 'expand', 'show-more': 'expand', 'show-more-double': 'expand-double', caret: 'expand-caret', plus: 'expand-plus'};
+    const wayOf = svg => {
+        const base = angular.element(document.body).injector().get('auiIcons').draw(OWN[svg.closest('[data-expand]').getAttribute('data-expand')], 'x');
+        document.body.appendChild(base);
+        const down = outline(base);
+        base.remove();
+        const shown = outline(svg);
+        const covers = (A, B) => A.every(([x, y]) => B.some(([u, v]) => Math.hypot(x - u, y - v) < 0.4));
+        return [0, -90, 90, 180].find(w => { const r = w * Math.PI / 180;
+            const turned = down.map(([x, y]) => [12 + (x - 12) * Math.cos(r) - (y - 12) * Math.sin(r), 12 + (x - 12) * Math.sin(r) + (y - 12) * Math.cos(r)]);
+            return covers(turned, shown) && covers(shown, turned); }); };
     const turn = id => { const svg = btn(id).querySelector('.aui-button__svg');
-        const a = Math.round(angleOf(svg) + angleOf(svg.querySelector('path')));
+        const a = Math.round(angleOf(svg) + wayOf(svg));
         return a <= -180 ? a + 360 : a > 180 ? a - 360 : a; };
 
     T('B16 expanded: the family chevron pointing right while closed, aria-expanded false, named Expand; a click flips the page\'s value itself (what it opens shows), the chevron turns down, named Collapse; aria-controls; again: closed',
@@ -333,19 +352,22 @@
             return out;
         });
 
-    T('B67 an expand icon comes to rest unturned, pointing by its drawing (resting turned it moved a fraction of a pixel just after its turn); each turn starts where the icon pointed, a click in the middle of a turn turns back from where it is; no turn with reduced motion',
-        {rest: ['none', 'none', 'none', 'none'], ways: [-90, 0, 0, 180], start: [-90, 0], back: {continuous: true, between: true, end: -90},
+    T('B67 an expand icon comes to rest unturned, pointing by its drawing: nothing in it rests turned, neither the icon nor its shapes, in every look and state (resting turned it moved a fraction of a pixel just after its turn; turned shapes stood a pixel aside during the turn, now and then); each turn starts where the icon pointed, a click in the middle of a turn turns back from where it is; no turn with reduced motion',
+        {rest: Array(8).fill('none'), ways: [-90, 0, 0, 180, 0, 180, -90, 0], start: [-90, 0], back: {continuous: true, between: true, end: -90},
          reduced: {turns: false, end: 0}},
         async () => {
             const svgOf = id => btn(id).querySelector('.aui-button__svg');
+            // the icon's and each shape's transform: 'none' when nothing rests turned
+            const still = svg => [svg].concat(Array.from(svg.querySelectorAll('path'))).map(el => getComputedStyle(el).transform)
+                .filter(t => t !== 'none').join(' ') || 'none';
             const rest = [], ways = [], start = [];
-            for (const id of ['b-l-chevron', 'b-l-more']) {
-                rest.push(getComputedStyle(svgOf(id)).transform);
+            for (const id of ['b-l-chevron', 'b-l-more', 'b-l-double', 'b-l-caret']) {
+                rest.push(still(svgOf(id)));
                 ways.push(turn(id));
                 btn(id).click();
                 if (id === 'b-l-chevron') start.push(turn(id));   // the turn's first frame: where the icon pointed
                 await sleep(300);
-                rest.push(getComputedStyle(svgOf(id)).transform);
+                rest.push(still(svgOf(id)));
                 ways.push(turn(id));
                 btn(id).click();
                 if (id === 'b-l-chevron') start.push(turn(id));

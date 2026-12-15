@@ -204,6 +204,11 @@ All notable changes to this project are documented here. The format follows
   layer went. Each now points by its drawing and rests unturned: the turn (`auiControlKit.turnIcon`) plays from the
   old way back to none, so nothing moves once it stops. A change in the middle of a turn turns back from where the
   icon is; nothing turns on the first drawing or with reduced motion.
+- `aui-button` (`expanded`): now and then the closing chevron or caret (and show-more's chevrons as they opened)
+  stood a pixel to the side for part of its turn and stepped back as the turn ended. Its shapes still rested turned
+  inside the icon (a down drawing turned to point right or up), and turned shapes were drawn a pixel aside on the
+  turn's layer. Each way is now a drawing of its own (`auiIcons.draw(name, className, way)`, `auiIcons.redraw`), so
+  nothing in the icon rests turned; the looks are unchanged.
 - `aui-popover`, `aui-select`, `aui-tree-select`, `aui-input`, `aui-date-picker`: an `api` object let go (the
   component ended, or the page gave it another object) lost its methods, so a late call (a timer after the field left
   the page) threw "is not a function". The methods left on it now do nothing; they hold nothing of the component, and a
